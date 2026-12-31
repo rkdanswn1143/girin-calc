@@ -740,3 +740,5 @@ td.win{font-weight:700;color:var(--ink)}td.g0,td.g1,td.g2{color:var(--muted)}td.
 #tab-trend[data-view=grade] #trendTable td{height:29px}
 @container (max-width:560px){#gTable .sh,#tab-trend[data-view=grade] #trendTable .sh{display:none}}
 @container (max-width:400px){#gTable .g0,#tab-trend[data-view=grade] #trendTable .g0{display:none}}
+.tick button img{width:18px;height:18px;margin-right:5px;vertical-align:-4px;image-rendering:pixelated}
+#weekTable .name img{width:22px;height:22px}

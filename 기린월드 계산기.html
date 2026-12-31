@@ -748,6 +748,8 @@ td.win{font-weight:700;color:var(--ink)}td.g0,td.g1,td.g2{color:var(--muted)}td.
 #tab-trend[data-view=grade] #trendTable td{height:29px}
 @container (max-width:560px){#gTable .sh,#tab-trend[data-view=grade] #trendTable .sh{display:none}}
 @container (max-width:400px){#gTable .g0,#tab-trend[data-view=grade] #trendTable .g0{display:none}}
+.tick button img{width:18px;height:18px;margin-right:5px;vertical-align:-4px;image-rendering:pixelated}
+#weekTable .name img{width:22px;height:22px}
 </style>
 <script>try { document.documentElement.dataset.theme = localStorage.getItem('girin-theme') || 'light'; } catch { /* 처음 값 */ }</script>
 </head>
@@ -1816,7 +1818,9 @@ window.ICONS = {
     const hi = have.length > 1 ? have.reduce((a, b) => out[b].avg > out[a].avg ? b : a) : null, lo = have.length > 1 ? have.reduce((a, b) => out[b].avg < out[a].avg ? b : a) : null;
     return { days: out, n: points.length, filled: have.length, mean: points.length ? points.reduce((a, p) => a + p.v, 0) / points.length : null, hi, lo, spread: hi == null || out[lo].avg <= 0 ? null : (out[hi].avg / out[lo].avg - 1) * 100 };
   }
-  root.HubCore = { clock, left, trade, deals, books, merges, grades, sell, income, tier, at, blend, lift, farm, fishing, wood, smelt, band, track, history, label, daySnap, prevSnap, trackDay, weekdays };
+  // 아이템 그림 주소. 기린월드 주소가 아니면 쓰지 않는다
+  const pic = u => /^https:\/\/giraffemc\.com\/api\/prices\/icon\//.test(u || '') ? u : '';
+  root.HubCore = { pic, clock, left, trade, deals, books, merges, grades, sell, income, tier, at, blend, lift, farm, fishing, wood, smelt, band, track, history, label, daySnap, prevSnap, trackDay, weekdays };
 })(typeof window === 'undefined' ? globalThis : window);
 </script>
 <script>
@@ -2202,13 +2206,13 @@ window.NEWS = {
   const C = HubCore, $ = id => document.getElementById(id), gi = { 일반: 0, 고급: 1, 희귀: 2 }, GR = ['일반', '고급', '희귀'];
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const num = v => v == null ? '-' : Math.round(v).toLocaleString('ko-KR'), one = v => v.toLocaleString('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), sign = v => (v > 0 ? '+' : '') + one(v);
-  let log = (window.PRICE_LOG || []).slice(), feed = null, job = null, grade = 2, mineN = 0, view = 'flow', market = null;
+  let log = (window.PRICE_LOG || []).slice(), feed = null, job = null, grade = 2, mineN = 0, view = 'flow', market = null, pics = {};
   try { const m = JSON.parse(localStorage.getItem('girin-prices')) || []; mineN = m.length; for (const s of m) log = C.track(log, s, 400); grade = +(localStorage.getItem('girin-trend') ?? 2); } catch { /* 처음 값 */ }
   const key = i => `${i.shopId}|${i.baseName}|${gi[i.grade]}`;
 
   // 새로 받은 시세를 기록에 더한다. 이 브라우저에서 받은 것만 따로 저장한다 (묶음 파일에 든 기록은 그대로)
   function take(j) {
-    feed = j; const v = {}; for (const i of j.items) if (i.grade in gi && i.price > 0) v[key(i)] = i.price;
+    feed = j; const v = {}; for (const i of j.items) if (i.grade in gi && i.price > 0) { v[key(i)] = i.price; pics[`${i.baseName} (${i.grade})`] = C.pic(i.icon); }
     const snap = { at: j.updatedAt.slice(0, 16), v }; log = C.track(log, snap, 400);
     try { const m = C.track(JSON.parse(localStorage.getItem('girin-prices')) || [], snap, 96); mineN = m.length; localStorage.setItem('girin-prices', JSON.stringify(m)); } catch { /* 저장이 막혀도 화면은 나온다 */ }
   }
@@ -2262,7 +2266,7 @@ window.NEWS = {
   document.querySelectorAll('[data-tg]').forEach(b => { b.textContent = GR[+b.dataset.tg]; b.onclick = () => { grade = +b.dataset.tg; try { localStorage.setItem('girin-trend', grade); } catch { /* 저장 안 돼도 바뀐다 */ } draw(); }; });
   document.querySelectorAll('[data-tv]').forEach(b => { b.onclick = () => { view = b.dataset.tv; draw(); }; });
   setInterval(() => { if (job && feed && !$('tab-trend').hidden) clock(); }, 1000);
-  window.Trend = { take, draw, log: () => log };
+  window.Trend = { take, draw, log: () => log, pics: () => pics };
 })();
 </script>
 <script>
@@ -2741,10 +2745,11 @@ window.NEWS = {
   const C = HubCore, $ = id => document.getElementById(id), WD = ['월', '화', '수', '목', '금', '토', '일'];
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const num = v => v >= 100 ? Math.round(v).toLocaleString('ko-KR') : v.toLocaleString('ko-KR', { maximumFractionDigits: 1 });
-  let log = (window.MARKET_LOG || []).slice(), src = 'market', find = '';
+  let log = (window.MARKET_LOG || []).slice(), src = 'market', find = '', pics = {};
   try { for (const s of JSON.parse(localStorage.getItem('girin-days')) || []) log = C.trackDay(log, s); } catch { /* 처음 값 */ }
   function take(m) {
-    if (!m || !m.raw || !m.at) return; const snap = C.daySnap(m.raw, m.at); log = C.trackDay(C.trackDay(log, C.prevSnap(m.raw, m.at)), snap);
+    if (!m || !m.raw || !m.at) return; for (const i of m.raw) if (C.pic(i.icon)) pics[C.label(i)] = i.icon;
+    const snap = C.daySnap(m.raw, m.at); log = C.trackDay(C.trackDay(log, C.prevSnap(m.raw, m.at)), snap);
     try { localStorage.setItem('girin-days', JSON.stringify(C.trackDay(JSON.parse(localStorage.getItem('girin-days')) || [], snap, 42))); } catch { /* 저장이 막혀도 화면은 나온다 */ }
   }
   // 품목마다 [{d, v}]와 거래량. 상점은 그날 받은 값들의 평균을 하루 값으로 친다
@@ -2757,6 +2762,7 @@ window.NEWS = {
   }
   function draw() {
     document.querySelectorAll('[data-ws]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ws === src));
+    const img = n => { const u = src === 'market' ? pics[n] : window.Trend && Trend.pics()[n]; return u ? `<img src="${esc(u)}" alt="" loading="lazy">` : ''; };
     const S = series(), all = Object.keys(S).map(n => ({ n, vol: S[n].vol, w: C.weekdays(S[n].pts) })), today = (new Date(Date.now() + 9 * 3600000).getUTCDay() + 6) % 7;
     const rows = all.filter(x => !find || x.n.includes(find)).sort((a, b) => b.vol - a.vol || a.n.localeCompare(b.n, 'ko')).slice(0, 80);
     const dates = [...new Set(Object.values(S).flatMap(x => x.pts.map(p => p.d)))].sort(), filled = new Set(dates.map(d => (new Date(d + 'T00:00:00Z').getUTCDay() + 6) % 7));
@@ -2764,7 +2770,7 @@ window.NEWS = {
     $('weekNote').textContent = `${src === 'market' ? '거래 많은 순' : '상점 품목'} ${rows.length}개, 기록 ${dates.length}일${est ? ` (그중 ${est}일은 되짚은 값)` : ''}`;
     $('weekTable').innerHTML = `<thead><tr><th>품목</th>${WD.map((d, i) => `<th class="wd ${i === today ? 'today' : ''}">${d}</th>`).join('')}<th>비싼 요일</th><th>싼 요일</th><th class="n">차이</th></tr></thead><tbody>` + (rows.length ? rows.map(({ n, w }) => {
       const vs = w.days.filter(Boolean).map(x => x.avg), lo = Math.min(...vs), hi = Math.max(...vs);
-      return `<tr><td><div class="name">${esc(n)}</div></td>${w.days.map(x => `<td class="wd">${x ? `<span class="cell" style="--heat:${hi > lo ? ((x.avg - lo) / (hi - lo)).toFixed(2) : 0}" title="${x.n}일 평균">${num(x.avg)}</span>` : '<span class="cell none">·</span>'}</td>`).join('')}<td>${w.hi == null ? '-' : WD[w.hi] + '요일'}</td><td>${w.lo == null ? '-' : WD[w.lo] + '요일'}</td><td class="n ${w.spread > 0 ? 'up' : ''}">${w.spread == null ? '-' : '+' + w.spread.toFixed(1) + '%'}</td></tr>`; }).join('') : `<tr><td colspan="11" class="muted">${find ? '검색 결과 없음' : '아직 기록 없음'}</td></tr>`) + '</tbody>';
+      return `<tr><td><div class="name">${img(n)}${esc(n)}</div></td>${w.days.map(x => `<td class="wd">${x ? `<span class="cell" style="--heat:${hi > lo ? ((x.avg - lo) / (hi - lo)).toFixed(2) : 0}" title="${x.n}일 평균">${num(x.avg)}</span>` : '<span class="cell none">·</span>'}</td>`).join('')}<td>${w.hi == null ? '-' : WD[w.hi] + '요일'}</td><td>${w.lo == null ? '-' : WD[w.lo] + '요일'}</td><td class="n ${w.spread > 0 ? 'up' : ''}">${w.spread == null ? '-' : '+' + w.spread.toFixed(1) + '%'}</td></tr>`; }).join('') : `<tr><td colspan="11" class="muted">${find ? '검색 결과 없음' : '아직 기록 없음'}</td></tr>`) + '</tbody>';
     $('weekDots').innerHTML = WD.map((d, i) => `<span class="${filled.has(i) ? 'on' : ''}">${d}</span>`).join('');
     $('weekSayTop').textContent = $('weekSay').textContent = filled.size >= 7 ? `일주일 다 쌓임. 기록 ${dates.length}일` : filled.size > 1 ? `${filled.size}개 요일 쌓임. 나머지는 날이 지나면 채워짐` : filled.size ? '아직 한 요일뿐이라 비교 불가. 내일부터 차이가 보임' : '아직 기록 없음';
     const top = all.filter(x => x.w.spread != null && (src !== 'market' || x.vol > 300)).sort((a, b) => b.w.spread - a.w.spread).slice(0, 6);
@@ -2908,7 +2914,7 @@ window.NEWS = {
   const SHOP = { cook: 'COOK_SHOP', alchemist: 'ALCHEMIST_SHOP' }, NAME = { farmer: '농부', fisher: '어부', carpenter: '목수', miner: '광부', cook: '요리사', alchemist: '연금술사' };
   const jobNow = () => { const b = document.querySelector('.rail [data-job][aria-pressed=true]'); return b ? b.dataset.job : 'cook'; };
   let shop = null, market = null;
-  const rare = id => shop ? shop.items.filter(i => i.shopId === SHOP[id] && i.gradeId === 'rare' && i.price > 0).map(i => ({ n: i.baseName, v: i.price, b: C.band(i.price, i.basePrice) })) : [];
+  const rare = id => shop ? shop.items.filter(i => i.shopId === SHOP[id] && i.gradeId === 'rare' && i.price > 0).map(i => ({ n: i.baseName, v: i.price, b: C.band(i.price, i.basePrice), u: C.pic(i.icon) })) : [];
   const go = (job, tab, hub) => {
     if (job) document.querySelector(`.rail [data-job="${job}"]`).click();
     const b = document.querySelector(hub ? `[data-hub="${hub}"]` : `nav.pills [data-tab="${tab}"]:not([hidden])`); if (b) b.click();
@@ -2918,11 +2924,11 @@ window.NEWS = {
   const strip = $('tick'); let shown = '';
   function tick() {
     const id = jobNow(); let rows, to;
-    if (SHOP[id]) { rows = rare(id).sort((a, b) => b.b.pct - a.b.pct).map(r => [r.n, num(r.v), r.b.pct]); to = 'trend'; }
-    else { rows = market && market.raw ? market.raw.filter(i => i.avgPrice > 0 && i.currencyId === 'cookie').sort((a, b) => b.volume - a.volume).slice(0, 16).map(i => [C.label(i), num(i.avgPrice), i.avgChangePercent || 0]) : []; to = 'gather'; }
+    if (SHOP[id]) { rows = rare(id).sort((a, b) => b.b.pct - a.b.pct).map(r => [r.n, num(r.v), r.b.pct, r.u]); to = 'trend'; }
+    else { rows = market && market.raw ? market.raw.filter(i => i.avgPrice > 0 && i.currencyId === 'cookie').sort((a, b) => b.volume - a.volume).slice(0, 16).map(i => [C.label(i), num(i.avgPrice), i.avgChangePercent || 0, C.pic(i.icon)]) : []; to = 'gather'; }
     const key = id + JSON.stringify(rows); if (key === shown) return; shown = key;
     strip.hidden = !rows.length; if (!rows.length) return;
-    const one = rows.map(([n, v, p]) => `<button data-to="${to}" tabindex="-1"><b>${esc(n)}</b> ${v} <em class="${p > 0 ? 'up' : p < 0 ? 'down' : ''}">${p ? sign(p) : '그대로'}</em></button>`).join('');
+    const one = rows.map(([n, v, p, u]) => `<button data-to="${to}" tabindex="-1">${u ? `<img src="${esc(u)}" alt="">` : ''}<b>${esc(n)}</b> ${v} <em class="${p > 0 ? 'up' : p < 0 ? 'down' : ''}">${p ? sign(p) : '그대로'}</em></button>`).join('');
     strip.innerHTML = `<span class="lab">${SHOP[id] ? '상점 희귀, 기준가 대비' : '거래소, 전날 대비'}</span><div class="belt"><div class="run" style="animation-duration:${rows.length * 3.2}s">${one}${one}</div></div>`;
   }
   strip.addEventListener('click', e => { const b = e.target.closest('[data-to]'); if (b) go(null, b.dataset.to); });
@@ -3024,16 +3030,69 @@ window.NEWS = {
   const hop = () => { if (still.matches) return; pet.classList.remove('hop'); void pet.offsetWidth; pet.classList.add('hop'); };
   function say(text, ms = 4500) { talk.textContent = text; pet.classList.add('says'); clearTimeout(hide); hide = setTimeout(() => pet.classList.remove('says'), ms); hop(); }
   function dress() { const j = jobNow(); if (j === shown) return; const first = !shown; shown = j; tool.innerHTML = pix(TOOL[j], 'item'); if (!first) hop(); }
-  // 누르면 지금 쓸모 있는 말을 하나씩 돌아가며 한다
+  // 누르면 지금 시세와 자료에서 뽑은 말을 하나씩 한다. 한 바퀴 돌 때까지 같은 말은 안 한다
+  const C = window.HubCore, H = window.HUB, num = v => Math.round(v).toLocaleString('ko-KR'), one = v => v.toLocaleString('ko-KR', { maximumFractionDigits: 1 }), pc = v => (v > 0 ? '+' : '') + v.toFixed(1) + '%';
+  let shop = null, market = null; const said = new Set();
+  if (window.Trend) { const t0 = Trend.take; Trend.take = j => { t0(j); shop = j; }; }
+  if (window.Week) { const w0 = Week.take; Week.take = m => { w0(m); if (m && m.raw) market = m; }; }
   const lines = () => {
-    const out = [], hot = document.querySelector('#trendBest tr th, #trendBest li b'), next = $('trendNext');
-    const sayTop = document.querySelector('main section:not([hidden]) .say, #trendSay');
-    if (sayTop && sayTop.textContent.trim()) out.push(sayTop.textContent.trim().replace(/\s*\(.*?기준\)\s*$/, ''));
-    if (next && /\d/.test(next.textContent)) out.push(`상점 시세 ${next.textContent.trim()} 뒤에 바뀜!`);
-    out.push('Ctrl+K 누르면 바로 검색. 초성도 됨', '왼쪽 아래 종 켜 두면 시세 바뀔 때 알려 줌', '기록 쌓일수록 평균이 잘 맞음');
-    void hot; return out;
+    const out = [], id = jobNow(), job = (window.JOBS || {})[id] || {}, now = Date.now(), add = (...a) => a.forEach(x => x && out.push(x));
+    const sayTop = document.querySelector('main section:not([hidden]) .say');
+    if (sayTop && sayTop.textContent.trim()) add(sayTop.textContent.trim().replace(/\s*\(.*?기준\)\s*$/, ''));
+    const raw = market ? market.raw.filter(i => i.avgPrice > 0 && i.currencyId === 'cookie') : [], byName = n => raw.filter(i => i.name === n).sort((a, b) => b.volume - a.volume)[0];
+    // 요리사 · 연금술사: 상점 희귀 시세
+    if (job.shopId && shop) {
+      const rare = shop.items.filter(i => i.shopId === job.shopId && i.gradeId === 'rare' && i.price > 0).map(i => ({ n: i.baseName, v: i.price, b: C.band(i.price, i.basePrice) }));
+      const hi = rare.slice().sort((a, b) => b.v - a.v)[0], up = rare.slice().sort((a, b) => b.b.pct - a.b.pct), sell = rare.filter(x => x.b.pos >= .85), wait = rare.filter(x => x.b.pos <= .15);
+      const s = shop.shops.find(x => x.shopId === job.shopId), ms = s ? new Date(s.nextChangeAt) - now : NaN;
+      add(hi && `지금 상점에서 제일 비싼 희귀는 ${hi.n} ${num(hi.v)}쿠키`,
+        up[0] && `기준가보다 제일 오른 건 ${up[0].n} (${pc(up[0].b.pct)})`,
+        up.length > 1 && `제일 내린 건 ${up[up.length - 1].n} (${pc(up[up.length - 1].b.pct)})`,
+        sell.length ? `상한가 근처 ${sell.length}개: ${sell.slice(0, 3).map(x => x.n).join(', ')}` : '지금 상한가 근처인 희귀는 없음',
+        wait.length && `${wait.slice(0, 3).map(x => x.n).join(', ')}은(는) 바닥 근처. 기다리는 게 나음`,
+        ms > 0 && `상점 시세는 ${C.left(ms)} 뒤에 바뀜`);
+      if (market && market.sales) {
+        const live = job.live || (n => n), flea = rare.map(x => { const f = market.sales[live(x.n)]; return f && f.p[2] ? { n: x.n, gap: f.p[2] * .97 - x.v, day: f.d ? f.d[2] : 0 } : null; }).filter(Boolean).sort((a, b) => b.gap - a.gap);
+        add(flea[0] && flea[0].gap > 0 && `${flea[0].n} 희귀는 플리마켓이 상점보다 ${num(flea[0].gap)}쿠키 더 줌`,
+          flea.length && flea[flea.length - 1].gap < 0 && `${flea[flea.length - 1].n} 희귀는 상점이 플리마켓보다 ${num(-flea[flea.length - 1].gap)}쿠키 더 줌`,
+          flea.length && (f => f.day > 0 && `플리마켓에서 제일 잘 팔리는 희귀는 ${f.n} (하루 ${num(f.day)}개)`)(flea.slice().sort((a, b) => b.day - a.day)[0]));
+      }
+    }
+    // 농부 · 어부 · 목수 · 광부: 거래소와 상점
+    const G = H && H.GATHER[id];
+    if (G && raw.length) {
+      const by = C.grades(market.raw), top = G.grades[2], rows = Object.keys(by).filter(n => by[n].kind === G.kind && by[n].g[2] && by[n].g[2].avgPrice > 0).map(n => ({ n, i: by[n].g[2], r: C.sell((G.shop[n] || [])[2] ?? null, by[n].g[2]) }));
+      const gap = rows.slice().sort((a, b) => b.r.gap - a.r.gap)[0], vol = rows.slice().sort((a, b) => b.i.volume - a.i.volume)[0], chg = rows.filter(x => x.i.avgChangePercent).sort((a, b) => b.i.avgChangePercent - a.i.avgChangePercent);
+      const low = [0, 1].flatMap(g => Object.keys(by).filter(n => by[n].kind === G.kind && by[n].g[g] && by[n].g[g].avgPrice > 0).map(n => `${G.grades[g]} ${n}`));
+      add(gap && gap.r.gap > 0 ? `${top} ${gap.n}: 거래소가 상점보다 ${one(gap.r.gap)}쿠키 더 줌` : gap && `${top} ${G.thing}은 지금 전부 상점이 나음`,
+        vol && `거래소에서 제일 많이 팔리는 ${G.thing}은 ${vol.n} (하루 ${num(vol.i.volume / 3)}개)`,
+        chg[0] && chg[0].i.avgChangePercent > 0 && `${chg[0].n} ${top}, 어제보다 ${pc(chg[0].i.avgChangePercent)}`,
+        chg.length && chg[chg.length - 1].i.avgChangePercent < 0 && `${chg[chg.length - 1].n} ${top}, 어제보다 ${pc(chg[chg.length - 1].i.avgChangePercent)}`,
+        low.length ? `${top} 말고 거래되는 건 ${low.slice(0, 3).join(', ')}${low.length > 3 ? ` 외 ${low.length - 3}개` : ''}` : `${G.grades[0]}, ${G.grades[1]} 등급은 거래소 거래가 없음. 상점행`);
+      G.facts.forEach(f => add(f));
+    }
+    // 모든 직업
+    const stone = byName('보호의 돌'), soul = job.soul && byName(job.soul), hot = raw.filter(i => i.volume > 300 && i.avgChangePercent).sort((a, b) => b.avgChangePercent - a.avgChangePercent);
+    add(stone && `보호의 돌 거래소 평균 ${num(stone.avgPrice)}쿠키 (${num(stone.minPrice)} ~ ${num(stone.maxPrice)})`,
+      soul && `${job.soul} 거래소 평균 ${num(soul.avgPrice)}쿠키`,
+      hot[0] && hot[0].avgChangePercent > 0 && `거래소 급등: ${C.label(hot[0])} ${pc(hot[0].avgChangePercent)}`,
+      hot.length && hot[hot.length - 1].avgChangePercent < 0 && `거래소 급락: ${C.label(hot[hot.length - 1])} ${pc(hot[hot.length - 1].avgChangePercent)}`);
+    if (C && H) {
+      const c = C.clock(now), hour = new Date(now + 9 * 3600000).getUTCHours(), tr = H.TRADE[job.name] && C.trade(H.TRADE[job.name], 3);
+      add(`일일 초기화까지 ${C.left(c.day.at - now)}`, `주간 초기화까지 ${C.left(c.week.at - now)}`, `변동 납품은 ${C.left(c.three.at - now)} 뒤에 바뀜`,
+        tr && `${job.name} 3차 무역 일일 납품, 하루 최대 ${num(tr.cookies)}쿠키`,
+        hour >= 20 && hour < 23 ? '지금 피버 타임! 축복 1.2배 (23시까지)' : '피버 타임은 매일 20~23시 (축복 1.2배)');
+    }
+    const N = window.NEWS;
+    if (N) add(N.notice && N.notice[0] && `최근 공지 (${N.notice[0].day}): ${N.notice[0].title}`, N.patch && N.patch[0] && `최근 패치: ${N.patch[0].title} (${N.patch[0].day})`);
+    add('Ctrl+K 누르면 바로 검색. 초성도 됨', '왼쪽 아래 종 켜 두면 시세 바뀔 때 알려 줌', '요일 시세 탭에서 요일별로 비싼 날을 볼 수 있음');
+    return out;
   };
-  pet.addEventListener('click', () => { const l = lines(); say(l[n++ % l.length], 6000); });
+  // 시세 얘기와 나머지를 번갈아 고른다. 아직 안 한 말 중에서 무작위
+  pet.addEventListener('click', () => {
+    const l = [...new Set(lines())]; let left = l.filter(x => !said.has(x)); if (!left.length) { said.clear(); left = l; }
+    const pick = left[Math.floor(Math.random() * left.length)]; said.add(pick); say(pick, 7000);
+  });
   // 눈이 커서를 따라간다
   if (matchMedia('(hover: hover)').matches && !still.matches) {
     let tick = 0, ev = null;

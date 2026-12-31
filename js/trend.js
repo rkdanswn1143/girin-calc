@@ -3,13 +3,13 @@
   const C = HubCore, $ = id => document.getElementById(id), gi = { 일반: 0, 고급: 1, 희귀: 2 }, GR = ['일반', '고급', '희귀'];
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const num = v => v == null ? '-' : Math.round(v).toLocaleString('ko-KR'), one = v => v.toLocaleString('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), sign = v => (v > 0 ? '+' : '') + one(v);
-  let log = (window.PRICE_LOG || []).slice(), feed = null, job = null, grade = 2, mineN = 0, view = 'flow', market = null;
+  let log = (window.PRICE_LOG || []).slice(), feed = null, job = null, grade = 2, mineN = 0, view = 'flow', market = null, pics = {};
   try { const m = JSON.parse(localStorage.getItem('girin-prices')) || []; mineN = m.length; for (const s of m) log = C.track(log, s, 400); grade = +(localStorage.getItem('girin-trend') ?? 2); } catch { /* 처음 값 */ }
   const key = i => `${i.shopId}|${i.baseName}|${gi[i.grade]}`;
 
   // 새로 받은 시세를 기록에 더한다. 이 브라우저에서 받은 것만 따로 저장한다 (묶음 파일에 든 기록은 그대로)
   function take(j) {
-    feed = j; const v = {}; for (const i of j.items) if (i.grade in gi && i.price > 0) v[key(i)] = i.price;
+    feed = j; const v = {}; for (const i of j.items) if (i.grade in gi && i.price > 0) { v[key(i)] = i.price; pics[`${i.baseName} (${i.grade})`] = C.pic(i.icon); }
     const snap = { at: j.updatedAt.slice(0, 16), v }; log = C.track(log, snap, 400);
     try { const m = C.track(JSON.parse(localStorage.getItem('girin-prices')) || [], snap, 96); mineN = m.length; localStorage.setItem('girin-prices', JSON.stringify(m)); } catch { /* 저장이 막혀도 화면은 나온다 */ }
   }
@@ -63,5 +63,5 @@
   document.querySelectorAll('[data-tg]').forEach(b => { b.textContent = GR[+b.dataset.tg]; b.onclick = () => { grade = +b.dataset.tg; try { localStorage.setItem('girin-trend', grade); } catch { /* 저장 안 돼도 바뀐다 */ } draw(); }; });
   document.querySelectorAll('[data-tv]').forEach(b => { b.onclick = () => { view = b.dataset.tv; draw(); }; });
   setInterval(() => { if (job && feed && !$('tab-trend').hidden) clock(); }, 1000);
-  window.Trend = { take, draw, log: () => log };
+  window.Trend = { take, draw, log: () => log, pics: () => pics };
 })();

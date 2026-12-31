@@ -179,5 +179,7 @@
     const hi = have.length > 1 ? have.reduce((a, b) => out[b].avg > out[a].avg ? b : a) : null, lo = have.length > 1 ? have.reduce((a, b) => out[b].avg < out[a].avg ? b : a) : null;
     return { days: out, n: points.length, filled: have.length, mean: points.length ? points.reduce((a, p) => a + p.v, 0) / points.length : null, hi, lo, spread: hi == null || out[lo].avg <= 0 ? null : (out[hi].avg / out[lo].avg - 1) * 100 };
   }
-  root.HubCore = { clock, left, trade, deals, books, merges, grades, sell, income, tier, at, blend, lift, farm, fishing, wood, smelt, band, track, history, label, daySnap, prevSnap, trackDay, weekdays };
+  // 아이템 그림 주소. 기린월드 주소가 아니면 쓰지 않는다
+  const pic = u => /^https:\/\/giraffemc\.com\/api\/prices\/icon\//.test(u || '') ? u : '';
+  root.HubCore = { pic, clock, left, trade, deals, books, merges, grades, sell, income, tier, at, blend, lift, farm, fishing, wood, smelt, band, track, history, label, daySnap, prevSnap, trackDay, weekdays };
 })(typeof window === 'undefined' ? globalThis : window);

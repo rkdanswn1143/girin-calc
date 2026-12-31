@@ -6,7 +6,7 @@
   const SHOP = { cook: 'COOK_SHOP', alchemist: 'ALCHEMIST_SHOP' }, NAME = { farmer: '농부', fisher: '어부', carpenter: '목수', miner: '광부', cook: '요리사', alchemist: '연금술사' };
   const jobNow = () => { const b = document.querySelector('.rail [data-job][aria-pressed=true]'); return b ? b.dataset.job : 'cook'; };
   let shop = null, market = null;
-  const rare = id => shop ? shop.items.filter(i => i.shopId === SHOP[id] && i.gradeId === 'rare' && i.price > 0).map(i => ({ n: i.baseName, v: i.price, b: C.band(i.price, i.basePrice) })) : [];
+  const rare = id => shop ? shop.items.filter(i => i.shopId === SHOP[id] && i.gradeId === 'rare' && i.price > 0).map(i => ({ n: i.baseName, v: i.price, b: C.band(i.price, i.basePrice), u: C.pic(i.icon) })) : [];
   const go = (job, tab, hub) => {
     if (job) document.querySelector(`.rail [data-job="${job}"]`).click();
     const b = document.querySelector(hub ? `[data-hub="${hub}"]` : `nav.pills [data-tab="${tab}"]:not([hidden])`); if (b) b.click();
@@ -16,11 +16,11 @@
   const strip = $('tick'); let shown = '';
   function tick() {
     const id = jobNow(); let rows, to;
-    if (SHOP[id]) { rows = rare(id).sort((a, b) => b.b.pct - a.b.pct).map(r => [r.n, num(r.v), r.b.pct]); to = 'trend'; }
-    else { rows = market && market.raw ? market.raw.filter(i => i.avgPrice > 0 && i.currencyId === 'cookie').sort((a, b) => b.volume - a.volume).slice(0, 16).map(i => [C.label(i), num(i.avgPrice), i.avgChangePercent || 0]) : []; to = 'gather'; }
+    if (SHOP[id]) { rows = rare(id).sort((a, b) => b.b.pct - a.b.pct).map(r => [r.n, num(r.v), r.b.pct, r.u]); to = 'trend'; }
+    else { rows = market && market.raw ? market.raw.filter(i => i.avgPrice > 0 && i.currencyId === 'cookie').sort((a, b) => b.volume - a.volume).slice(0, 16).map(i => [C.label(i), num(i.avgPrice), i.avgChangePercent || 0, C.pic(i.icon)]) : []; to = 'gather'; }
     const key = id + JSON.stringify(rows); if (key === shown) return; shown = key;
     strip.hidden = !rows.length; if (!rows.length) return;
-    const one = rows.map(([n, v, p]) => `<button data-to="${to}" tabindex="-1"><b>${esc(n)}</b> ${v} <em class="${p > 0 ? 'up' : p < 0 ? 'down' : ''}">${p ? sign(p) : '그대로'}</em></button>`).join('');
+    const one = rows.map(([n, v, p, u]) => `<button data-to="${to}" tabindex="-1">${u ? `<img src="${esc(u)}" alt="">` : ''}<b>${esc(n)}</b> ${v} <em class="${p > 0 ? 'up' : p < 0 ? 'down' : ''}">${p ? sign(p) : '그대로'}</em></button>`).join('');
     strip.innerHTML = `<span class="lab">${SHOP[id] ? '상점 희귀, 기준가 대비' : '거래소, 전날 대비'}</span><div class="belt"><div class="run" style="animation-duration:${rows.length * 3.2}s">${one}${one}</div></div>`;
   }
   strip.addEventListener('click', e => { const b = e.target.closest('[data-to]'); if (b) go(null, b.dataset.to); });
