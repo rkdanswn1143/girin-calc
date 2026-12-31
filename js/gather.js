@@ -8,6 +8,13 @@
   const save = () => { try { localStorage.setItem('girin-gather', JSON.stringify(st)); } catch { /* 저장이 막혀도 계산은 된다 */ } };
   const mine = () => (st[job.id] = Object.assign({ grade: 2, pick: '', counts: ['', '', ''], tier: 3 }, st[job.id]));
 
+  // 등급 셋을 한 줄에. rows: [{n, on, g: [{shop, net, day} × 3]}], star: 은별 · 금별 표시를 붙일지
+  function gradeTable(thing, labels, rows, star) {
+    const cell = (r, g) => { const m = r.net != null, shopWin = r.shop != null && (!m || r.shop >= r.net);
+      return `<td class="n sh g${g} ${shopWin ? 'win' : ''}">${r.shop == null ? '-' : num(r.shop)}</td><td class="n g${g} ${m && !shopWin ? 'win' : ''}">${m ? one(r.net) : '<span class="muted">거래 없음</span>'}</td><td class="n x g${g}">${r.day ? num(r.day) + '개' : '-'}</td>`; };
+    return `<thead><tr><th rowspan="2">${thing}</th>${labels.slice(0, 3).map((l, g) => `<th class="grp g${g}" colspan="2">${star && g ? `<i class="star s${g}">★</i> ` : ''}${l}</th><th class="x"></th>`).join('')}</tr><tr>${[0, 1, 2].map(g => `<th class="n sh g${g}">상점</th><th class="n g${g}">거래소</th><th class="n x g${g}">하루 거래</th>`).join('')}</tr></thead><tbody>` +
+      rows.map(r => `<tr data-pick="${esc(r.n)}" class="${r.on ? 'on' : ''}"><td><div class="name">${r.on == null ? esc(r.n) : `<button aria-pressed="${r.on}">${esc(r.n)}</button>`}</div></td>${r.g.map(cell).join('')}</tr>`).join('') + '</tbody>';
+  }
   function draw(j, m) {
     job = j || job; market = m || market; if (!job || !job.gather) return;
     const G = H.GATHER[job.id], s = mine(); s.grade = 2; const by = market && market.raw ? C.grades(market.raw) : {};
@@ -16,12 +23,10 @@
     const rows = names.map(n => ({ n, r: row(n, s.grade) })).sort((a, b) => b.r.best - a.r.best || a.n.localeCompare(b.n, 'ko'));
     if (!names.includes(s.pick)) s.pick = rows[0] ? rows[0].n : '';
     document.querySelectorAll('[data-grade]').forEach((b, i) => { b.textContent = G.grades[i]; b.setAttribute('aria-pressed', +b.dataset.grade === s.grade); });
-    $('gTitle').textContent = `${G.thing} 어디에 팔까`;
-    $('gNote').textContent = market && market.when ? `거래소 ${market.when} 평균, 수수료 3% 뺌` : '거래소 시세 받는 중';
+    $('gTitle').textContent = `${G.thing} 등급별 시세`;
+    $('gNote').textContent = market && market.when ? `거래소 ${market.when} 평균, 수수료 3% 뺌. 굵은 쪽이 더 받는 곳` : '거래소 시세 받는 중';
     const top = rows.find(x => x.r.where === '거래소');
-    $('gTable').innerHTML = `<thead><tr><th>${G.thing}</th><th class="n">상점에 팔면</th><th class="n">거래소에 팔면</th><th>어디에 팔까</th><th class="n x">거래소 평균</th><th class="n x">차이</th><th class="n x">최저 ~ 최고</th><th class="n x">서버 하루 거래</th></tr></thead><tbody>` +
-      rows.map(({ n, r }) => `<tr data-pick="${esc(n)}" class="${n === s.pick ? 'on' : ''}"><td><div class="name"><button aria-pressed="${n === s.pick}">${esc(n)}</button></div></td><td class="n">${num(r.shop)}</td><td class="n big">${r.net == null ? '<span class="muted">거래 부족</span>' : one(r.net)}</td><td>${r.shop == null && r.net == null ? '-' : `<span class="tag ${r.where === '거래소' ? 'soul' : ''}">${r.where}</span>`}</td><td class="n x">${num(r.avg)}</td><td class="n x ${r.gap > 0 ? 'up' : r.gap < 0 ? 'down' : ''}">${r.gap == null ? '-' : (r.gap > 0 ? '+' : '') + one(r.gap)}</td><td class="n x">${low(n, s.grade)}</td><td class="n x">${r.day ? num(r.day) + '개' : '-'}</td></tr>`).join('') + `</tbody>`;
-      rows.map(({ n, r }) => `<tr data-pick="${esc(n)}" class="${n === s.pick ? 'on' : ''}"><td><div class="name"><button aria-pressed="${n === s.pick}">${esc(n)}</button></div></td><td class="n">${num(r.shop)}</td><td class="n">${num(r.avg)}</td><td class="n big">${r.net == null ? '<span class="muted">거래 부족</span>' : one(r.net)}</td><td>${r.shop == null && r.net == null ? '-' : `<span class="tag ${r.where === '거래소' ? 'soul' : ''}">${r.where}</span>`}</td><td class="n ${r.gap > 0 ? 'up' : r.gap < 0 ? 'down' : ''}">${r.gap == null ? '-' : (r.gap > 0 ? '+' : '') + one(r.gap)}</td><td class="n">${low(n, s.grade)}</td><td class="n">${r.day ? num(r.day) + '개' : '-'}</td></tr>`).join('') + `</tbody>`;
+    $('gTable').innerHTML = gradeTable(G.thing, G.grades, rows.map(({ n }) => ({ n, on: n === s.pick, g: [0, 1, 2].map(g => row(n, g)) })), job.id !== 'miner');
     $('gBest').innerHTML = top ? `<div class="sum">${esc(top.n)}</div><p class="muted">${G.grades[s.grade]} 등급 중 지금 제일 비쌈. 거래소 수수료 빼고 ${one(top.r.net)}쿠키, 상점 ${num(top.r.shop)}쿠키</p>` : `<div class="sum">상점</div><p class="muted">${G.grades[s.grade]} 등급은 지금 상점이 낫거나 거래소 거래가 부족함</p>`;
 
     const sel = [0, 1, 2].map(g => row(s.pick, g)), inc = C.income(s.counts, sel), any = s.counts.some(c => +c > 0);
@@ -160,6 +165,6 @@
   }
   box.addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; const w = my(); w[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.tagName === 'SELECT' ? +e.target.value : e.target.value === '' ? '' : Math.max(+e.target.min, Math.min(+e.target.max, +e.target.value)); work(); });
   box.addEventListener('click', e => { const p = e.target.closest('[data-pick]'); if (p) { my().pick = p.dataset.pick; work(); } });
-  window.Gather = { draw, work, label: id => ({ farmer: '밭 계획', fisher: '낚시 계산', carpenter: '벌목 계산', miner: '화로 계산' }[id] || '') };
+  window.Gather = { gradeTable, draw, work, label: id => ({ farmer: '밭 계획', fisher: '낚시 계산', carpenter: '벌목 계산', miner: '화로 계산' }[id] || '') };
 
 })();

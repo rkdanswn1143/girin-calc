@@ -5,8 +5,9 @@
     const prices = {}, sales = {}; // sales: 완성품 이름 → {p: [일반, 고급, 희귀] 시세, day: 서버 하루 거래량}
     for (const i of j.items) {
       if (/^nx:gf_(elixir|dish)_/.test(i.namespace) && i.currencyId === 'cookie') {
-        const n = i.name.replace('의 비약', ''), x = sales[n] = sales[n] || { p: [null, null, null], day: 0 };
-        x.p[/_gold(en)?_star$/.test(i.namespace) ? 2 : /_silver_star$/.test(i.namespace) ? 1 : 0] = i.avgPrice > 0 ? i.avgPrice : null;
+        const n = i.name.replace('의 비약', ''), x = sales[n] = sales[n] || { p: [null, null, null], d: [0, 0, 0], day: 0 };
+        const g = /_gold(en)?_star$/.test(i.namespace) ? 2 : /_silver_star$/.test(i.namespace) ? 1 : 0;
+        x.p[g] = i.avgPrice > 0 ? i.avgPrice : null; x.d[g] += (i.volume || 0) / 3;
         x.day += (i.volume || 0) / 3; // 시세는 최근 3일 거래로 계산된다
       }
       if (!(i.avgPrice > 0) || i.currencyId !== 'cookie') continue;

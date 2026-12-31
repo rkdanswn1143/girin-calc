@@ -180,7 +180,7 @@
       <p class="muted">출처: <a href="${job.wiki}" target="_blank" rel="noopener">기린월드 위키</a> (2026-12-28), <a href="https://giraffemc.com/prices" target="_blank" rel="noopener">변동 시세</a>. 비공식 도구</p>`;
   }
 
-  const views = { profit: profitView, enhance: enhanceView, level: levelView, price: priceView, data: dataView, gather: () => Gather.draw(job, market), work: () => Gather.work(job, market), trend: () => Trend.draw(job) };
+  const views = { profit: profitView, enhance: enhanceView, level: levelView, price: priceView, data: dataView, gather: () => Gather.draw(job, market), work: () => Gather.work(job, market), trend: () => Trend.draw(job, market) };
   function draw() {
     $('tier').textContent = C.tier(s.lv) + '차'; $('stands').parentNode.hidden = !job.stand; if (job.stand) { $('standName').textContent = job.stand + ' 수'; $('stands').placeholder = `자동 ${job.calc.stands(s.lv)}`; } $('feed').textContent = feedText;
     const hub = document.body.dataset.hub; // 할 일 · 차익 같은 공통 화면이 열려 있으면 직업 화면은 숨긴다

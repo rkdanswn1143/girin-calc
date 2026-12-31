@@ -739,6 +739,15 @@ th,td{height:29px}#trendTable td{height:30px}
   .pet{right:10px;bottom:4px;transform:scale(.82);transform-origin:100% 100%}
 }
 :root{--head:#fff}:root[data-theme=dark]{--head:#221a14}
+
+/* 등급별 표: 등급마다 상점 · 거래소 · 하루 거래 */
+th.grp{text-align:center;border-left:1px solid var(--line);font-weight:600}
+#gTable :is(th,td).sh,#tab-trend[data-view=grade] #trendTable :is(th,td).sh{border-left:1px solid var(--line)}
+td.win{font-weight:700;color:var(--ink)}td.g0,td.g1,td.g2{color:var(--muted)}td.win.g0,td.win.g1,td.win.g2{color:var(--ink)}
+.star{font-style:normal;font-size:11px}.star.s1{color:#9aa3ad}.star.s2{color:#d9a400}
+#tab-trend[data-view=grade] #trendTable td{height:29px}
+@container (max-width:560px){#gTable .sh,#tab-trend[data-view=grade] #trendTable .sh{display:none}}
+@container (max-width:400px){#gTable .g0,#tab-trend[data-view=grade] #trendTable .g0{display:none}}
 </style>
 <script>try { document.documentElement.dataset.theme = localStorage.getItem('girin-theme') || 'light'; } catch { /* 처음 값 */ }</script>
 </head>
@@ -806,7 +815,7 @@ th,td{height:29px}#trendTable td{height:30px}
   <section id="tab-trend" class="wk trend" hidden>
     <div class="say" id="trendSay" aria-live="polite"></div>
     <div class="card">
-      <div class="head"><h2>상점 시세</h2><div class="basis" role="group" aria-label="등급"><button data-tg="0"></button><button data-tg="1"></button><button data-tg="2"></button></div><span id="trendNote" class="muted"></span><button class="plain" data-more>자세히</button></div>
+      <div class="head"><h2>상점 시세</h2><div class="basis" role="group" aria-label="보기"><button data-tv="flow">희귀 흐름</button><button data-tv="grade">등급별</button></div><div class="basis" role="group" aria-label="등급"><button data-tg="0"></button><button data-tg="1"></button><button data-tg="2"></button></div><span id="trendNote" class="muted"></span><button class="plain" data-more>자세히</button></div>
       <div class="scroll"><table id="trendTable"></table></div>
     </div>
     <aside class="follow" aria-label="변동 시각과 기록">
@@ -1322,8 +1331,9 @@ th,td{height:29px}#trendTable td{height:30px}
     const prices = {}, sales = {}; // sales: 완성품 이름 → {p: [일반, 고급, 희귀] 시세, day: 서버 하루 거래량}
     for (const i of j.items) {
       if (/^nx:gf_(elixir|dish)_/.test(i.namespace) && i.currencyId === 'cookie') {
-        const n = i.name.replace('의 비약', ''), x = sales[n] = sales[n] || { p: [null, null, null], day: 0 };
-        x.p[/_gold(en)?_star$/.test(i.namespace) ? 2 : /_silver_star$/.test(i.namespace) ? 1 : 0] = i.avgPrice > 0 ? i.avgPrice : null;
+        const n = i.name.replace('의 비약', ''), x = sales[n] = sales[n] || { p: [null, null, null], d: [0, 0, 0], day: 0 };
+        const g = /_gold(en)?_star$/.test(i.namespace) ? 2 : /_silver_star$/.test(i.namespace) ? 1 : 0;
+        x.p[g] = i.avgPrice > 0 ? i.avgPrice : null; x.d[g] += (i.volume || 0) / 3;
         x.day += (i.volume || 0) / 3; // 시세는 최근 3일 거래로 계산된다
       }
       if (!(i.avgPrice > 0) || i.currencyId !== 'cookie') continue;
@@ -2192,7 +2202,7 @@ window.NEWS = {
   const C = HubCore, $ = id => document.getElementById(id), gi = { 일반: 0, 고급: 1, 희귀: 2 }, GR = ['일반', '고급', '희귀'];
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const num = v => v == null ? '-' : Math.round(v).toLocaleString('ko-KR'), one = v => v.toLocaleString('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), sign = v => (v > 0 ? '+' : '') + one(v);
-  let log = (window.PRICE_LOG || []).slice(), feed = null, job = null, grade = 2, mineN = 0;
+  let log = (window.PRICE_LOG || []).slice(), feed = null, job = null, grade = 2, mineN = 0, view = 'flow', market = null;
   try { const m = JSON.parse(localStorage.getItem('girin-prices')) || []; mineN = m.length; for (const s of m) log = C.track(log, s, 400); grade = +(localStorage.getItem('girin-trend') ?? 2); } catch { /* 처음 값 */ }
   const key = i => `${i.shopId}|${i.baseName}|${gi[i.grade]}`;
 
@@ -2214,12 +2224,21 @@ window.NEWS = {
     $('trendNext').textContent = ms <= 0 ? '곧 바뀜' : h ? `${h}시간 ${m}분` : m ? `${m}분 ${sec % 60}초` : `${sec}초`;
     $('trendAt').textContent = `${shop.nextChangeClock}에 바뀜${shop.note ? `. ${shop.note}` : ''}`;
   }
-  function draw(j) {
-    job = j || job; if (!job || !job.shopId) return;
+  function draw(j, m) {
+    job = j || job; market = m || market; if (!job || !job.shopId) return;
     grade = 2; // 팔리는 것은 거의 희귀라 희귀만 본다
     if (!feed) { $('trendTable').innerHTML = '<tbody><tr><td class="muted">상점 시세 받는 중</td></tr></tbody>'; return; }
     const all = feed.items.filter(i => i.shopId === job.shopId && i.grade in gi && i.price > 0).map(i => ({ i, b: C.band(i.price, i.basePrice), h: C.history(log, key(i)) }));
     const rows = all.filter(x => gi[x.i.grade] === grade).sort((a, b) => b.b.pos - a.b.pos || b.i.price - a.i.price), moved = rows.filter(x => x.h.diff), up = moved.filter(x => x.h.diff > 0).length;
+    document.querySelectorAll('[data-tv]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tv === view));
+    $('tab-trend').dataset.view = view;
+    if (view === 'grade') { // 일반 · 고급 · 희귀를 한 줄에: 상점 지금 값과 플리마켓(수수료 3% 뺌)
+      const names = [...new Set(all.map(x => x.i.baseName))], shop = (n, g) => { const x = all.find(x => x.i.baseName === n && gi[x.i.grade] === g); return x ? x.i.price : null; };
+      const live = job.live || (n => n), list = names.map(n => { const s = market && market.sales[live(n)]; return { n, g: [0, 1, 2].map(g => ({ shop: shop(n, g), net: s && s.p[g] ? s.p[g] * .97 : null, day: s ? s.d[g] : 0 })) }; })
+        .sort((a, b) => Math.max(b.g[2].shop || 0, b.g[2].net || 0) - Math.max(a.g[2].shop || 0, a.g[2].net || 0));
+      $('trendNote').textContent = `플리마켓은 ${market && market.when ? market.when + ' 평균, ' : ''}수수료 3% 뺌. 굵은 쪽이 더 받는 곳`;
+      $('trendTable').innerHTML = Gather.gradeTable(job.thing || '품목', GR, list, true).replace(/거래소/g, '플리마켓');
+    } else {
     const last = rows[0] && rows[0].h.prevAt;
     const recN = Math.max(0, ...rows.map(x => x.h.n));
     $('trendNote').textContent = recN > 1 ? `평균은 기록 ${recN}회의 평균. 직전 기록 ${when(last)}보다 오른 것 ${up}, 내린 것 ${moved.length - up}` : '기록이 한 번뿐이라 평균 대신 기준가';
@@ -2230,6 +2249,7 @@ window.NEWS = {
         <td class="n ${h.diff > 0 ? 'up' : h.diff < 0 ? 'down' : ''}">${h.diff == null ? '-' : h.diff === 0 ? '그대로' : `${h.diff > 0 ? '+' : ''}${num(h.diff)}`}</td><td class="n">${num(b.floor)} ~ ${num(b.cap)}</td>
         <td><span class="tag ${good ? 'soul' : ''}">${good ? '팔 때' : bad ? '기다리기' : tip}</span></td>
         <td class="x"><div class="band"><i style="left:${(b.pos * 100).toFixed(1)}%"></i></div></td><td class="n x">${num(i.basePrice)}</td><td class="n x">${h.n > 1 ? `${num(h.min)} ~ ${num(h.max)}` : '-'}</td><td class="x">${spark(h.series)}</td></tr>`; }).join('') + '</tbody>';
+    }
     const sellNow = rows.filter(x => x.b.pos >= 0.85).map(x => x.i.baseName), hold = rows.filter(x => x.b.pos <= 0.15).map(x => x.i.baseName), list = a => a.slice(0, 4).join(', ') + (a.length > 4 ? ` 외 ${a.length - 4}개` : '');
     $('trendSay').innerHTML = (sellNow.length ? `지금 팔기 좋은 것: <b>${esc(list(sellNow))}</b>. ` : '상한가 근처 없음. ') + (hold.length ? `기다릴 것: <b>${esc(list(hold))}</b>.` : '') + ` <span class="muted">(${GR[grade]} 등급 기준)</span>`;
     const best = rows.slice().sort((a, b) => b.b.pos - a.b.pos || b.i.price - a.i.price).slice(0, 6), worst = all.filter(x => x.b.pos <= 0.15).length;
@@ -2240,6 +2260,7 @@ window.NEWS = {
     clock(); document.dispatchEvent(new Event('drawn'));
   }
   document.querySelectorAll('[data-tg]').forEach(b => { b.textContent = GR[+b.dataset.tg]; b.onclick = () => { grade = +b.dataset.tg; try { localStorage.setItem('girin-trend', grade); } catch { /* 저장 안 돼도 바뀐다 */ } draw(); }; });
+  document.querySelectorAll('[data-tv]').forEach(b => { b.onclick = () => { view = b.dataset.tv; draw(); }; });
   setInterval(() => { if (job && feed && !$('tab-trend').hidden) clock(); }, 1000);
   window.Trend = { take, draw, log: () => log };
 })();
@@ -2255,6 +2276,13 @@ window.NEWS = {
   const save = () => { try { localStorage.setItem('girin-gather', JSON.stringify(st)); } catch { /* 저장이 막혀도 계산은 된다 */ } };
   const mine = () => (st[job.id] = Object.assign({ grade: 2, pick: '', counts: ['', '', ''], tier: 3 }, st[job.id]));
 
+  // 등급 셋을 한 줄에. rows: [{n, on, g: [{shop, net, day} × 3]}], star: 은별 · 금별 표시를 붙일지
+  function gradeTable(thing, labels, rows, star) {
+    const cell = (r, g) => { const m = r.net != null, shopWin = r.shop != null && (!m || r.shop >= r.net);
+      return `<td class="n sh g${g} ${shopWin ? 'win' : ''}">${r.shop == null ? '-' : num(r.shop)}</td><td class="n g${g} ${m && !shopWin ? 'win' : ''}">${m ? one(r.net) : '<span class="muted">거래 없음</span>'}</td><td class="n x g${g}">${r.day ? num(r.day) + '개' : '-'}</td>`; };
+    return `<thead><tr><th rowspan="2">${thing}</th>${labels.slice(0, 3).map((l, g) => `<th class="grp g${g}" colspan="2">${star && g ? `<i class="star s${g}">★</i> ` : ''}${l}</th><th class="x"></th>`).join('')}</tr><tr>${[0, 1, 2].map(g => `<th class="n sh g${g}">상점</th><th class="n g${g}">거래소</th><th class="n x g${g}">하루 거래</th>`).join('')}</tr></thead><tbody>` +
+      rows.map(r => `<tr data-pick="${esc(r.n)}" class="${r.on ? 'on' : ''}"><td><div class="name">${r.on == null ? esc(r.n) : `<button aria-pressed="${r.on}">${esc(r.n)}</button>`}</div></td>${r.g.map(cell).join('')}</tr>`).join('') + '</tbody>';
+  }
   function draw(j, m) {
     job = j || job; market = m || market; if (!job || !job.gather) return;
     const G = H.GATHER[job.id], s = mine(); s.grade = 2; const by = market && market.raw ? C.grades(market.raw) : {};
@@ -2263,12 +2291,10 @@ window.NEWS = {
     const rows = names.map(n => ({ n, r: row(n, s.grade) })).sort((a, b) => b.r.best - a.r.best || a.n.localeCompare(b.n, 'ko'));
     if (!names.includes(s.pick)) s.pick = rows[0] ? rows[0].n : '';
     document.querySelectorAll('[data-grade]').forEach((b, i) => { b.textContent = G.grades[i]; b.setAttribute('aria-pressed', +b.dataset.grade === s.grade); });
-    $('gTitle').textContent = `${G.thing} 어디에 팔까`;
-    $('gNote').textContent = market && market.when ? `거래소 ${market.when} 평균, 수수료 3% 뺌` : '거래소 시세 받는 중';
+    $('gTitle').textContent = `${G.thing} 등급별 시세`;
+    $('gNote').textContent = market && market.when ? `거래소 ${market.when} 평균, 수수료 3% 뺌. 굵은 쪽이 더 받는 곳` : '거래소 시세 받는 중';
     const top = rows.find(x => x.r.where === '거래소');
-    $('gTable').innerHTML = `<thead><tr><th>${G.thing}</th><th class="n">상점에 팔면</th><th class="n">거래소에 팔면</th><th>어디에 팔까</th><th class="n x">거래소 평균</th><th class="n x">차이</th><th class="n x">최저 ~ 최고</th><th class="n x">서버 하루 거래</th></tr></thead><tbody>` +
-      rows.map(({ n, r }) => `<tr data-pick="${esc(n)}" class="${n === s.pick ? 'on' : ''}"><td><div class="name"><button aria-pressed="${n === s.pick}">${esc(n)}</button></div></td><td class="n">${num(r.shop)}</td><td class="n big">${r.net == null ? '<span class="muted">거래 부족</span>' : one(r.net)}</td><td>${r.shop == null && r.net == null ? '-' : `<span class="tag ${r.where === '거래소' ? 'soul' : ''}">${r.where}</span>`}</td><td class="n x">${num(r.avg)}</td><td class="n x ${r.gap > 0 ? 'up' : r.gap < 0 ? 'down' : ''}">${r.gap == null ? '-' : (r.gap > 0 ? '+' : '') + one(r.gap)}</td><td class="n x">${low(n, s.grade)}</td><td class="n x">${r.day ? num(r.day) + '개' : '-'}</td></tr>`).join('') + `</tbody>`;
-      rows.map(({ n, r }) => `<tr data-pick="${esc(n)}" class="${n === s.pick ? 'on' : ''}"><td><div class="name"><button aria-pressed="${n === s.pick}">${esc(n)}</button></div></td><td class="n">${num(r.shop)}</td><td class="n">${num(r.avg)}</td><td class="n big">${r.net == null ? '<span class="muted">거래 부족</span>' : one(r.net)}</td><td>${r.shop == null && r.net == null ? '-' : `<span class="tag ${r.where === '거래소' ? 'soul' : ''}">${r.where}</span>`}</td><td class="n ${r.gap > 0 ? 'up' : r.gap < 0 ? 'down' : ''}">${r.gap == null ? '-' : (r.gap > 0 ? '+' : '') + one(r.gap)}</td><td class="n">${low(n, s.grade)}</td><td class="n">${r.day ? num(r.day) + '개' : '-'}</td></tr>`).join('') + `</tbody>`;
+    $('gTable').innerHTML = gradeTable(G.thing, G.grades, rows.map(({ n }) => ({ n, on: n === s.pick, g: [0, 1, 2].map(g => row(n, g)) })), job.id !== 'miner');
     $('gBest').innerHTML = top ? `<div class="sum">${esc(top.n)}</div><p class="muted">${G.grades[s.grade]} 등급 중 지금 제일 비쌈. 거래소 수수료 빼고 ${one(top.r.net)}쿠키, 상점 ${num(top.r.shop)}쿠키</p>` : `<div class="sum">상점</div><p class="muted">${G.grades[s.grade]} 등급은 지금 상점이 낫거나 거래소 거래가 부족함</p>`;
 
     const sel = [0, 1, 2].map(g => row(s.pick, g)), inc = C.income(s.counts, sel), any = s.counts.some(c => +c > 0);
@@ -2407,7 +2433,7 @@ window.NEWS = {
   }
   box.addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; const w = my(); w[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.tagName === 'SELECT' ? +e.target.value : e.target.value === '' ? '' : Math.max(+e.target.min, Math.min(+e.target.max, +e.target.value)); work(); });
   box.addEventListener('click', e => { const p = e.target.closest('[data-pick]'); if (p) { my().pick = p.dataset.pick; work(); } });
-  window.Gather = { draw, work, label: id => ({ farmer: '밭 계획', fisher: '낚시 계산', carpenter: '벌목 계산', miner: '화로 계산' }[id] || '') };
+  window.Gather = { gradeTable, draw, work, label: id => ({ farmer: '밭 계획', fisher: '낚시 계산', carpenter: '벌목 계산', miner: '화로 계산' }[id] || '') };
 
 })();
 </script>
@@ -2594,7 +2620,7 @@ window.NEWS = {
       <p class="muted">출처: <a href="${job.wiki}" target="_blank" rel="noopener">기린월드 위키</a> (2026-12-28), <a href="https://giraffemc.com/prices" target="_blank" rel="noopener">변동 시세</a>. 비공식 도구</p>`;
   }
 
-  const views = { profit: profitView, enhance: enhanceView, level: levelView, price: priceView, data: dataView, gather: () => Gather.draw(job, market), work: () => Gather.work(job, market), trend: () => Trend.draw(job) };
+  const views = { profit: profitView, enhance: enhanceView, level: levelView, price: priceView, data: dataView, gather: () => Gather.draw(job, market), work: () => Gather.work(job, market), trend: () => Trend.draw(job, market) };
   function draw() {
     $('tier').textContent = C.tier(s.lv) + '차'; $('stands').parentNode.hidden = !job.stand; if (job.stand) { $('standName').textContent = job.stand + ' 수'; $('stands').placeholder = `자동 ${job.calc.stands(s.lv)}`; } $('feed').textContent = feedText;
     const hub = document.body.dataset.hub; // 할 일 · 차익 같은 공통 화면이 열려 있으면 직업 화면은 숨긴다

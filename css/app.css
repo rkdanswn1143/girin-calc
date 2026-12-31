@@ -731,3 +731,12 @@ th,td{height:29px}#trendTable td{height:30px}
   .pet{right:10px;bottom:4px;transform:scale(.82);transform-origin:100% 100%}
 }
 :root{--head:#fff}:root[data-theme=dark]{--head:#221a14}
+
+/* 등급별 표: 등급마다 상점 · 거래소 · 하루 거래 */
+th.grp{text-align:center;border-left:1px solid var(--line);font-weight:600}
+#gTable :is(th,td).sh,#tab-trend[data-view=grade] #trendTable :is(th,td).sh{border-left:1px solid var(--line)}
+td.win{font-weight:700;color:var(--ink)}td.g0,td.g1,td.g2{color:var(--muted)}td.win.g0,td.win.g1,td.win.g2{color:var(--ink)}
+.star{font-style:normal;font-size:11px}.star.s1{color:#9aa3ad}.star.s2{color:#d9a400}
+#tab-trend[data-view=grade] #trendTable td{height:29px}
+@container (max-width:560px){#gTable .sh,#tab-trend[data-view=grade] #trendTable .sh{display:none}}
+@container (max-width:400px){#gTable .g0,#tab-trend[data-view=grade] #trendTable .g0{display:none}}

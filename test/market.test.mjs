@@ -21,7 +21,7 @@ test('재료값 우선순위: 입력 > 시세 > 하한', () => {
 test('플리마켓 판매가: 등급별 시세, 거래 부족이면 순수익 없음', () => {
   const e = (n, id, v) => ({ namespace: 'nx:gf_elixir_' + id, name: n + '의 비약', avgPrice: v, volume: 300, currencyId: 'cookie' });
   const { sales } = Market.parse({ updatedAt: '2026-12-28T03:30:00.000Z', items: [e('파도', 'wave_golden_star', 320), e('파도', 'wave', 0), e('볼칸', 'vulcan_golden_star', 203)] });
-  assert.deepEqual(sales.파도, { p: [null, null, 320], day: 200 });
+  assert.deepEqual(sales.파도, { p: [null, null, 320], d: [100, 0, 100], day: 200 });
   const run = n => Calc.profit(ALCH.potions.find(p => p.name === n), { lv: 30, plus: 0, twin: true, sell: x => sales[x] ? sales[x].p : false });
   assert.ok(Math.abs(run('파도').avg - 320) < 1e-9); // 희귀 확정이라 희귀 시세만 있으면 된다
   assert.equal(run('볼칸').avg, null); assert.equal(run('물결').avg, null);
