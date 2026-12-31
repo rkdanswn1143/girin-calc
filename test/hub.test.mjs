@@ -160,3 +160,8 @@ test('요일 시세: 전일 대비 변동률로 하루 전 값을 되짚는다',
   const real = { d: '2026-12-29', v: { a: [1, 1] } };
   assert.equal(HubCore.trackDay([real], p)[0], real); assert.equal(HubCore.trackDay([p], real)[0], real); // 직접 받은 값이 이긴다
 });
+test('도움말 자료: 낱말은 띄어쓰기 없는 소문자이고 답이 비지 않는다', async () => {
+  await import('../js/help-data.js'); const H = globalThis.HELP;
+  assert.ok(H.items.length >= 12);
+  for (const x of H.items) { assert.ok(x.t && x.a.length > 20 && x.k.length, x.t); for (const k of x.k) assert.equal(k, k.toLowerCase().replace(/\s+/g, ''), k); }
+});

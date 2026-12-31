@@ -31,7 +31,7 @@
     out.push('Ctrl+K를 누르면 품목을 바로 찾을 수 있어요. 초성만 넣어도 돼요.', '왼쪽 아래 종을 켜 두면 시세가 바뀔 때 알려 줄게요.', '기록이 쌓일수록 평균이랑 요일 시세가 정확해져요.');
     void hot; return out;
   };
-  pet.addEventListener('click', () => { const l = lines(); say(l[n++ % l.length], 6000); });
+  pet.addEventListener('click', () => { if (window.Chat) { pet.classList.remove('says'); hop(); Chat.open(); return; } const l = lines(); say(l[n++ % l.length], 6000); });
   // 눈이 커서를 따라간다
   if (matchMedia('(hover: hover)').matches && !still.matches) {
     let tick = 0, ev = null;
@@ -49,5 +49,5 @@
   document.addEventListener('drawn', dress); dress();
   // 시세가 바뀌었다는 알림이 뜨면 같이 뛴다
   const isle = $('isle'); if (isle && window.MutationObserver) new MutationObserver(() => { if (isle.classList.contains('on')) hop(); }).observe(isle, { attributes: true, attributeFilter: ['class'] });
-  setTimeout(() => say('안녕하세요! 저를 누르면 지금 볼 만한 걸 알려 드려요.', 5000), 1800);
+  setTimeout(() => say('안녕하세요! 저를 누르면 궁금한 걸 물어볼 수 있어요.', 5000), 1800);
 })();

@@ -298,7 +298,8 @@
 </div>
 </div>
 </div>
-<button class="pet" id="pet" aria-label="기린: 누르면 지금 볼 만한 것을 알려 줍니다"></button>
+<section class="chat" id="chat" aria-label="기린 도움말" hidden><header><b>기린에게 물어보기</b><button id="chatX" aria-label="닫기">닫기</button></header><div class="log" id="chatLog" aria-live="polite"></div><div class="try" id="chatTry"></div><form id="chatForm"><input id="chatIn" type="text" maxlength="300" autocomplete="off" placeholder="예: 양배추찜 얼마야?" aria-label="질문"><button>보내기</button></form></section>
+<button class="pet" id="pet" aria-label="기린: 누르면 물어볼 수 있는 창이 열립니다"></button>
 <button class="isle" id="isle" aria-live="polite"></button>
 <div class="cmd" id="cmd" hidden><div class="cmd-box" role="dialog" aria-label="빠른 찾기"><input id="cmdIn" type="text" role="combobox" aria-expanded="true" aria-controls="cmdList" autocomplete="off" spellcheck="false" placeholder="화면, 품목 이름, 초성 (예: ㅇㅂㅊㅉ)"><ul id="cmdList" role="listbox"></ul><p class="keys"><kbd>↑</kbd><kbd>↓</kbd> 고르기 <kbd>Enter</kbd> 열기 <kbd>Esc</kbd> 닫기</p></div></div>
 <button class="up-btn" id="toTop" aria-label="맨 위로">↑</button>
@@ -319,6 +320,8 @@
 <script src="js/week.js"></script>
 <script src="js/hub.js"></script>
 <script src="js/extra.js"></script>
+<script src="js/help-data.js"></script>
+<script src="js/chat.js"></script>
 <script src="js/pet.js"></script>
 <script src="js/motion.js"></script>
 </body>
