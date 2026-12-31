@@ -685,28 +685,49 @@ kbd{padding:1px 6px;border:1px solid var(--line);border-radius:5px;background:va
 @media(max-width:800px){.pet{display:none}.up-btn{bottom:86px}}
 @media(prefers-reduced-motion:reduce){.pet .who,.pet .tool,.pix .eye{animation:none}}
 
-/* ===== 기린 도움말 창 ===== */
-.chat{position:fixed;z-index:45;right:18px;bottom:96px;display:flex;flex-direction:column;width:min(360px,calc(100vw - 24px));height:min(520px,calc(100vh - 130px));border-radius:16px;background-color:color-mix(in srgb,var(--bg) 6%,var(--field));box-shadow:0 20px 60px rgba(0,0,0,.28),0 0 0 1px var(--line);overflow:hidden;transform-origin:100% 100%;animation:chatIn .34s cubic-bezier(.3,1.35,.5,1) both}
-.chat[hidden]{display:none}
-@keyframes chatIn{from{opacity:0;transform:translateY(14px) scale(.9)}}
-.chat header{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line);font-size:13px}
-.chat header button{height:26px;padding:0 10px;border:0;border-radius:99px;background:var(--soft);color:var(--muted);font:inherit;font-size:11.5px;cursor:pointer}
-.chat .log{flex:1;display:flex;flex-direction:column;gap:8px;padding:12px;overflow:auto;font-size:13px;line-height:1.6}
-.chat .msg{max-width:88%;padding:8px 11px;border-radius:12px;animation:msgIn .3s cubic-bezier(.3,1.3,.5,1) both}
-@keyframes msgIn{from{opacity:0;transform:translateY(8px)}}
-.chat .msg.me{align-self:flex-end;border-bottom-right-radius:3px;background:var(--ink);color:var(--on-ink)}
-.chat .msg.bot{align-self:flex-start;border-bottom-left-radius:3px;background:var(--soft)}
-.chat .msg p{margin:0}.chat .msg b{display:block;margin-bottom:2px;font-size:12px}.chat .msg small{display:block;margin-top:5px;color:var(--muted);font-size:11px;line-height:1.45}
-.chat .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:7px}.chat .row em{font-style:normal;font-size:11px;color:var(--muted)}
-.chat .lnk{height:24px;padding:0 9px;border:1px solid var(--line);border-radius:99px;background:none;color:var(--text);font:inherit;font-size:11px;line-height:22px;text-decoration:none;cursor:pointer}
-.chat .lnk:hover{background:var(--pick)}
-.chat .try{display:flex;gap:6px;padding:0 12px 8px;overflow-x:auto;scrollbar-width:none}
-.chat .try button{flex:none;height:26px;padding:0 10px;border:1px solid var(--line);border-radius:99px;background:none;color:var(--muted);font:inherit;font-size:11.5px;cursor:pointer}
-.chat .try button:hover{color:var(--text);background:var(--soft)}
-.chat form{display:flex;gap:6px;padding:10px 12px;border-top:1px solid var(--line)}
-.chat form input{flex:1;min-width:0;height:34px;padding:0 12px;border:1px solid var(--field-line);border-radius:99px;background:var(--field);color:var(--text);font:inherit;font-size:13px}
-.chat form button{flex:none;height:34px;padding:0 14px;border:0;border-radius:99px;background:var(--ink);color:var(--on-ink);font:inherit;font-size:12.5px;cursor:pointer}
-.dots{display:inline-flex;gap:4px;padding:4px 0}.dots s{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:dot 1s infinite}.dots s:nth-child(2){animation-delay:.15s}.dots s:nth-child(3){animation-delay:.3s}
-@keyframes dot{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-4px);opacity:1}}
-@media(max-width:800px){.pet{display:flex;right:8px;bottom:70px;transform:scale(.8);transform-origin:100% 100%}.pet .tool{display:none}.chat{right:12px;bottom:140px;height:min(460px,calc(100vh - 220px))}.up-btn{bottom:150px}}
-@media(prefers-reduced-motion:reduce){.chat,.chat .msg,.dots s{animation:none}}
+@media(max-width:800px){.pet{display:flex;right:8px;bottom:70px;transform:scale(.8);transform-origin:100% 100%}.pet .tool{display:none}.up-btn{bottom:150px}}
+
+/* ===== 요리사 · 연금술사 표: 좌우로 밀리지 않게, 자리가 좁으면 덜 중요한 칸부터 접는다 ===== */
+.scroll,.scrollin{container-type:inline-size}
+#profitTable .opt{display:table-cell}
+@container (max-width:900px){#profitTable :is(th,td):nth-child(n+5):nth-child(-n+8){display:none}}
+@container (max-width:620px){#profitTable :is(th,td):nth-child(9){display:none}}
+@container (max-width:430px){#profitTable :is(th,td):nth-child(4){display:none}}
+@container (max-width:600px){#trendTable :is(th,td):nth-child(6){display:none}}
+@container (max-width:470px){#trendTable :is(th,td):nth-child(5){display:none}}
+@container (max-width:880px){#enhTable :is(th,td):is(:nth-child(4),:nth-child(6),:nth-child(7)){display:none}}
+@container (max-width:680px){#enhTable :is(th,td):nth-child(n+8):nth-child(-n+11){display:none}}
+@container (max-width:430px){#enhTable :is(th,td):is(:nth-child(3),:nth-child(5)){display:none}}
+@container (max-width:1100px){#recipeTable:not(:has(th:nth-child(9))) :is(th,td):is(:nth-child(6),:nth-child(8)){white-space:normal;min-width:110px}#recipeTable:has(th:nth-child(9)) :is(th,td):is(:nth-child(6),:nth-child(7),:nth-child(8)){white-space:normal;min-width:64px}}
+@container (max-width:640px){#recipeTable:not(:has(th:nth-child(9))) :is(th,td):is(:nth-child(2),:nth-child(3),:nth-child(4),:nth-child(7)){display:none}#recipeTable:has(th:nth-child(9)) :is(th,td):is(:nth-child(2),:nth-child(5),:nth-child(9)){display:none}}
+@container (max-width:440px){#recipeTable:has(th:nth-child(9)) :is(th,td):nth-child(3){display:none}}
+@container (max-width:440px){.scroll :is(th,td),.scrollin :is(th,td){padding-left:5px;padding-right:5px;font-size:11.5px}.scroll :is(th,td):first-child{padding-left:12px}.scroll :is(th,td):last-child{padding-right:12px}}
+
+/* ===== 한눈에: 창 높이에 딱 맞추고 페이지는 스크롤하지 않는다 ===== */
+.title{align-items:center;flex-wrap:nowrap;margin:8px 2px 8px}
+.title>div:first-child{flex:none}.title .tick{flex:1;min-width:0;margin:0}.title .feed{flex:none}
+.title h1{font-size:19px}.crumb{font-size:11.5px;margin-top:1px}
+th,td{height:29px}#trendTable td{height:30px}
+.card{padding:12px 14px}.say{padding-top:8px;padding-bottom:8px}
+@media(max-width:1100px){.title{flex-wrap:wrap}.title .tick{order:3;flex-basis:100%}}
+@media(min-width:1101px) and (min-height:560px){
+  html,body{height:100%;overflow:hidden}
+  .app{height:100dvh;padding-top:10px;padding-bottom:10px}
+  .rail{height:100%}
+  .stage{display:flex;flex-direction:column;height:100%;min-height:0}
+  .top{position:static;margin:0;padding:0;flex:none}.title,.stage>.tick{flex:none}
+  .page{flex:1;min-height:0;align-items:stretch;gap:12px}
+  .page>main,.page>aside.setup{min-height:0;height:100%}
+  .page>aside.setup{position:static;overflow:hidden auto;max-height:none}
+  main>section:not([hidden]){height:100%;min-height:0;gap:12px}
+  main>section:is(.split,.wk):not([hidden]){align-items:stretch;grid-template-rows:minmax(0,1fr)}
+  main>section.wk:not([hidden]){grid-template-rows:auto minmax(0,1fr)}
+  main>section:is(.split,.wk):not([hidden])>*{min-height:0;overflow:hidden auto;position:static;max-height:none}
+  main>section.wk:not([hidden])>.say{overflow:visible}
+  main>section:not(.split):not(.wk):not([hidden]){overflow:hidden auto}
+  main>section:not([hidden])>*,.page>aside.setup{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--text) 22%,transparent) transparent;overscroll-behavior:contain}
+  main>section:not([hidden])>.card thead th{position:sticky;top:-12px;z-index:2;background:var(--head,var(--bg))}
+  .up-btn{display:none}
+  .pet{right:10px;bottom:4px;transform:scale(.82);transform-origin:100% 100%}
+}
+:root{--head:#fff}:root[data-theme=dark]{--head:#221a14}

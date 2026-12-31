@@ -76,41 +76,7 @@
 
   /* ---------- 차익 ---------- */
   const KIND = { all: '전체', soul: '영혼석 교환', swap: '조각 교환', grade: '등급 올리기' };
-  function dealView() {
-    document.querySelectorAll('#hub-deal [data-kind]').forEach(b => b.setAttribute('aria-pressed', b.dataset.kind === st.kind));
-    $('dealFee').value = st.fee; $('dealLoss').checked = st.loss;
-    if (!items) { $('dealTable').innerHTML = `<tbody><tr><td class="muted">거래소 시세를 받는 중입니다. 못 받으면 위의 "시세 새로 받기"를 눌러 보세요.</td></tr></tbody>`; $('dealNote').textContent = ''; return; }
-    const all = C.deals(items, st.fee), list = all.filter(d => (st.kind === 'all' || d.kind === st.kind) && (st.loss || d.gain > 0)), best = all.find(d => d.kind === 'soul' && d.gain > 0);
-    $('dealNote').textContent = `거래소 ${when} 평균 시세, 수수료 ${st.fee}% 뺌`;
-    $('dealBest').innerHTML = best ? `<div class="sum up">${signed(best.gain * 10)}<span class="unit"> 쿠키 / 한 주</span></div><p class="muted">${esc(best.buy)}를 사서 ${esc(best.sell.replace(' 1개', ''))}으로 10번 바꿔 팔 때입니다. 시세가 나쁘면 ${signed(best.safe * 10)} 쿠키입니다.</p>` : `<p class="muted">지금은 남는 영혼석 교환이 없습니다.</p>`;
-    $('dealTable').innerHTML = `<thead><tr><th>사는 것</th><th>바꿔서 파는 것</th><th class="n">드는 돈</th><th class="n">받는 돈</th><th class="n">남는 돈</th><th class="n">시세가 나쁠 때</th><th class="n">하루 팔리는 양</th><th>한도</th></tr></thead><tbody>` +
-      (list.length ? list.map(d => `<tr><td><span class="tag ${d.kind}">${KIND[d.kind]}</span>${esc(d.buy)}</td><td>${esc(d.sell)}</td><td class="n">${num(d.pay)}</td><td class="n">${num(d.get)}</td><td class="n big ${cls(d.gain)}">${signed(d.gain)}</td><td class="n ${cls(d.safe)}">${signed(d.safe)}</td><td class="n">${d.sold >= 1 ? num(d.sold) + '번치' : '1번치 안 됨'}</td><td>${d.limit || '-'}</td></tr>`).join('')
-        : `<tr><td colspan="8" class="muted">지금 시세로 남는 것이 없습니다.</td></tr>`) + `</tbody>`;
-    document.dispatchEvent(new Event('drawn'));
-  }
-
-  /* ---------- 인챈트 ---------- */
   const tierOf = n => { const g = H.GACHA.find(x => x[1].includes(n) || x[1].includes(n + ' I')); return g ? g[0] : '-'; };
-  function enchView() {
-    $('customTable').innerHTML = `<thead><tr><th>직업</th><th>도구</th><th>일반 칸 (3칸)</th><th>특수 칸 (1칸)</th></tr></thead><tbody>` + H.CUSTOM.map(c =>
-      `<tr><th>${c.job}</th><td>${c.tool}</td><td>${c.list.map(x => `<span class="ench"><b>${x[0]}</b>${x[1]}</span>`).join('')}</td><td><span class="ench special"><b>${c.special[0]}</b>${c.special[1]}</span></td></tr>`).join('') + `</tbody>`;
-    $('armorList').innerHTML = H.ARMOR.map(a => `<li><b>${a[0]}</b> ${a[1]}</li>`).join('');
-    const b = items ? C.books(items) : [], priced = b.filter(x => x.avg);
-    $('bookNote').textContent = items ? `거래소 ${when} 기준, 최근 3일 거래` : '시세를 받는 중';
-    $('bookTable').innerHTML = `<thead><tr><th>인챈트 북</th><th>뽑기 등급</th><th class="n">평균</th><th class="n">최저 ~ 최고</th><th class="n">거래</th></tr></thead><tbody>` +
-      (priced.length ? priced.map(x => `<tr><td>${esc(x.name)}</td><td>${tierOf(x.name)}</td><td class="n big">${num(x.avg)}</td><td class="n">${num(x.min)} ~ ${num(x.max)}</td><td class="n">${num(x.trades)}번</td></tr>`).join('')
-        : `<tr><td colspan="5" class="muted">${items ? '거래된 책이 없습니다.' : '시세를 받는 중입니다.'}</td></tr>`) + `</tbody>`;
-    const thin = b.filter(x => !x.avg).slice(0, 12).map(x => esc(x.name));
-    $('bookThin').textContent = thin.length ? `거래가 적어 시세가 없는 책: ${thin.join(', ')}${b.filter(x => !x.avg).length > 12 ? ' 등' : ''}` : '';
-    const m = C.merges(b);
-    $('mergeTable').innerHTML = `<thead><tr><th>합치기</th><th class="n">2권 값</th><th class="n">윗단계 1권</th><th class="n">차이</th></tr></thead><tbody>` +
-      (m.length ? m.map(x => `<tr><td>${esc(x.from.name)} 2권 → ${esc(x.to.name)}</td><td class="n">${num(x.pay)}</td><td class="n">${num(x.to.avg)}</td><td class="n ${cls(x.gain)}">${signed(x.gain)}</td></tr>`).join('')
-        : `<tr><td colspan="4" class="muted">견줄 수 있는 시세가 없습니다.</td></tr>`) + `</tbody>`;
-    $('gachaTable').innerHTML = `<tbody>` + H.GACHA.map(g => `<tr><th>${g[0]}</th><td>${g[1].join(', ')}</td></tr>`).join('') + `</tbody>`;
-    $('anvilTable').innerHTML = `<thead><tr><th>직업</th><th>도구</th><th>옮길 수 있는 바닐라 도구</th></tr></thead><tbody>` + H.ANVIL.map(a => `<tr><th>${a[0]}</th><td>${a[1]}</td><td>${a[2] || '<span class="muted">위키에 안내 없음</span>'}</td></tr>`).join('') + `</tbody>`;
-  }
-
-  /* ---------- 소식 ---------- */
   function newsView() {
     $('changes').innerHTML = H.CHANGES.map(c => `<article class="change${c.soon ? ' soon' : ''}"><div class="when">${c.when}${c.soon ? '<span class="tag soul">예정</span>' : ''}</div><div><h3>${c.title}</h3>
       <table><tbody>${c.rows.map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</tbody></table>
@@ -122,7 +88,7 @@
     $('newsAt').textContent = N.at ? `목록은 ${N.at}에 받아 둔 것입니다.` : '';
   }
 
-  const views = { todo: todoView, deal: dealView, ench: enchView, news: newsView, week: () => Week.draw() };
+  const views = { todo: todoView, news: newsView, week: () => Week.draw() };
   function show() {
     const on = document.body.dataset.hub || '';
     document.querySelectorAll('button[data-hub]').forEach(b => b.setAttribute('aria-selected', b.dataset.hub === on));
@@ -146,12 +112,9 @@
   $('alarmLead').onchange = e => { st.lead = +e.target.value; fired.rare = ''; save(); };
   $('alarmTest').onclick = () => ring('알림 시험입니다. 소리가 들리면 됩니다.');
   $('resetTodo').onclick = () => { st.done = {}; save(); todoView(); };
-  document.querySelectorAll('#hub-deal [data-kind]').forEach(b => { b.onclick = () => { st.kind = b.dataset.kind; save(); dealView(); }; });
-  $('dealFee').onchange = e => { st.fee = +e.target.value; save(); dealView(); };
-  $('dealLoss').onchange = e => { st.loss = e.target.checked; save(); dealView(); };
 
   // app.js가 거래소 시세를 받을 때마다 넘겨준다
-  window.Hub = { market(m) { if (!m || !m.raw) return; items = m.raw; when = m.when; const on = document.body.dataset.hub; Week.take(m); if (on === 'deal' || on === 'ench' || on === 'week') views[on](); } };
+  window.Hub = { market(m) { if (!m || !m.raw) return; items = m.raw; when = m.when; const on = document.body.dataset.hub; Week.take(m); if (on === 'week') views[on](); } };
   setInterval(tick, 1000);
   if (views[st.open]) open(st.open); else show();
 })();

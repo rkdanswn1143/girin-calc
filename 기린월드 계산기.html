@@ -693,31 +693,52 @@ kbd{padding:1px 6px;border:1px solid var(--line);border-radius:5px;background:va
 @media(max-width:800px){.pet{display:none}.up-btn{bottom:86px}}
 @media(prefers-reduced-motion:reduce){.pet .who,.pet .tool,.pix .eye{animation:none}}
 
-/* ===== 기린 도움말 창 ===== */
-.chat{position:fixed;z-index:45;right:18px;bottom:96px;display:flex;flex-direction:column;width:min(360px,calc(100vw - 24px));height:min(520px,calc(100vh - 130px));border-radius:16px;background-color:color-mix(in srgb,var(--bg) 6%,var(--field));box-shadow:0 20px 60px rgba(0,0,0,.28),0 0 0 1px var(--line);overflow:hidden;transform-origin:100% 100%;animation:chatIn .34s cubic-bezier(.3,1.35,.5,1) both}
-.chat[hidden]{display:none}
-@keyframes chatIn{from{opacity:0;transform:translateY(14px) scale(.9)}}
-.chat header{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line);font-size:13px}
-.chat header button{height:26px;padding:0 10px;border:0;border-radius:99px;background:var(--soft);color:var(--muted);font:inherit;font-size:11.5px;cursor:pointer}
-.chat .log{flex:1;display:flex;flex-direction:column;gap:8px;padding:12px;overflow:auto;font-size:13px;line-height:1.6}
-.chat .msg{max-width:88%;padding:8px 11px;border-radius:12px;animation:msgIn .3s cubic-bezier(.3,1.3,.5,1) both}
-@keyframes msgIn{from{opacity:0;transform:translateY(8px)}}
-.chat .msg.me{align-self:flex-end;border-bottom-right-radius:3px;background:var(--ink);color:var(--on-ink)}
-.chat .msg.bot{align-self:flex-start;border-bottom-left-radius:3px;background:var(--soft)}
-.chat .msg p{margin:0}.chat .msg b{display:block;margin-bottom:2px;font-size:12px}.chat .msg small{display:block;margin-top:5px;color:var(--muted);font-size:11px;line-height:1.45}
-.chat .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:7px}.chat .row em{font-style:normal;font-size:11px;color:var(--muted)}
-.chat .lnk{height:24px;padding:0 9px;border:1px solid var(--line);border-radius:99px;background:none;color:var(--text);font:inherit;font-size:11px;line-height:22px;text-decoration:none;cursor:pointer}
-.chat .lnk:hover{background:var(--pick)}
-.chat .try{display:flex;gap:6px;padding:0 12px 8px;overflow-x:auto;scrollbar-width:none}
-.chat .try button{flex:none;height:26px;padding:0 10px;border:1px solid var(--line);border-radius:99px;background:none;color:var(--muted);font:inherit;font-size:11.5px;cursor:pointer}
-.chat .try button:hover{color:var(--text);background:var(--soft)}
-.chat form{display:flex;gap:6px;padding:10px 12px;border-top:1px solid var(--line)}
-.chat form input{flex:1;min-width:0;height:34px;padding:0 12px;border:1px solid var(--field-line);border-radius:99px;background:var(--field);color:var(--text);font:inherit;font-size:13px}
-.chat form button{flex:none;height:34px;padding:0 14px;border:0;border-radius:99px;background:var(--ink);color:var(--on-ink);font:inherit;font-size:12.5px;cursor:pointer}
-.dots{display:inline-flex;gap:4px;padding:4px 0}.dots s{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:dot 1s infinite}.dots s:nth-child(2){animation-delay:.15s}.dots s:nth-child(3){animation-delay:.3s}
-@keyframes dot{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-4px);opacity:1}}
-@media(max-width:800px){.pet{display:flex;right:8px;bottom:70px;transform:scale(.8);transform-origin:100% 100%}.pet .tool{display:none}.chat{right:12px;bottom:140px;height:min(460px,calc(100vh - 220px))}.up-btn{bottom:150px}}
-@media(prefers-reduced-motion:reduce){.chat,.chat .msg,.dots s{animation:none}}
+@media(max-width:800px){.pet{display:flex;right:8px;bottom:70px;transform:scale(.8);transform-origin:100% 100%}.pet .tool{display:none}.up-btn{bottom:150px}}
+
+/* ===== 요리사 · 연금술사 표: 좌우로 밀리지 않게, 자리가 좁으면 덜 중요한 칸부터 접는다 ===== */
+.scroll,.scrollin{container-type:inline-size}
+#profitTable .opt{display:table-cell}
+@container (max-width:900px){#profitTable :is(th,td):nth-child(n+5):nth-child(-n+8){display:none}}
+@container (max-width:620px){#profitTable :is(th,td):nth-child(9){display:none}}
+@container (max-width:430px){#profitTable :is(th,td):nth-child(4){display:none}}
+@container (max-width:600px){#trendTable :is(th,td):nth-child(6){display:none}}
+@container (max-width:470px){#trendTable :is(th,td):nth-child(5){display:none}}
+@container (max-width:880px){#enhTable :is(th,td):is(:nth-child(4),:nth-child(6),:nth-child(7)){display:none}}
+@container (max-width:680px){#enhTable :is(th,td):nth-child(n+8):nth-child(-n+11){display:none}}
+@container (max-width:430px){#enhTable :is(th,td):is(:nth-child(3),:nth-child(5)){display:none}}
+@container (max-width:1100px){#recipeTable:not(:has(th:nth-child(9))) :is(th,td):is(:nth-child(6),:nth-child(8)){white-space:normal;min-width:110px}#recipeTable:has(th:nth-child(9)) :is(th,td):is(:nth-child(6),:nth-child(7),:nth-child(8)){white-space:normal;min-width:64px}}
+@container (max-width:640px){#recipeTable:not(:has(th:nth-child(9))) :is(th,td):is(:nth-child(2),:nth-child(3),:nth-child(4),:nth-child(7)){display:none}#recipeTable:has(th:nth-child(9)) :is(th,td):is(:nth-child(2),:nth-child(5),:nth-child(9)){display:none}}
+@container (max-width:440px){#recipeTable:has(th:nth-child(9)) :is(th,td):nth-child(3){display:none}}
+@container (max-width:440px){.scroll :is(th,td),.scrollin :is(th,td){padding-left:5px;padding-right:5px;font-size:11.5px}.scroll :is(th,td):first-child{padding-left:12px}.scroll :is(th,td):last-child{padding-right:12px}}
+
+/* ===== 한눈에: 창 높이에 딱 맞추고 페이지는 스크롤하지 않는다 ===== */
+.title{align-items:center;flex-wrap:nowrap;margin:8px 2px 8px}
+.title>div:first-child{flex:none}.title .tick{flex:1;min-width:0;margin:0}.title .feed{flex:none}
+.title h1{font-size:19px}.crumb{font-size:11.5px;margin-top:1px}
+th,td{height:29px}#trendTable td{height:30px}
+.card{padding:12px 14px}.say{padding-top:8px;padding-bottom:8px}
+@media(max-width:1100px){.title{flex-wrap:wrap}.title .tick{order:3;flex-basis:100%}}
+@media(min-width:1101px) and (min-height:560px){
+  html,body{height:100%;overflow:hidden}
+  .app{height:100dvh;padding-top:10px;padding-bottom:10px}
+  .rail{height:100%}
+  .stage{display:flex;flex-direction:column;height:100%;min-height:0}
+  .top{position:static;margin:0;padding:0;flex:none}.title,.stage>.tick{flex:none}
+  .page{flex:1;min-height:0;align-items:stretch;gap:12px}
+  .page>main,.page>aside.setup{min-height:0;height:100%}
+  .page>aside.setup{position:static;overflow:hidden auto;max-height:none}
+  main>section:not([hidden]){height:100%;min-height:0;gap:12px}
+  main>section:is(.split,.wk):not([hidden]){align-items:stretch;grid-template-rows:minmax(0,1fr)}
+  main>section.wk:not([hidden]){grid-template-rows:auto minmax(0,1fr)}
+  main>section:is(.split,.wk):not([hidden])>*{min-height:0;overflow:hidden auto;position:static;max-height:none}
+  main>section.wk:not([hidden])>.say{overflow:visible}
+  main>section:not(.split):not(.wk):not([hidden]){overflow:hidden auto}
+  main>section:not([hidden])>*,.page>aside.setup{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--text) 22%,transparent) transparent;overscroll-behavior:contain}
+  main>section:not([hidden])>.card thead th{position:sticky;top:-12px;z-index:2;background:var(--head,var(--bg))}
+  .up-btn{display:none}
+  .pet{right:10px;bottom:4px;transform:scale(.82);transform-origin:100% 100%}
+}
+:root{--head:#fff}:root[data-theme=dark]{--head:#221a14}
 </style>
 <script>try { document.documentElement.dataset.theme = localStorage.getItem('girin-theme') || 'light'; } catch { /* 처음 값 */ }</script>
 </head>
@@ -751,8 +772,6 @@ kbd{padding:1px 6px;border:1px solid var(--line);border-radius:5px;background:va
     <span class="ind" aria-hidden="true"></span>
     <button role="tab" data-hub="todo">할 일</button>
     <button role="tab" data-hub="week">요일 시세</button>
-    <button role="tab" data-hub="deal">차익</button>
-    <button role="tab" data-hub="ench">인챈트</button>
     <button role="tab" data-hub="news">소식</button>
   </nav>
   <span class="now-at" id="nowAt" aria-hidden="true"></span>
@@ -763,9 +782,9 @@ kbd{padding:1px 6px;border:1px solid var(--line);border-radius:5px;background:va
 </header>
 <div class="title">
   <div><p class="crumb" id="crumb"></p><h1 id="pageTitle">기린월드 계산기</h1></div>
+  <div class="tick" id="tick" aria-label="지금 시세" hidden></div>
   <div class="feed" id="feed" aria-live="polite">시세 불러오는 중</div>
 </div>
-<div class="tick" id="tick" aria-label="지금 시세" hidden></div>
 <div class="page">
 <main>
   <section id="tab-profit" class="split">
@@ -917,76 +936,6 @@ kbd{padding:1px 6px;border:1px solid var(--line);border-radius:5px;background:va
     </aside>
   </section>
 
-  <section id="hub-deal" class="split" hidden>
-    <div class="card">
-      <div class="head"><h2>사서 바꿔 팔면 남는 것</h2><div class="basis" role="group" aria-label="종류"><button data-kind="all">전체</button><button data-kind="soul">영혼석 교환</button><button data-kind="swap">조각 교환</button><button data-kind="grade">등급 올리기</button></div><span id="dealNote" class="muted"></span></div>
-      <div class="scroll"><table id="dealTable"></table></div>
-    </div>
-    <aside class="card" id="dealSide">
-      <h2>영혼석 교환을 다 채우면</h2>
-      <div id="dealBest" aria-live="polite"></div>
-      <h2>계산 기준</h2>
-      <div class="form">
-        <label>거래소 수수료 <select id="dealFee"><option value="3">3%</option><option value="2">2% (VIP)</option><option value="1">1% (MVP)</option></select></label>
-        <label class="chk"><input type="checkbox" id="dealLoss"> 손해 나는 것도 보기</label>
-      </div>
-      <h2>하기 전에</h2>
-      <ul class="rules">
-        <li>교환한 영혼석이 귀속인지는 위키에 없습니다. 처음에는 1번만 바꿔서 거래소에 등록되는지 보세요.</li>
-        <li>다른 직업의 조각도 교환되는지 게임에서 먼저 확인하세요.</li>
-        <li>값은 최근 3일 평균입니다. 한꺼번에 사면 값이 오르고, 한꺼번에 팔면 값이 내립니다.</li>
-        <li>하루 팔리는 양이 적은 것은 나눠서 파세요.</li>
-        <li>등급 올리기는 조합대에서 하며, 직업 제한이 있는지는 위키에 없습니다.</li>
-      </ul>
-    </aside>
-  </section>
-
-  <section id="hub-ench" hidden>
-    <div class="card">
-      <div class="head"><h2>커스텀 인챈트</h2><span class="tag soul">2027년 1월 1일 오전 8시 추가 예정</span><span class="muted">개발 중이라 바뀔 수 있고, 재료 · 확률 · 수치는 아직 공개되지 않았습니다.</span></div>
-      <div class="scroll"><table id="customTable" class="wrap"></table></div>
-    </div>
-    <div class="two">
-      <div class="card">
-        <h2>얻어서 붙이는 차례</h2>
-        <ol class="steps">
-          <li><b>감정</b>인챈트 북 I을 얻습니다. 어떤 효과인지 그 자리에서 보입니다.</li>
-          <li><b>합성</b>효과와 단계가 같은 책 2권으로 다음 단계에 도전합니다. I부터 V까지 있고, 실패해도 1권 이상 남으며, 누적 마력이 차면 반드시 성공합니다.</li>
-          <li><b>부여</b>책을 장비에 붙입니다. 100% 성공하고 책의 효과가 그대로 붙습니다.</li>
-        </ol>
-        <p class="muted">요리사와 연금술사는 새 가구 가공대에서 감정과 합성에 쓰는 재료를 만듭니다.</p>
-      </div>
-      <div class="card">
-        <h2>방어구 인챈트</h2>
-        <p>직업과 상관없이 25가지가 있고, 투구 · 흉갑 · 레깅스 · 부츠에 2칸씩 붙입니다. 붙인 효과는 하나씩 켜고 끌 수 있습니다. 먼저 공개된 것은 아래와 같습니다.</p>
-        <ul class="pills" id="armorList"></ul>
-        <p class="muted">출처: <a href="https://giraffemc.com/notice/36" target="_blank" rel="noopener">공지</a>, <a href="https://giraffemc.com/enchant" target="_blank" rel="noopener">커스텀 인챈트 소개</a></p>
-      </div>
-    </div>
-    <div class="two even">
-      <div class="card">
-        <div class="head"><h2>지금 쓰는 인챈트 북 시세</h2><span id="bookNote" class="muted"></span></div>
-        <div class="scroll"><table id="bookTable"></table></div>
-        <p class="muted pad" id="bookThin"></p>
-      </div>
-      <div class="col">
-        <div class="card">
-          <h2>합쳐서 올리는 게 싼가</h2>
-          <p class="muted">모루에서 같은 단계 2권을 합치면 한 단계 오릅니다. 차이가 +이면 2권을 사서 합치는 쪽이 쌉니다. 옮기는 단계 1당 경험치 1레벨이 듭니다.</p>
-          <table id="mergeTable"></table>
-        </div>
-        <div class="card">
-          <h2>인챈트 북 뽑기에서 나오는 책</h2>
-          <p class="muted">쿠키 2,000에 1권, 39종입니다. 등급별 확률은 게임의 뽑기 창에서만 볼 수 있습니다.</p>
-          <table id="gachaTable" class="wrap"></table>
-          <h2>직업 도구에 옮기기</h2>
-          <table id="anvilTable"></table>
-          <p class="muted">모루 왼쪽에 직업 도구, 오른쪽에 책이나 인챈트된 바닐라 도구를 올립니다. 내구도와 강화 단계는 그대로입니다.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section id="hub-news" class="split" hidden>
     <div class="card">
       <div class="head"><h2>직업에 영향을 준 변경</h2><span class="muted">공지와 위키 변경 이력을 읽고 줄인 것입니다.</span></div>
@@ -1011,8 +960,7 @@ kbd{padding:1px 6px;border:1px solid var(--line);border-radius:5px;background:va
 </div>
 </div>
 </div>
-<section class="chat" id="chat" aria-label="기린 도움말" hidden><header><b>기린에게 물어보기</b><button id="chatX" aria-label="닫기">닫기</button></header><div class="log" id="chatLog" aria-live="polite"></div><div class="try" id="chatTry"></div><form id="chatForm"><input id="chatIn" type="text" maxlength="300" autocomplete="off" placeholder="예: 양배추찜 얼마야?" aria-label="질문"><button>보내기</button></form></section>
-<button class="pet" id="pet" aria-label="기린: 누르면 물어볼 수 있는 창이 열립니다"></button>
+<button class="pet" id="pet" aria-label="기린: 누르면 지금 볼 만한 것을 알려 줍니다"></button>
 <button class="isle" id="isle" aria-live="polite"></button>
 <div class="cmd" id="cmd" hidden><div class="cmd-box" role="dialog" aria-label="빠른 찾기"><input id="cmdIn" type="text" role="combobox" aria-expanded="true" aria-controls="cmdList" autocomplete="off" spellcheck="false" placeholder="화면, 품목 이름, 초성 (예: ㅇㅂㅊㅉ)"><ul id="cmdList" role="listbox"></ul><p class="keys"><kbd>↑</kbd><kbd>↓</kbd> 고르기 <kbd>Enter</kbd> 열기 <kbd>Esc</kbd> 닫기</p></div></div>
 <button class="up-btn" id="toTop" aria-label="맨 위로">↑</button>
@@ -2878,41 +2826,7 @@ window.NEWS = {
 
   /* ---------- 차익 ---------- */
   const KIND = { all: '전체', soul: '영혼석 교환', swap: '조각 교환', grade: '등급 올리기' };
-  function dealView() {
-    document.querySelectorAll('#hub-deal [data-kind]').forEach(b => b.setAttribute('aria-pressed', b.dataset.kind === st.kind));
-    $('dealFee').value = st.fee; $('dealLoss').checked = st.loss;
-    if (!items) { $('dealTable').innerHTML = `<tbody><tr><td class="muted">거래소 시세를 받는 중입니다. 못 받으면 위의 "시세 새로 받기"를 눌러 보세요.</td></tr></tbody>`; $('dealNote').textContent = ''; return; }
-    const all = C.deals(items, st.fee), list = all.filter(d => (st.kind === 'all' || d.kind === st.kind) && (st.loss || d.gain > 0)), best = all.find(d => d.kind === 'soul' && d.gain > 0);
-    $('dealNote').textContent = `거래소 ${when} 평균 시세, 수수료 ${st.fee}% 뺌`;
-    $('dealBest').innerHTML = best ? `<div class="sum up">${signed(best.gain * 10)}<span class="unit"> 쿠키 / 한 주</span></div><p class="muted">${esc(best.buy)}를 사서 ${esc(best.sell.replace(' 1개', ''))}으로 10번 바꿔 팔 때입니다. 시세가 나쁘면 ${signed(best.safe * 10)} 쿠키입니다.</p>` : `<p class="muted">지금은 남는 영혼석 교환이 없습니다.</p>`;
-    $('dealTable').innerHTML = `<thead><tr><th>사는 것</th><th>바꿔서 파는 것</th><th class="n">드는 돈</th><th class="n">받는 돈</th><th class="n">남는 돈</th><th class="n">시세가 나쁠 때</th><th class="n">하루 팔리는 양</th><th>한도</th></tr></thead><tbody>` +
-      (list.length ? list.map(d => `<tr><td><span class="tag ${d.kind}">${KIND[d.kind]}</span>${esc(d.buy)}</td><td>${esc(d.sell)}</td><td class="n">${num(d.pay)}</td><td class="n">${num(d.get)}</td><td class="n big ${cls(d.gain)}">${signed(d.gain)}</td><td class="n ${cls(d.safe)}">${signed(d.safe)}</td><td class="n">${d.sold >= 1 ? num(d.sold) + '번치' : '1번치 안 됨'}</td><td>${d.limit || '-'}</td></tr>`).join('')
-        : `<tr><td colspan="8" class="muted">지금 시세로 남는 것이 없습니다.</td></tr>`) + `</tbody>`;
-    document.dispatchEvent(new Event('drawn'));
-  }
-
-  /* ---------- 인챈트 ---------- */
   const tierOf = n => { const g = H.GACHA.find(x => x[1].includes(n) || x[1].includes(n + ' I')); return g ? g[0] : '-'; };
-  function enchView() {
-    $('customTable').innerHTML = `<thead><tr><th>직업</th><th>도구</th><th>일반 칸 (3칸)</th><th>특수 칸 (1칸)</th></tr></thead><tbody>` + H.CUSTOM.map(c =>
-      `<tr><th>${c.job}</th><td>${c.tool}</td><td>${c.list.map(x => `<span class="ench"><b>${x[0]}</b>${x[1]}</span>`).join('')}</td><td><span class="ench special"><b>${c.special[0]}</b>${c.special[1]}</span></td></tr>`).join('') + `</tbody>`;
-    $('armorList').innerHTML = H.ARMOR.map(a => `<li><b>${a[0]}</b> ${a[1]}</li>`).join('');
-    const b = items ? C.books(items) : [], priced = b.filter(x => x.avg);
-    $('bookNote').textContent = items ? `거래소 ${when} 기준, 최근 3일 거래` : '시세를 받는 중';
-    $('bookTable').innerHTML = `<thead><tr><th>인챈트 북</th><th>뽑기 등급</th><th class="n">평균</th><th class="n">최저 ~ 최고</th><th class="n">거래</th></tr></thead><tbody>` +
-      (priced.length ? priced.map(x => `<tr><td>${esc(x.name)}</td><td>${tierOf(x.name)}</td><td class="n big">${num(x.avg)}</td><td class="n">${num(x.min)} ~ ${num(x.max)}</td><td class="n">${num(x.trades)}번</td></tr>`).join('')
-        : `<tr><td colspan="5" class="muted">${items ? '거래된 책이 없습니다.' : '시세를 받는 중입니다.'}</td></tr>`) + `</tbody>`;
-    const thin = b.filter(x => !x.avg).slice(0, 12).map(x => esc(x.name));
-    $('bookThin').textContent = thin.length ? `거래가 적어 시세가 없는 책: ${thin.join(', ')}${b.filter(x => !x.avg).length > 12 ? ' 등' : ''}` : '';
-    const m = C.merges(b);
-    $('mergeTable').innerHTML = `<thead><tr><th>합치기</th><th class="n">2권 값</th><th class="n">윗단계 1권</th><th class="n">차이</th></tr></thead><tbody>` +
-      (m.length ? m.map(x => `<tr><td>${esc(x.from.name)} 2권 → ${esc(x.to.name)}</td><td class="n">${num(x.pay)}</td><td class="n">${num(x.to.avg)}</td><td class="n ${cls(x.gain)}">${signed(x.gain)}</td></tr>`).join('')
-        : `<tr><td colspan="4" class="muted">견줄 수 있는 시세가 없습니다.</td></tr>`) + `</tbody>`;
-    $('gachaTable').innerHTML = `<tbody>` + H.GACHA.map(g => `<tr><th>${g[0]}</th><td>${g[1].join(', ')}</td></tr>`).join('') + `</tbody>`;
-    $('anvilTable').innerHTML = `<thead><tr><th>직업</th><th>도구</th><th>옮길 수 있는 바닐라 도구</th></tr></thead><tbody>` + H.ANVIL.map(a => `<tr><th>${a[0]}</th><td>${a[1]}</td><td>${a[2] || '<span class="muted">위키에 안내 없음</span>'}</td></tr>`).join('') + `</tbody>`;
-  }
-
-  /* ---------- 소식 ---------- */
   function newsView() {
     $('changes').innerHTML = H.CHANGES.map(c => `<article class="change${c.soon ? ' soon' : ''}"><div class="when">${c.when}${c.soon ? '<span class="tag soul">예정</span>' : ''}</div><div><h3>${c.title}</h3>
       <table><tbody>${c.rows.map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</tbody></table>
@@ -2924,7 +2838,7 @@ window.NEWS = {
     $('newsAt').textContent = N.at ? `목록은 ${N.at}에 받아 둔 것입니다.` : '';
   }
 
-  const views = { todo: todoView, deal: dealView, ench: enchView, news: newsView, week: () => Week.draw() };
+  const views = { todo: todoView, news: newsView, week: () => Week.draw() };
   function show() {
     const on = document.body.dataset.hub || '';
     document.querySelectorAll('button[data-hub]').forEach(b => b.setAttribute('aria-selected', b.dataset.hub === on));
@@ -2948,12 +2862,9 @@ window.NEWS = {
   $('alarmLead').onchange = e => { st.lead = +e.target.value; fired.rare = ''; save(); };
   $('alarmTest').onclick = () => ring('알림 시험입니다. 소리가 들리면 됩니다.');
   $('resetTodo').onclick = () => { st.done = {}; save(); todoView(); };
-  document.querySelectorAll('#hub-deal [data-kind]').forEach(b => { b.onclick = () => { st.kind = b.dataset.kind; save(); dealView(); }; });
-  $('dealFee').onchange = e => { st.fee = +e.target.value; save(); dealView(); };
-  $('dealLoss').onchange = e => { st.loss = e.target.checked; save(); dealView(); };
 
   // app.js가 거래소 시세를 받을 때마다 넘겨준다
-  window.Hub = { market(m) { if (!m || !m.raw) return; items = m.raw; when = m.when; const on = document.body.dataset.hub; Week.take(m); if (on === 'deal' || on === 'ench' || on === 'week') views[on](); } };
+  window.Hub = { market(m) { if (!m || !m.raw) return; items = m.raw; when = m.when; const on = document.body.dataset.hub; Week.take(m); if (on === 'week') views[on](); } };
   setInterval(tick, 1000);
   if (views[st.open]) open(st.open); else show();
 })();
@@ -3059,112 +2970,6 @@ window.NEWS = {
 })();
 </script>
 <script>
-/* 도움말 챗봇이 찾는 자료. 위키(giraffemc.com/wiki)의 수치를 간추린 것이고, 원문은 링크로 연결한다 */
-(typeof window === 'undefined' ? globalThis : window).HELP = {
-  wiki: 'https://giraffemc.com/wiki/',
-  ai: '', // AI 중계 서버 주소. 비워 두면 아래 자료에서 찾아 답한다 (worker/ai-proxy.js 참고)
-  items: [
-    { t: '미끼 등급과 효과', k: ['미끼', '희귀확률', '최상급미끼', '상급미끼'], w: 'life/proficiency/fisher/bait',
-      a: '미끼 등급이 높을수록 희귀 확률이 오릅니다. 일반 +16.9% (숙련도 10), 상급 +26.1% (숙련도 20), 최상급 +53.1% (숙련도 30). 최상급만 기척 15%, 입질 12%를 줄여 줍니다. 미끼는 찌가 물에 닿을 때 1개 씁니다.' },
-    { t: '미끼 종류별 어종', k: ['어종', '풀벌레', '은비늘', '여울', '루어', '울림추', '달무리', '무슨미끼', '어떤미끼', '강꼬치고기', '피라니아', '깃대돔', '해마', '오징어', '날치', '거북복', '개복치', '배스', '연어', '비단잉어', '쏠배감펭', '쑤기미', '왕게', '해삼', '철갑상어', '청새치', '복어', '실러캔스', '바다거북', '송어', '고등어', '우렁이'], w: 'life/proficiency/fisher/bait',
-      a: '미끼 종류가 어종을 정합니다. 미끼 없이: 송어, 고등어, 우렁이. 풀벌레: 강꼬치고기, 피라니아, 깃대돔, 해마. 은비늘: 오징어, 날치, 거북복, 개복치. 여울 루어: 배스, 연어, 비단잉어, 쏠배감펭. 울림추: 쑤기미, 왕게, 해삼, 철갑상어. 달무리: 청새치, 복어, 실러캔스, 바다거북. 미끼를 쓰면 기본 어종은 나오지 않습니다.' },
-    { t: '미끼 만들기', k: ['미끼만들', '미끼레시피', '미끼조합', '미끼재료', '금조각'], w: 'life/proficiency/fisher/bait',
-      a: '조합대에서 만듭니다. 일반은 어부 2차 (한 번에 16개), 상급은 3차 (12개, 철 조각 2 추가), 최상급은 4차 (8개, 금 조각 4 추가). 이미 만든 미끼는 어부 4차가 일반 4개 + 금 조각 1개, 또는 상급 3개 + 금 조각 1개로 최상급 2개로 올릴 수 있습니다.' },
-    { t: '떡밥', k: ['떡밥', '겨떡밥', '꿀반죽', '칠색', '더블캐치'], w: 'life/proficiency/fisher/groundbait',
-      a: '떡밥은 더블 캐치 확률만 올립니다 (없으면 5%). 겨 떡밥 +3% (2차, 3명), 꿀반죽 떡밥 +7% (3차, 5명), 칠색 떡밥 +14% (4차, 8명). 물 위에 우클릭으로 뿌리고, 그 청크(16×16) 안에서 5분 동안 남습니다. 같은 떡밥을 또 뿌리면 5분 늘어납니다.' },
-    { t: '낚싯대 강화: 트리톤의 축복', k: ['트리톤', '낚싯대강화', '낚싯대', '축복'], w: 'life/enhance/tool-effects', go: ['fisher', 'enhance'],
-      a: '낚을 때 확률로 물고기를 더 낚습니다. +1에 6.2%, +5에 16.2%, +10에 24.5%, +15에 31.2%, +19에 36%, +20에 50%이고 +20만 최대 3회입니다. 한 번 발동하면 같은 물고기가 1마리 15%, 2마리 40%, 3마리 45%로 나옵니다.' },
-    { t: '떼 낚시와 쌍걸이', k: ['떼낚시', '쌍걸이', '도구기술', '낚시기술'], w: 'life/enhance/tool-effects',
-      a: '낚싯대를 +5 이상 강화하면 생깁니다. 쌍걸이는 확률로 낚시가 한 번 더 진행되고 (5강 +2% → 20강 +55%), 떼 낚시는 기척과 입질 시간을 줄입니다 (기척 단축 5강 +6.1% → 20강 +20%).' },
-    { t: '괭이 강화: 가이아의 축복', k: ['가이아', '괭이강화', '괭이', '추가수확'], w: 'life/enhance/tool-effects', go: ['farmer', 'enhance'],
-      a: '수확할 때 확률로 같은 작물을 더 얻습니다. +1에 4.9%, +5에 12.9%, +10에 19.6%, +15에 25%, +19에 28.8%, +20에 40%. 개수는 +9까지 1개, +10부터 1~3개, +20은 1~5개이고, 발동하면 30% 확률로 한 번 더 발동합니다.' },
-    { t: '씨앗 확률과 씨앗 담기', k: ['씨앗', '되뿌리기', '수확의손길', '씨앗담기'], w: 'life/enhance/tool-effects',
-      a: '괭이 강화가 씨앗 나올 확률을 올립니다 (+1에 +0.2%, +10에 +19.5%, +16부터 +50%). 씨앗은 괭이에 담을 수 있고 보관량은 +1에 96개, +5에 216개, +10에 432개, +15에 768개, +20에 1536개입니다. +5부터 되뿌리기와 수확의 손길 기술이 생깁니다.' },
-    { t: '상점 시세는 언제 바뀌나', k: ['상점시세', '변동', '언제바뀌', '하한가', '상한가', '기준가', '시세변동'], go: ['cook', 'trend'],
-      a: '요리사와 연금술사 상점 값은 3시간마다 바뀌고, 기준가의 약 -20% ~ +10% 안에서 움직입니다. 연금술사 상점은 60분마다 판매량도 반영합니다. 시세 흐름 화면에서 지금 값이 그 범위의 어디쯤인지와 평균을 볼 수 있습니다.' },
-    { t: '거래소 시세', k: ['거래소', '플리마켓', '플리', '수수료', '평균가'], go: [null, 'week'],
-      a: '거래소 값은 최근 사흘 거래의 평균입니다. 이 계산기는 팔 때 수수료 3%를 뺀 값으로 상점과 견줍니다. 요일 시세 화면에서 요일마다 값이 다른지 볼 수 있습니다.' },
-    { t: '지난 시세와 요일 시세', k: ['지난시세', '과거시세', '요일시세', '요일', '기록', '평균'], go: [null, 'week'],
-      a: '서버는 지금 값만 주고 지난 값은 주지 않아서, 이 사이트가 3시간마다 받아 쌓습니다. 기록이 쌓일수록 평균과 요일 차이가 정확해집니다. 같은 요일이 두세 번 쌓여야 믿을 만합니다.' },
-    { t: '보호의 돌', k: ['보호의돌', '보호', '강화실패', '몇강부터'], go: ['cook', 'enhance'],
-      a: '강화 화면의 보호의 돌 카드가 지금 거래소 값으로, 몇 강부터 쓰는 게 이득인지 계산해 줍니다. 값이 바뀌면 답도 바뀌니 강화 화면에서 확인하세요.' },
-    { t: '매크로와 자동 프로그램', k: ['매크로', '오토', '자동낚시', '자동채굴', '오토클리커', '규칙', '법전'], w: 'start/law',
-      a: '오토클리커, 매크로, 자동 낚시나 자동 채굴처럼 게임을 대신 조작하는 프로그램은 서버 규칙으로 금지입니다. 이 사이트는 옆에 띄워 두고 보는 계산기와 알림판입니다.' },
-    { t: '커스텀 인챈트', k: ['커스텀인챈트', '인챈트', '인첸트', '감정', '합성', '부여'], go: [null, 'ench'],
-      a: '커스텀 인챈트는 2027년 1월 1일 오전 8시 추가 예정이고, 재료와 확률은 아직 공개되지 않았습니다. 직업마다 일반 칸 3개와 특수 칸 1개가 있습니다. 인챈트 화면에 목록이 있습니다.' },
-    { t: '이 사이트 쓰는 법', k: ['사용법', '쓰는법', '어떻게써', '찾기', '단축키', '알림', '종'],
-      a: 'Ctrl+K (또는 /)로 화면과 품목을 찾습니다. 초성만 넣어도 됩니다. 왼쪽 아래 종을 켜면 시세가 바뀔 때 알려 줍니다. 오른쪽 위 단추로 밝은 화면과 어두운 화면을 바꿉니다.' },
-  ],
-};
-</script>
-<script>
-/* 기린 도움말: 간추린 자료와 지금 시세에서 답을 찾는다. HELP.ai에 중계 서버 주소가 있으면 AI가 문장으로 답한다 */
-(() => {
-  const $ = id => document.getElementById(id), C = HubCore, H = HELP, panel = $('chat'); if (!panel) return;
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const num = v => Math.round(v).toLocaleString('ko-KR'), flat = s => s.toLowerCase().replace(/[\s?!.,~·]+/g, '');
-  const SHOP = { COOK_SHOP: ['cook', '요리사'], ALCHEMIST_SHOP: ['alchemist', '연금술사'] };
-  let shop = null, market = null, busy = false;
-  const log = $('chatLog'), box = $('chatIn');
-  const rare = () => shop ? shop.items.filter(i => SHOP[i.shopId] && i.gradeId === 'rare' && i.price > 0) : [];
-
-  // ---------- 자료에서 답 찾기 ----------
-  function live(q) {
-    const out = [];
-    if (/뭐팔|팔때|팔까|상한가|비싼|뭘팔/.test(q)) for (const id in SHOP) { const hot = rare().filter(i => i.shopId === id && C.band(i.price, i.basePrice).pos >= 0.85).map(i => `${i.baseName} ${num(i.price)}`);
-      out.push({ t: `${SHOP[id][1]} 상점, 지금 팔 때`, a: hot.length ? `상한가 근처인 것: ${hot.slice(0, 8).join(', ')}${hot.length > 8 ? ` 외 ${hot.length - 8}개` : ''} (희귀, 쿠키).` : '지금 상한가 근처인 것이 없습니다. 급하지 않으면 다음 변동을 기다리세요.', go: [SHOP[id][0], 'trend'] }); }
-    if (/언제바뀌|다음변동|몇시에/.test(q) && shop) out.push({ t: '다음 시세 변동', a: shop.shops.filter(s => SHOP[s.shopId]).map(s => `${s.name} ${s.nextChangeClock}`).join(', ') + '에 바뀝니다.', go: ['cook', 'trend'] });
-    for (const i of rare()) if (q.includes(flat(i.baseName))) { const b = C.band(i.price, i.basePrice);
-      out.push({ t: `${i.baseName} (희귀), ${SHOP[i.shopId][1]} 상점`, a: `지금 ${num(i.price)}쿠키입니다. 기준가 ${num(i.basePrice)}쿠키보다 ${(b.pct > 0 ? '+' : '') + b.pct.toFixed(1)}%이고, 범위 ${num(b.floor)} ~ ${num(b.cap)} 가운데 ${b.label}입니다.`, go: [SHOP[i.shopId][0], 'trend'] }); }
-    if (market && market.raw) { const hit = market.raw.filter(i => i.avgPrice > 0 && i.currencyId === 'cookie' && q.includes(flat(i.name))).sort((a, b) => flat(b.name).length - flat(a.name).length || b.volume - a.volume).slice(0, 3);
-      for (const i of hit) out.push({ t: `${C.label(i)}, 거래소`, a: `최근 사흘 평균 ${num(i.avgPrice)}쿠키 (최저 ${num(i.minPrice)}, 최고 ${num(i.maxPrice)}), 거래 ${num(i.volume)}개입니다. 팔 때는 수수료 3%가 빠집니다.`, go: [null, 'week'] }); }
-    return out;
-  }
-  function find(text) {
-    const q = flat(text), score = x => x.k.reduce((s, k) => s + (q.includes(k) ? k.length * 2 : 0), 0) + (q.includes(flat(x.t)) ? 6 : 0);
-    const notes = H.items.map(x => [score(x), x]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).map(x => x[1]);
-    return live(q).slice(0, 4).concat(notes.slice(0, 2));
-  }
-
-  // ---------- 화면 ----------
-  const go = g => { panel.hidden = true; if (g[0]) document.querySelector(`.rail [data-job="${g[0]}"]`).click(); const b = document.querySelector(g[0] ? `nav.pills [data-tab="${g[1]}"]:not([hidden])` : `[data-hub="${g[1]}"]`); if (b) b.click(); };
-  const links = x => `${x.go ? `<button class="lnk" data-go="${esc(JSON.stringify(x.go))}">화면 열기</button>` : ''}${x.w ? `<a class="lnk" href="${H.wiki}${x.w}" target="_blank" rel="noopener">위키 원문</a>` : ''}`;
-  function add(who, html) { const d = document.createElement('div'); d.className = 'msg ' + who; d.innerHTML = html; log.append(d); log.scrollTop = log.scrollHeight; return d; }
-  const card = x => `<b>${esc(x.t)}</b><p>${esc(x.a)}</p><span class="row">${links(x)}</span>`;
-  async function ask(text) {
-    text = text.trim().slice(0, 300); if (!text || busy) return;
-    add('me', esc(text)); box.value = '';
-    const found = find(text);
-    if (H.ai) {
-      busy = true; const wait = add('bot', '<i class="dots"><s></s><s></s><s></s></i>');
-      try {
-        const r = await fetch(H.ai, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: text, ctx: (found.length ? found : H.items.slice(0, 0)).map(x => `[${x.t}] ${x.a}`).join('\n').slice(0, 6000) }) });
-        const j = await r.json(); if (!r.ok || !j.answer) throw new Error(j.error || r.status);
-        wait.innerHTML = `<p>${esc(j.answer)}</p><small>AI가 쓴 답이라 틀릴 수 있습니다. 수치는 아래 자료와 위키에서 확인하세요.</small>${found.slice(0, 2).map(x => `<span class="row"><em>${esc(x.t)}</em>${links(x)}</span>`).join('')}`;
-        busy = false; log.scrollTop = log.scrollHeight; return;
-      } catch { wait.remove(); busy = false; } // AI가 안 되면 자료에서 찾은 답을 그대로 보여 준다
-    }
-    if (found.length) found.forEach(x => add('bot', card(x)));
-    else add('bot', `<p>제가 가진 자료에서는 찾지 못했어요. 낱말을 바꿔 보거나 아래에서 골라 보세요.</p><span class="row"><a class="lnk" href="${H.wiki}" target="_blank" rel="noopener">기린월드 위키</a></span><small>위키에는 디스코드로 로그인하면 쓸 수 있는 공식 AI 질문 기능도 있습니다.</small>`);
-  }
-  const TRY = ['지금 뭐 팔까?', '칠색 떡밥 효과', '달무리 미끼 어종', '다음 변동 언제?', '보호의 돌 몇 강부터'];
-  $('chatTry').innerHTML = TRY.map(t => `<button>${t}</button>`).join('');
-  $('chatTry').addEventListener('click', e => { if (e.target.tagName === 'BUTTON') ask(e.target.textContent); });
-  $('chatForm').addEventListener('submit', e => { e.preventDefault(); ask(box.value); });
-  log.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(JSON.parse(b.dataset.go)); });
-  $('chatX').onclick = () => { panel.hidden = true; };
-  addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) panel.hidden = true; });
-  function open() {
-    panel.hidden = !panel.hidden; if (panel.hidden) return;
-    if (!log.children.length) add('bot', `<p>안녕하세요, 기린이에요. 품목 이름을 넣으면 지금 값을 알려 드리고, 미끼나 떡밥 같은 것도 물어보세요.</p><small>${H.ai ? 'AI가 자료를 바탕으로 답합니다.' : '제가 간추려 둔 자료에서 찾아 답합니다. 모르는 건 모른다고 할게요.'}</small>`);
-    box.focus();
-  }
-  const t0 = Trend.take, w0 = Week.take;
-  Trend.take = j => { t0(j); shop = j; }; Week.take = m => { w0(m); market = m; };
-  window.Chat = { open, find };
-})();
-</script>
-<script>
 /* 귀여운 것들: 직접 그린 픽셀 기린, 직업 도구, 말풍선, 누르면 튀는 블록 */
 (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce)'), $ = id => document.getElementById(id);
@@ -3198,7 +3003,7 @@ window.NEWS = {
     out.push('Ctrl+K를 누르면 품목을 바로 찾을 수 있어요. 초성만 넣어도 돼요.', '왼쪽 아래 종을 켜 두면 시세가 바뀔 때 알려 줄게요.', '기록이 쌓일수록 평균이랑 요일 시세가 정확해져요.');
     void hot; return out;
   };
-  pet.addEventListener('click', () => { if (window.Chat) { pet.classList.remove('says'); hop(); Chat.open(); return; } const l = lines(); say(l[n++ % l.length], 6000); });
+  pet.addEventListener('click', () => { const l = lines(); say(l[n++ % l.length], 6000); });
   // 눈이 커서를 따라간다
   if (matchMedia('(hover: hover)').matches && !still.matches) {
     let tick = 0, ev = null;
@@ -3216,7 +3021,7 @@ window.NEWS = {
   document.addEventListener('drawn', dress); dress();
   // 시세가 바뀌었다는 알림이 뜨면 같이 뛴다
   const isle = $('isle'); if (isle && window.MutationObserver) new MutationObserver(() => { if (isle.classList.contains('on')) hop(); }).observe(isle, { attributes: true, attributeFilter: ['class'] });
-  setTimeout(() => say('안녕하세요! 저를 누르면 궁금한 걸 물어볼 수 있어요.', 5000), 1800);
+  setTimeout(() => say('안녕하세요! 저를 누르면 지금 볼 만한 걸 알려 드려요.', 5000), 1800);
 })();
 </script>
 <script>
@@ -3238,7 +3043,7 @@ window.NEWS = {
   // 화면마다 무엇을 알려 주는지 한 줄
   const WHAT = { profit: '무엇을 만들어 팔면 가장 남는지 알려 줍니다', trend: '상점 값이 지금 비싼 편인지 싼 편인지 알려 줍니다', enhance: '도구 강화에 드는 쿠키와, 보호의 돌을 쓸 단계를 알려 줍니다', level: '숙련도를 올리는 데 걸리는 시간을 알려 줍니다', price: '계산에 쓰는 재료값을 직접 고칩니다', data: '계산에 쓴 수치와 출처입니다',
     farmer: '무엇을 길러 어디에 팔지 알려 줍니다', fisher: '낚시로 1시간에 얼마를 버는지 알려 줍니다', carpenter: '어느 나무를 베면 가장 버는지 알려 줍니다', miner: '광물을 구울지 그냥 팔지 알려 줍니다', gather: '상점과 거래소 중 어디에 팔지 알려 줍니다',
-    todo: '오늘 할 일과 초기화까지 남은 시간입니다', week: '요일마다 값이 다른지 알려 줍니다', deal: '사서 바꿔 팔면 남는 것을 알려 줍니다', ench: '인챈트 북 시세와 예정된 커스텀 인챈트입니다', news: '공지, 패치, 위키 변경 소식입니다' };
+    todo: '오늘 할 일과 초기화까지 남은 시간입니다', week: '요일마다 값이 다른지 알려 줍니다', news: '공지, 패치, 위키 변경 소식입니다' };
   document.addEventListener('click', e => { const b = e.target.closest('[data-more]'); if (!b) return; const on = b.closest('.card').classList.toggle('open'); b.textContent = on ? '간단히' : '자세히'; b.setAttribute('aria-pressed', on); });
   function title() {
     const hub = document.body.dataset.hub, job = document.querySelector('.rail [data-job][aria-pressed=true]'), tab = document.querySelector('nav.pills button[aria-selected=true]:not([hidden])');

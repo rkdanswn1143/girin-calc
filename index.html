@@ -38,8 +38,6 @@
     <span class="ind" aria-hidden="true"></span>
     <button role="tab" data-hub="todo">할 일</button>
     <button role="tab" data-hub="week">요일 시세</button>
-    <button role="tab" data-hub="deal">차익</button>
-    <button role="tab" data-hub="ench">인챈트</button>
     <button role="tab" data-hub="news">소식</button>
   </nav>
   <span class="now-at" id="nowAt" aria-hidden="true"></span>
@@ -50,9 +48,9 @@
 </header>
 <div class="title">
   <div><p class="crumb" id="crumb"></p><h1 id="pageTitle">기린월드 계산기</h1></div>
+  <div class="tick" id="tick" aria-label="지금 시세" hidden></div>
   <div class="feed" id="feed" aria-live="polite">시세 불러오는 중</div>
 </div>
-<div class="tick" id="tick" aria-label="지금 시세" hidden></div>
 <div class="page">
 <main>
   <section id="tab-profit" class="split">
@@ -204,76 +202,6 @@
     </aside>
   </section>
 
-  <section id="hub-deal" class="split" hidden>
-    <div class="card">
-      <div class="head"><h2>사서 바꿔 팔면 남는 것</h2><div class="basis" role="group" aria-label="종류"><button data-kind="all">전체</button><button data-kind="soul">영혼석 교환</button><button data-kind="swap">조각 교환</button><button data-kind="grade">등급 올리기</button></div><span id="dealNote" class="muted"></span></div>
-      <div class="scroll"><table id="dealTable"></table></div>
-    </div>
-    <aside class="card" id="dealSide">
-      <h2>영혼석 교환을 다 채우면</h2>
-      <div id="dealBest" aria-live="polite"></div>
-      <h2>계산 기준</h2>
-      <div class="form">
-        <label>거래소 수수료 <select id="dealFee"><option value="3">3%</option><option value="2">2% (VIP)</option><option value="1">1% (MVP)</option></select></label>
-        <label class="chk"><input type="checkbox" id="dealLoss"> 손해 나는 것도 보기</label>
-      </div>
-      <h2>하기 전에</h2>
-      <ul class="rules">
-        <li>교환한 영혼석이 귀속인지는 위키에 없습니다. 처음에는 1번만 바꿔서 거래소에 등록되는지 보세요.</li>
-        <li>다른 직업의 조각도 교환되는지 게임에서 먼저 확인하세요.</li>
-        <li>값은 최근 3일 평균입니다. 한꺼번에 사면 값이 오르고, 한꺼번에 팔면 값이 내립니다.</li>
-        <li>하루 팔리는 양이 적은 것은 나눠서 파세요.</li>
-        <li>등급 올리기는 조합대에서 하며, 직업 제한이 있는지는 위키에 없습니다.</li>
-      </ul>
-    </aside>
-  </section>
-
-  <section id="hub-ench" hidden>
-    <div class="card">
-      <div class="head"><h2>커스텀 인챈트</h2><span class="tag soul">2027년 1월 1일 오전 8시 추가 예정</span><span class="muted">개발 중이라 바뀔 수 있고, 재료 · 확률 · 수치는 아직 공개되지 않았습니다.</span></div>
-      <div class="scroll"><table id="customTable" class="wrap"></table></div>
-    </div>
-    <div class="two">
-      <div class="card">
-        <h2>얻어서 붙이는 차례</h2>
-        <ol class="steps">
-          <li><b>감정</b>인챈트 북 I을 얻습니다. 어떤 효과인지 그 자리에서 보입니다.</li>
-          <li><b>합성</b>효과와 단계가 같은 책 2권으로 다음 단계에 도전합니다. I부터 V까지 있고, 실패해도 1권 이상 남으며, 누적 마력이 차면 반드시 성공합니다.</li>
-          <li><b>부여</b>책을 장비에 붙입니다. 100% 성공하고 책의 효과가 그대로 붙습니다.</li>
-        </ol>
-        <p class="muted">요리사와 연금술사는 새 가구 가공대에서 감정과 합성에 쓰는 재료를 만듭니다.</p>
-      </div>
-      <div class="card">
-        <h2>방어구 인챈트</h2>
-        <p>직업과 상관없이 25가지가 있고, 투구 · 흉갑 · 레깅스 · 부츠에 2칸씩 붙입니다. 붙인 효과는 하나씩 켜고 끌 수 있습니다. 먼저 공개된 것은 아래와 같습니다.</p>
-        <ul class="pills" id="armorList"></ul>
-        <p class="muted">출처: <a href="https://giraffemc.com/notice/36" target="_blank" rel="noopener">공지</a>, <a href="https://giraffemc.com/enchant" target="_blank" rel="noopener">커스텀 인챈트 소개</a></p>
-      </div>
-    </div>
-    <div class="two even">
-      <div class="card">
-        <div class="head"><h2>지금 쓰는 인챈트 북 시세</h2><span id="bookNote" class="muted"></span></div>
-        <div class="scroll"><table id="bookTable"></table></div>
-        <p class="muted pad" id="bookThin"></p>
-      </div>
-      <div class="col">
-        <div class="card">
-          <h2>합쳐서 올리는 게 싼가</h2>
-          <p class="muted">모루에서 같은 단계 2권을 합치면 한 단계 오릅니다. 차이가 +이면 2권을 사서 합치는 쪽이 쌉니다. 옮기는 단계 1당 경험치 1레벨이 듭니다.</p>
-          <table id="mergeTable"></table>
-        </div>
-        <div class="card">
-          <h2>인챈트 북 뽑기에서 나오는 책</h2>
-          <p class="muted">쿠키 2,000에 1권, 39종입니다. 등급별 확률은 게임의 뽑기 창에서만 볼 수 있습니다.</p>
-          <table id="gachaTable" class="wrap"></table>
-          <h2>직업 도구에 옮기기</h2>
-          <table id="anvilTable"></table>
-          <p class="muted">모루 왼쪽에 직업 도구, 오른쪽에 책이나 인챈트된 바닐라 도구를 올립니다. 내구도와 강화 단계는 그대로입니다.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section id="hub-news" class="split" hidden>
     <div class="card">
       <div class="head"><h2>직업에 영향을 준 변경</h2><span class="muted">공지와 위키 변경 이력을 읽고 줄인 것입니다.</span></div>
@@ -298,8 +226,7 @@
 </div>
 </div>
 </div>
-<section class="chat" id="chat" aria-label="기린 도움말" hidden><header><b>기린에게 물어보기</b><button id="chatX" aria-label="닫기">닫기</button></header><div class="log" id="chatLog" aria-live="polite"></div><div class="try" id="chatTry"></div><form id="chatForm"><input id="chatIn" type="text" maxlength="300" autocomplete="off" placeholder="예: 양배추찜 얼마야?" aria-label="질문"><button>보내기</button></form></section>
-<button class="pet" id="pet" aria-label="기린: 누르면 물어볼 수 있는 창이 열립니다"></button>
+<button class="pet" id="pet" aria-label="기린: 누르면 지금 볼 만한 것을 알려 줍니다"></button>
 <button class="isle" id="isle" aria-live="polite"></button>
 <div class="cmd" id="cmd" hidden><div class="cmd-box" role="dialog" aria-label="빠른 찾기"><input id="cmdIn" type="text" role="combobox" aria-expanded="true" aria-controls="cmdList" autocomplete="off" spellcheck="false" placeholder="화면, 품목 이름, 초성 (예: ㅇㅂㅊㅉ)"><ul id="cmdList" role="listbox"></ul><p class="keys"><kbd>↑</kbd><kbd>↓</kbd> 고르기 <kbd>Enter</kbd> 열기 <kbd>Esc</kbd> 닫기</p></div></div>
 <button class="up-btn" id="toTop" aria-label="맨 위로">↑</button>
@@ -320,8 +247,6 @@
 <script src="js/week.js"></script>
 <script src="js/hub.js"></script>
 <script src="js/extra.js"></script>
-<script src="js/help-data.js"></script>
-<script src="js/chat.js"></script>
 <script src="js/pet.js"></script>
 <script src="js/motion.js"></script>
 </body>
