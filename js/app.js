@@ -1,0 +1,293 @@
+(() => {
+  const D = ALCH, C = Calc, $ = id => document.getElementById(id);
+  const common = ['lv', 'plus', 'priceMode', 'fee', 'from', 'to', 'guard', 'matPiece', 'matSoul', 'matEmerald', 'matStone', 'target', 'expBonus', 'count'];
+  let job, first, s, live = {}, market = { prices: {}, sales: {}, when: '' }, sellAt = '', nextAt = '', feedText = '시세 불러오는 중';
+
+  function read(key) { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; } }
+  function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* 저장이 막혀도 계산은 된다 */ } }
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  const num = v => v == null ? '-' : Math.round(v).toLocaleString('ko-KR');
+  const one = v => v == null ? '-' : v.toLocaleString('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const cls = v => v == null ? '' : v >= 0 ? 'up' : 'down';
+  const pc = v => (v * 100).toFixed(1).replace(/\.0$/, '') + '%';
+  const large = v => v >= 1e8 ? (v / 1e8).toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '억' : v >= 1e6 ? num(v / 1e4) + '만' : num(v);
+  const iconUrl = p => (window.ICONS || {})[job.icon + p.icon] || `https://giraffemc.com/api/prices/icon/item/nexo/${job.icon}${p.icon}`;
+  const icon = p => `<img src="${iconUrl(p)}" alt="" loading="lazy">`;
+  const time = h => h < 48 ? one(h) + '시간' : one(h / 24) + '일';
+  const item = n => job.items.find(p => p.name === n);
+  // 거래소 시세에 부재료 기본값 0(직접 구한다고 봄)을 더한 재료값
+  const priceMap = () => Object.assign({}, market.prices, Object.fromEntries(job.subs.map(k => [k, 0])));
+  // 재료값 칸에 실수로 들어간 큰 숫자를 막는다. 실제 재료값은 비싼 것도 100쿠키 안팎이다
+  const TOP = 9999;
+  function setPrice(e) {
+    const k = e.dataset.price, v = +e.value;
+    if (e.value === '' || !(v >= 0)) delete s.prices[k]; else { if (v > TOP) e.value = TOP; s.prices[k] = Math.min(v, TOP); }
+  }
+  // 파는 곳별 판매가. 플리마켓은 수수료를 뺀 값이고, 시세가 없으면 false
+  const sellAtShop = n => live[job.shopId] && live[job.shopId][n] || null;
+  const sellAtFlea = n => market.sales[n] ? market.sales[n].p.map(v => v && v * (1 - s.fee / 100)) : false;
+  const sellers = { live: sellAtShop, flea: sellAtFlea, base: () => null };
+  const opts = extra => Object.assign({}, s, { sell: sellers[s.priceMode] || sellAtShop, market: priceMap() }, job.prepare ? job.prepare(s) : null, extra);
+
+  function profitView() {
+    const o = opts(), flea = s.priceMode === 'flea';
+    const rows = job.items.map(p => ({ p, r: job.calc.profit(p, o), shop: job.calc.profit(p, opts({ sell: s.priceMode === 'base' ? sellers.base : sellAtShop })), mk: job.calc.profit(p, opts({ sell: sellAtFlea })) }));
+    const rank = x => x.r.locked ? -1e12 : x.r.hour == null ? -1e11 + (x.r.maxCost || 0) : x.r.hour;
+    rows.sort((a, b) => rank(b) - rank(a));
+    const ready = rows.filter(x => x.r.hour != null), win = ready.filter(x => x.r.hour > 0).length;
+    $('warn').textContent = job.warn && !ready.length ? job.warn : '';
+    $('profitTitle').textContent = ready.length ? `계산된 ${ready.length}종 중 ${win}종 흑자` : '재료값을 넣으면 순수익이 나옵니다';
+    $('profitNote').textContent = `${job.stand} ${job.calc.stands(s.lv)}대${flea ? `, 수수료 ${s.fee}% 뺌` : s.priceMode === 'base' ? ', 상점 기준가' : live[job.shopId] ? '' : ', 상점 시세를 못 받아 기준가 사용'}`;
+    const wins = k => rows.filter(x => x[k].hour > 0).length;
+    document.querySelectorAll('[data-basis]').forEach(b => {
+      const mk = b.dataset.basis === 'flea';
+      b.textContent = `${mk ? '플리마켓' : '상점'} 현시세${s.priceMode === 'base' && !mk ? '' : ` ${wins(mk ? 'mk' : 'shop')}종 흑자`}`;
+      b.setAttribute('aria-pressed', b.dataset.basis === s.priceMode);
+    });
+    $('profitTable').innerHTML = `<thead><tr><th>${job.thing}</th><th class="n">${s.priceMode === 'base' ? '상점 기준가' : '상점'} 1시간</th><th class="n">플리마켓 1시간</th><th class="n">${job.unit}당 순이익</th><th class="n opt">${job.unit}당 매출</th><th class="n opt">1번 재료비</th><th class="n opt">1번 본전 재료비</th><th class="n opt">1시간 제작</th><th class="n">서버 하루 거래</th></tr></thead><tbody>` +
+      rows.map(({ p, r, shop, mk }) => {
+        const name = `<td><div class="name">${icon(p)}<button data-pick="${p.name}">${p.name}</button></div></td>`, on = p.name === s.pick ? ' on' : '';
+        if (r.locked) return `<tr class="off${on}" data-pick="${p.name}">${name}<td colspan="8">숙련도 ${p.lv}부터</td></tr>`;
+        const cell = (x, none, main) => `<td class="n ${cls(x.hour)} ${main ? 'big' : ''}">${x.hour == null ? `<span class="muted">${x.revenue == null ? none : '재료값 필요'}</span>` : num(x.hour)}</td>`, day = market.sales[p.name];
+        return `<tr class="${on}" data-pick="${p.name}">${name}${cell(shop, '안 삼', !flea)}${cell(mk, '거래 부족', flea)}<td class="n ${cls(r.per)}">${r.per == null ? '-' : one(r.per / r.out)}</td><td class="n opt">${r.revenue == null ? '-' : one(r.revenue / r.out)}</td><td class="n opt">${one(r.cost.value)}</td><td class="n opt">${one(r.maxCost)}</td><td class="n opt">${num(r.made * r.out)}${job.unit}</td><td class="n">${day ? num(day.day) + job.unit : '-'}</td></tr>`;
+      }).join('') + '</tbody>';
+    detailView();
+  }
+
+  const priceInput = (key, label) => `<input type="number" min="0" max="${TOP}" step="0.1" data-price="${esc(key)}" value="${esc(s.prices[key] ?? '')}" placeholder="${(job.avgOf && job.avgOf(key, s)) || (priceMap()[key] ?? '')}" aria-label="${esc(label)} 1개 값">`;
+
+  // 재료값이 어디서 왔는지. 0으로 본 부재료는 이름을 밝힌다
+  const costText = c => {
+    const mine = c.parts.filter(x => x.typed).map(x => `${x.label} ${x.price.toLocaleString('ko-KR')}`);
+    const zero = c.value == null || c.from === '12/26' ? [] : c.parts.filter(x => !x.typed && job.subs.includes(x.key)).map(x => x.label);
+    return (c.from === '시세' ? `거래소 평균 시세 (${market.when}). ${mine.length ? `직접 넣은 값: ${mine.join(', ')}.` : ''}` : job.costFrom[c.from]) + (zero.length ? ` 부재료(${zero.join(', ')})는 직접 구한 것으로 보고 0쿠키로 계산했습니다.` : '');
+  };
+
+  const clock = sec => { const t = Math.round(sec), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), x = t % 60; return [h && h + '시간', m && m + '분', (x || !t) && !h && x + '초'].filter(Boolean).join(' '); };
+  const until = sec => {
+    const now = new Date(), end = new Date(now.getTime() + sec * 1000), days = Math.round((new Date(end).setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) / 864e5);
+    return `${days ? (days === 1 ? '내일 ' : days + '일 뒤 ') : ''}${String(end.getHours()).padStart(2, '0')}:${String(end.getMinutes()).padStart(2, '0')}`;
+  };
+  // 고른 항목을 정한 횟수만큼 만들 때 걸리는 시간. 숫자칸은 그대로 두고 결과만 다시 쓴다
+  function timeView() {
+    const p = item(s.pick), r = job.calc.profit(p, opts()), k = s.count, n = job.calc.stands(s.lv);
+    document.querySelectorAll('[data-count]').forEach(b => { b.disabled = !!r.locked; });
+    if (r.locked) { $('timeBox').innerHTML = `<p>${job.full(p)}: 숙련도 ${p.lv}부터 만들 수 있습니다.</p>`; return; }
+    const t = C.timing(r, s.lv, n, k), row = (a, b, note = '') => `<tr><td>${a}${note && `<div class="muted">${note}</div>`}</td><td class="n">${b}</td></tr>`;
+    $('timeBox').innerHTML = `<div class="sum">${clock(t.total)}</div><p class="muted">${job.full(p)} ${num(k)}번. 지금 시작하면 <b>${until(t.total)}</b>에 끝납니다.</p>
+      <table><tbody>${row('1번 만드는 시간', clock(t.each), Math.abs(t.each - r.sec) > .01 ? '기술 효과를 넣은 평균' : '')}${row('나오는 개수', '약 ' + num(r.out * k) + job.unit)}${row(`${job.stand} ${n}대로 1시간`, num(r.made) + '번')}
+      ${row('대기열이 비는 시간', clock(t.fullSec), `가득 올리면 ${num(t.full)}번. ${k > t.full ? '그 안에 다시 올려야 합니다' : '한 번에 다 올릴 수 있습니다'}`)}
+      ${t.pieces ? row(`${job.prepWord}하는 시간`, t.prepMin === t.prepMax ? clock(t.prepMax) : `${clock(t.prepMin)}~${clock(t.prepMax)}`, `${num(t.pieces)}개, 직접 하는 시간이라 위 시간과 별도`) : ''}${r.per == null ? '' : row('순수익', `<span class="${cls(r.per)}">${num(r.per * k)}쿠키</span>`)}</tbody></table>`;
+  }
+  const setCount = kind => { const r = job.calc.profit(item(s.pick), opts()); if (r.locked) return; const t = C.timing(r, s.lv, job.calc.stands(s.lv), 1); s.count = Math.max(1, kind === 'hour' ? t.hour : t.full); $('count').value = s.count; timeView(); save(job.key, s); };
+
+  function detailView() {
+    const p = item(s.pick), o = opts(), r = job.calc.profit(p, o), c = job.calc.cost(p, o);
+    const shopSell = (s.priceMode !== 'base' && sellAtShop(p.name)) || p.price, fleaSell = market.sales[p.name], flea = s.priceMode === 'flea';
+    const from = costText(c);
+    let h = `<div class="name">${icon(p)}${job.full(p)}</div>`;
+    if (r.locked) h += `<p>숙련도 ${p.lv}부터 만들 수 있습니다.</p>`;
+    else h += `<div class="sum ${cls(r.hour)}">${r.hour == null ? '-' : num(r.hour) + '쿠키'}</div><p class="muted">1시간 순수익 (${flea ? `플리마켓, 수수료 ${s.fee}% 뺌` : s.priceMode === 'base' ? '상점 기준가' : '상점'})</p>${flea && fleaSell ? `<p class="muted">서버 전체에서 하루 약 ${num(fleaSell.day)}${job.unit}만 거래됩니다. 1시간에 ${num(r.made * r.out)}${job.unit}를 만드니, ${r.made * r.out > fleaSell.day ? '다 팔리기 어렵습니다.' : `${one(fleaSell.day / (r.made * r.out))}시간이면 하루 거래량을 넘습니다.`}</p>` : ''}` + (r.hour == null ? '' : `<table><tbody><tr><td>판매금 (${num(r.made * r.out)}${job.unit})</td><td class="n">${num(r.revenue * r.made)}</td></tr><tr><td>재료비 (${num(r.made)}번)</td><td class="n">${num(-r.spend * r.made || 0)}</td></tr>${(r.revenue - r.spend - r.per) * r.made > .5 ? `<tr><td>마신 비약</td><td class="n">${num(-(r.revenue - r.spend - r.per) * r.made)}</td></tr>` : ''}</tbody></table>`);
+    // 재료값을 모르면 시간당 순수익 대신 손익분기 재료비를 보여 준다
+    const known = c.value != null, show = e => { const x = job.calc.profit(p, opts(e)); return x.locked || x.revenue == null ? ['-', ''] : known ? [num(x.hour), cls(x.hour)] : [one(x.maxCost), '']; };
+    const what = known ? '1시간 순수익' : '손익분기 재료비', ups = [...new Set([0, 5, 10, 15, 20, +s.plus])].sort((a, b) => a - b), lvs = [...new Set([1, 10, 20, 30, 40, 50, 60, s.lv])].sort((a, b) => a - b);
+    h += `<h2>숙련도와 ${job.tool} 강화별 ${what}</h2><div class="scrollin"><table class="grid"><thead><tr><th></th>${ups.map(u => `<th class="n">${u}강</th>`).join('')}</tr></thead><tbody>` +
+      lvs.map(lv => `<tr><td>${lv}</td>${ups.map(u => { const [t, k] = show({ lv, plus: u }); return `<td class="n ${k}${lv === s.lv && u === +s.plus ? ' now' : ''}">${t}</td>`; }).join('')}</tr>`).join('') + '</tbody></table></div>';
+    h += `<h2>비약을 먹으면</h2><table><tbody>${job.potions.map(([n, e]) => { const [t, k] = show(e); return `<tr><td>${n}</td><td class="n ${k}">${t}</td></tr>`; }).join('')}</tbody></table>`;
+    h += `<table><thead><tr><th></th>${job.grades.map(g => `<th class="n">${g}</th>`).join('')}</tr></thead><tbody>
+      <tr><td>상점가</td>${job.grades.map((g, i) => `<td class="n">${i === 3 ? COOK.burntPrice : shopSell && shopSell[i] || '-'}</td>`).join('')}</tr>
+      <tr><td>플리마켓 시세</td>${job.grades.map((g, i) => `<td class="n">${fleaSell && fleaSell.p[i] || '-'}</td>`).join('')}</tr>
+      ${r.locked ? '' : `<tr><td>나올 확률${job.gradeNote(r)}</td>${r.dist.map(x => `<td class="n">${pc(x)}</td>`).join('')}</tr>`}</tbody></table>`;
+    h += `<table><thead><tr><th>재료</th><th class="n">개수</th><th class="n">1개 값</th></tr></thead><tbody>` +
+      c.parts.map(x => `<tr><td>${x.label}</td><td class="n">${x.n}</td><td class="n">${priceInput(x.key, x.label)}</td></tr>`).join('') +
+      `<tr><td>1번 재료비</td><td></td><td class="n" id="costNow">${one(c.value)}</td></tr></tbody></table><p class="muted" id="costFrom">${from}</p>`;
+    h += `<p class="muted">${job.extra(p)}</p>`;
+    $('detail').innerHTML = h;
+    timeView();
+  }
+
+  // 계산 탭: 고르기 → 들어가는 재료 → 결과
+  // 강화에 드는 재료와 쿠키만 다룬다. 정수 제작 실패(50%)와 단계 하락까지 넣은 평균값이다
+  function enhanceView() {
+    const names = { matPiece: job.piece, matSoul: job.soul, matEmerald: '에메랄드', matStone: '보호의 돌' }, val = {}, miss = [];
+    for (const id in names) { const mk = market.prices[names[id]]; $(id).placeholder = mk ?? '값 필요'; val[id] = s[id] !== '' ? +s[id] : mk ?? 0; if (s[id] === '' && mk == null) miss.push(names[id]); }
+    $('pieceName').textContent = job.piece; $('soulName').textContent = job.soul;
+    const E = C.ESSENCE, craft = 5 * val.matPiece + val.matSoul + 5 * val.matEmerald + 1500, essence = craft * 2;
+    const guard = s.guard === 'auto' ? C.enhanceGuard(essence, val.matStone) : D.enhance.map(x => s.guard === 'all' && x[2] > 0), step = C.enhanceStep(guard);
+    const few = v => v < 100 ? one(v) : large(v);
+    // 보호의 돌: 지금 시세와, 단계마다 쓰는 편이 싼지
+    const plan = C.enhanceGuardPlan(essence, val.matStone), sm = (market.raw || []).filter(i => i.name === '보호의 돌' && i.avgPrice > 0).sort((a, b) => b.tradeCount - a.tradeCount)[0], pay = v => v >= 1e8 ? large(v) : num(v);
+    $('stoneNote').textContent = sm ? `거래소 평균 ${num(sm.avgPrice)}쿠키 (최저 ${num(sm.minPrice)} ~ 최고 ${num(sm.maxPrice)}), 서버 하루 ${num((sm.volume || 0) / 3)}개 거래` : '거래소에 보호의 돌 시세가 없습니다. 오른쪽에 값을 넣어 주세요';
+    $('stoneSay').innerHTML = !val.matStone ? `<div class="sum">값 필요</div><p class="muted">보호의 돌 값을 오른쪽 재료 칸에 넣으면 단계마다 견줍니다.</p>` : plan.first < 0 ? `<div class="sum">안 쓰기</div><p class="muted">보호의 돌이 ${num(val.matStone)}쿠키면 어느 단계에서도 그냥 올리는 편이 쌉니다.</p>`
+      : `<div class="sum">+${plan.first}부터</div><p class="muted">보호의 돌이 ${num(val.matStone)}쿠키일 때, +${plan.first}에서 +${plan.first + 1}로 올릴 때부터 쓰는 편이 쌉니다.${plan.rows.some(r => !r.use && r.i > plan.first) ? ' 표에서 빠지는 단계는 건너뛰세요.' : ''}</p>`;
+    $('stoneTable').innerHTML = `<thead><tr><th>단계</th><th class="n">돌 없이</th><th class="n">돌 쓰고</th><th>판단</th><th class="n x">성공</th><th class="n x">하락</th><th class="n x">아끼는 쿠키</th><th class="n x">돌이 이 값 아래면 이득</th></tr></thead><tbody>` +
+      plan.rows.map(r => `<tr class="${r.use ? 'on' : ''}"><td>+${r.i} → +${r.i + 1}</td><td class="n">${pay(r.off)}</td><td class="n">${pay(r.on)}</td><td><span class="tag ${r.use ? 'soul' : ''}">${r.use ? '쓰기' : '안 쓰기'}</span></td><td class="n x">${r.ok}%</td><td class="n x">${r.drop}%</td><td class="n x ${r.save > 0 ? 'up' : 'down'}">${r.save > 0 ? '+' : '-'}${pay(Math.abs(r.save))}</td><td class="n x">${r.even == null ? '-' : pay(Math.max(0, r.even))}</td></tr>`).join('') + '</tbody>';
+    let cum = 0;
+    $('enhTable').innerHTML = `<thead><tr><th>단계</th><th class="n">성공</th><th class="n">하락</th><th class="n">확정</th><th class="n">1회 쿠키</th><th class="n">평균 시도</th><th class="n">강화 쿠키</th><th class="n">조각</th><th class="n">영혼석</th><th class="n">에메랄드</th><th class="n">보호의 돌</th><th class="n">이 단계 비용</th><th class="n">0강부터 비용</th></tr></thead><tbody>` +
+      D.enhance.map(([ok, cookie, drop, pity], i) => {
+        const x = step[i], cost = x.cookie + x.tries * essence + x.stone * val.matStone; cum += cost;
+        return `<tr class="${i >= s.from && i < s.to ? 'on' : ''}"><td>+${i} → +${i + 1}</td><td class="n">${ok}%</td><td class="n">${drop ? (guard[i] ? '막음' : drop + '%') : '-'}</td><td class="n">${pity ? pity + '번 실패 뒤' : '없음'}</td><td class="n">${num(cookie)}</td><td class="n">${few(x.tries)}</td><td class="n">${large(x.cookie)}</td><td class="n">${few(x.tries * E.piece)}</td><td class="n">${few(x.tries * E.soul)}</td><td class="n">${few(x.tries * E.emerald)}</td><td class="n">${x.stone ? few(x.stone) : '-'}</td><td class="n big">${large(cost)}</td><td class="n">${large(cum)}</td></tr>`;
+      }).join('') + '</tbody>';
+    $('enhNote').innerHTML = `<ul class="rules"><li>강화 1번에 정수 1개와 쿠키가 듭니다. 정수는 조각 5 · 영혼석 1 · 에메랄드 5 · 1,500쿠키로 만들고 성공률이 50%라, 정수 1개에 평균 2배(${num(essence)}쿠키어치)가 듭니다.</li><li>정수 제작에 실패하면 재료를 모두 잃는다고 봤습니다. 단계가 떨어지면 그 위 단계의 실패 횟수는 처음부터 다시 센다고 봤습니다. 둘 다 위키에 자세한 설명이 없습니다.</li><li>영혼석은 교환 상인에게 조각 15개로 바꿀 수도 있습니다(한 주 10회). 증폭석은 넣지 않았습니다.</li></ul>`;
+    if (+s.to <= +s.from) { $('enhResult').innerHTML = '<p>목표를 지금 단계보다 높게 고르세요.</p>'; return; }
+    const c = C.enhanceCost(+s.from, +s.to, guard, essence, val.matStone), luck = miss.length ? null : C.enhanceLuck(+s.from, +s.to, guard, craft, val.matStone);
+    const cookies = v => v >= 1e8 ? large(v) : num(v), row = (n, q, v) => `<tr><td>${n}</td><td class="n">${q}</td><td class="n">${cookies(v)}</td></tr>`, used = guard.map((g, i) => g && i >= s.from && i < s.to ? `+${i}` : '').filter(Boolean);
+    $('enhResult').innerHTML = `<div class="sum">${cookies(c.total)}쿠키</div><p class="muted">+${s.from}에서 +${s.to}까지 평균 총비용. 강화 시도는 평균 ${few(c.tries)}번</p>${miss.length ? `<p class="warn">${miss.join(', ')} 값이 없어 0쿠키로 계산했습니다. 아래에 넣어 주세요.</p>` : ''}
+      <table><thead><tr><th>드는 것</th><th class="n">평균 개수</th><th class="n">쿠키</th></tr></thead><tbody>${row('강화 쿠키', '', c.cookie)}${row('정수 제작 쿠키', '', c.tries * E.cookie)}${row(job.piece, few(c.tries * E.piece) + '개', c.tries * E.piece * val.matPiece)}${row(job.soul, few(c.tries * E.soul) + '개', c.tries * E.soul * val.matSoul)}${row('에메랄드', few(c.tries * E.emerald) + '개', c.tries * E.emerald * val.matEmerald)}${c.stone ? row('보호의 돌', few(c.stone) + '개', c.stone * val.matStone) : ''}</tbody></table>
+      ${luck ? `<table><thead><tr><th>운에 따라</th><th class="n">쿠키</th></tr></thead><tbody><tr><td>절반은 이 안에 성공</td><td class="n">${cookies(luck.half)}</td></tr><tr><td>열에 아홉은 이 안에 성공</td><td class="n">${cookies(luck.most)}</td></tr></tbody></table>` : ''}
+      ${s.guard === 'auto' ? `<p class="muted">${used.length ? `보호의 돌은 ${used.join(', ')}에서 강화할 때 쓰는 편이 쌉니다.` : '이 구간은 보호의 돌을 안 쓰는 편이 쌉니다.'}</p>` : ''}`;
+  }
+
+  function levelView() {
+    const from = s.lv, to = s.target;
+    $('lvTitle').textContent = to > from ? `숙련도 ${from}에서 ${to}까지` : '목표 숙련도를 지금보다 높게 넣으세요';
+    if (to <= from) { $('lvTable').innerHTML = ''; }
+    else {
+      const rows = job.items.map(p => ({ p, r: C.levelPlan(p, opts(), from, to, s.expBonus, { profit: job.calc.profit, exp: job.exp }) }));
+      rows.sort((a, b) => (a.r.locked ? 1e9 : a.r.net == null ? 1e8 : -a.r.net / a.r.hours) - (b.r.locked ? 1e9 : b.r.net == null ? 1e8 : -b.r.net / b.r.hours));
+      $('lvTable').innerHTML = `<thead><tr><th>${job.thing}</th><th class="n">걸리는 시간</th><th class="n">제작</th><th class="n">그동안 순수익</th></tr></thead><tbody>` + rows.map(({ p, r }) =>
+        `<tr><td><div class="name">${icon(p)}${p.name}</div></td>${r.locked ? `<td class="muted" colspan="3">숙련도 ${p.lv}부터</td>` : `<td class="n">${time(r.hours)}</td><td class="n">${num(r.made)}${job.unit}</td><td class="n ${cls(r.net)}">${r.net == null ? `<span class="muted">${s.priceMode === 'flea' ? '거래 부족' : p.price ? '재료값 필요' : '상점에서 팔지 않음'}</span>` : num(r.net)}</td>`}</tr>`).join('') + '</tbody>';
+    }
+    $('skillTable').innerHTML = `<thead><tr><th>숙련도</th><th class="n">시간</th><th class="n">등급</th><th class="n">손실 방지</th><th class="n">${job.stand}</th></tr></thead><tbody>` +
+      [...new Set([1, 10, 20, 30, 40, 50, 60, s.lv])].sort((a, b) => a - b).map(l => { const k = job.calc.skill(l); return `<tr class="${l === s.lv ? 'on' : ''}"><td>${l}</td><td class="n">-${pc(k.time)}</td><td class="n">${pc(k.up)}</td><td class="n">${pc(k.save)}</td><td class="n">${job.calc.stands(l)}대</td></tr>`; }).join('') + '</tbody>';
+  }
+
+  function priceView() {
+    $('priceNote').textContent = job.priceNote;
+    $('priceGroups').innerHTML = job.priceGroups(s).map(([name, list]) => `<h2>${name}</h2><div class="prices">${list.map(([label, key]) => `<label>${label}${priceInput(key, key)}</label>`).join('')}</div>`).join('');
+  }
+
+  // 부재료 값은 모든 화면에 쓰이므로 위쪽 설정줄에서 바로 고친다. 입력 중에는 다시 그리지 않는다
+  function subsView() {
+    const set = job.subs.filter(k => s.prices[k] > 0).length;
+    $('subsTitle').textContent = set ? `부재료 값 (${set}개 입력, 나머지 0쿠키)` : '부재료 값 (모두 0쿠키)';
+    if (!$('subsBox').contains(document.activeElement)) $('subsBox').innerHTML = job.subs.map(k => `<label>${k} ${priceInput(k, k)}</label>`).join('') + '<span class="muted">1개 값(쿠키). 직접 구하면 비워 두세요.</span>';
+  }
+
+  function dataView() {
+    $('recipeTitle').textContent = `${job.thing} ${job.items.length}종 재료와 가격`;
+    $('recipeTable').innerHTML = `<thead><tr><th>${job.thing}</th><th class="n">숙련도</th><th class="n">일반</th><th class="n">고급</th><th class="n">희귀</th>${job.recipeHead.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>` + job.items.map(p =>
+      `<tr><td><div class="name">${icon(p)}${p.name}</div></td><td class="n">${p.lv}</td>${[0, 1, 2].map(i => `<td class="n">${p.price && p.price[i] || '-'}</td>`).join('')}${job.recipe(p).map(x => `<td>${x}</td>`).join('')}</tr>`).join('') + '</tbody>';
+    const t = job.trade;
+    $('trade').innerHTML = `<h2>${t.name} 무역 (하루 최대)</h2><table><thead><tr><th>차수</th><th>종류마다 하루 수량</th><th class="n">쿠키</th></tr></thead><tbody>${t.rows.map(([q, c], i) => `<tr><td>${i + 1}차</td><td>${q}</td><td class="n">${num(c)}</td></tr>`).join('')}</tbody></table>
+      <p class="muted">채집물 3개가 1상자입니다. 희귀 상자는 3시간마다 열리는 변동 납품에서 상자당 ${t.rare}까지 팔 수 있습니다.</p>`;
+    $('costs').innerHTML = `<h2>그 밖의 비용</h2><table><thead><tr><th>항목</th><th class="n">쿠키</th></tr></thead><tbody>${job.costs.map(([n, c]) => `<tr><td class="wrap">${n}</td><td class="n wrap">${c}</td></tr>`).join('')}</tbody></table>`;
+    $('quest').innerHTML = `<h2>직업 퀘스트 1개 보상</h2><div class="scrollin"><table><thead><tr><th>기간</th><th class="n">쿠키</th>${[1, 2, 3, 4].map(i => `<th class="n">${i}차 경험치</th>`).join('')}</tr></thead><tbody>${job.quest.map(([n, c, e]) => `<tr><td>${n}</td><td class="n">${num(c)}</td>${e.map(x => `<td class="n">${num(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      <h2 class="gap">공개되지 않은 값</h2><ul class="rules">${job.unknown.map(x => `<li>${x}</li>`).join('')}</ul>`;
+    $('rules').innerHTML = `<h2>계산 기준</h2><ul class="rules">${[...job.rules, '많이 팔아서 상점가가 내려가는 것은 넣지 않았습니다.', '플리마켓 값은 거래소와 함께 쓰는 시세표의 최근 3일 평균에서 수수료를 뺀 것이고, 만든 것이 모두 팔렸을 때입니다.'].map(x => `<li>${x}</li>`).join('')}</ul>
+      <p class="muted">출처: <a href="${job.wiki}" target="_blank" rel="noopener">기린월드 위키</a> (2026-12-28), <a href="https://giraffemc.com/prices" target="_blank" rel="noopener">변동 시세</a>. 비공식 도구입니다.</p>`;
+  }
+
+  const views = { profit: profitView, enhance: enhanceView, level: levelView, price: priceView, data: dataView, gather: () => Gather.draw(job, market), work: () => Gather.work(job, market), trend: () => Trend.draw(job) };
+  function draw() {
+    $('tier').textContent = C.tier(s.lv) + '차'; $('feed').textContent = feedText;
+    const hub = document.body.dataset.hub; // 할 일 · 차익 같은 공통 화면이 열려 있으면 직업 화면은 숨긴다
+    document.querySelectorAll('[data-tab]').forEach(b => { b.setAttribute('aria-selected', !hub && b.dataset.tab === s.tab); $('tab-' + b.dataset.tab).hidden = !!hub || b.dataset.tab !== s.tab; });
+    // 직업 종류에 안 맞는 화면 단추는 숨긴다 (만드는 직업 · 캐는 직업)
+    document.querySelectorAll('button[data-tab][data-kind]').forEach(b => { b.hidden = b.dataset.kind !== (job.gather ? 'gather' : 'craft'); });
+    document.body.dataset.kind = job.gather ? 'gather' : 'craft'; document.body.dataset.tab = s.tab;
+
+    if (!hub) views[s.tab]();
+    subsView(); save(job.key, s);
+    document.dispatchEvent(new Event('drawn'));
+  }
+
+  const steps = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => `<option value="${a + i}">${a + i ? '+' + (a + i) : '강화 없음'}</option>`).join('');
+  $('plus').innerHTML = $('from').innerHTML = steps(0, 20); $('to').innerHTML = steps(1, 20);
+
+  const ids = () => [...common, ...job.fields.map(f => f.id)];
+  const fill = () => ids().forEach(f => { const e = $(f); if (e.type === 'checkbox') e.checked = s[f]; else e.value = s[f]; });
+  function bind(f) {
+    const e = $(f);
+    e.addEventListener(e.type === 'number' ? 'input' : 'change', () => {
+      if (e.type === 'checkbox') s[f] = e.checked;
+      else if (typeof first[f] !== 'number') { if (e.type === 'number' && e.value !== '') e.value = Math.min(+e.max || TOP, Math.max(0, +e.value)); s[f] = e.value; }
+      else {
+        if (e.value === '') return;
+        let v = +e.value; if (e.min) v = Math.max(+e.min, v); if (e.max) v = Math.min(+e.max, v);
+        s[f] = ['lv', 'target', 'count'].includes(f) ? Math.round(v) : v;
+      }
+      if (f === 'count') { timeView(); save(job.key, s); } else draw();
+    });
+    e.addEventListener('blur', fill);
+  }
+  const fieldHtml = f => f.type === 'check' ? `<label class="chk"><input type="checkbox" id="${f.id}"> ${f.label}</label>`
+    : f.type === 'avg' ? `<label>${f.label} <input type="number" id="${f.id}" min="0" max="${TOP}" step="0.1" placeholder="시세"></label>`
+    : f.type === 'select' ? `<label>${f.label} <select id="${f.id}">${f.options.map(x => `<option>${x}</option>`).join('')}</select></label>`
+    : `<label><span>${f.label} <span class="unit">${f.unit}</span></span><input type="number" id="${f.id}" min="${f.min}"max="${f.max ?? TOP}" step="${f.step}"></label>`;
+
+  function openJob(name, tab) {
+    job = JOBS[name];
+    first = { tab: 'profit', count: 100, lv: 30, plus: 0, priceMode: 'live', fee: 3, pick: job.first, from: 0, to: 10, guard: 'auto', matPiece: '', matSoul: '', matEmerald: '', matStone: '', target: 40, expBonus: 0 };
+    job.fields.forEach(f => { first[f.id] = f.init; });
+    s = Object.assign({}, first, { prices: {} }, read(job.key), { tab: tab || 'profit' });
+    if (job.gather ? !['gather', 'enhance'].includes(s.tab) : ['work', 'gather'].includes(s.tab) || s.tab === 'trend' && !job.shopId) s.tab = job.gather ? 'gather' : 'profit'; // 그 직업에 없는 화면이면 첫 화면으로
+    for (const k in s.prices) if (!(s.prices[k] >= 0 && s.prices[k] <= TOP)) delete s.prices[k]; // 전에 저장된 잘못된 값은 버린다
+    job.fields.forEach(f => { if (f.type !== 'check' && f.type !== 'select' && !(+s[f.id] >= 0 && +s[f.id] <= (f.max ?? TOP))) s[f.id] = f.init; });
+    $('fields').innerHTML = job.fields.filter(f => !f.more).map(fieldHtml).join(''); $('moreFields').innerHTML = job.fields.filter(f => f.more).map(fieldHtml).join('');
+    job.fields.forEach(f => bind(f.id));
+    $('toolName').textContent = job.tool;
+    $('lvNote').textContent = `숙련도 10 · 20 · 30에서 바로 승급하고, 축복과 ${job.twinWord}로 나온 ${job.thing}도 경험치를 준다고 보고 계산합니다.`;
+    document.querySelectorAll('.rail [data-job]').forEach(b => b.setAttribute('aria-pressed', b.dataset.job === name));
+    save('girin-job', name); fill(); draw();
+  }
+  if (innerWidth <= 800) $('subs').open = false; // 휴대폰에서는 접어 둔다
+  common.forEach(bind);
+  document.querySelectorAll('.rail [data-job]').forEach(b => { b.onclick = () => { openJob(b.dataset.job, s.tab); if (document.body.dataset.hub) { delete document.body.dataset.hub; document.dispatchEvent(new Event('hub')); } }; });
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { s.tab = b.dataset.tab; delete document.body.dataset.hub; document.dispatchEvent(new Event('hub')); });
+  document.addEventListener('hub', () => draw());
+  document.querySelectorAll('[data-basis]').forEach(b => { b.onclick = () => { s.priceMode = b.dataset.basis; fill(); draw(); }; });
+  $('profitTable').onclick = e => { const t = e.target.closest('[data-pick]'); if (t) { s.pick = t.dataset.pick; draw(); } };
+  $('subsBox').addEventListener('input', e => {
+    if (!e.target.dataset.price) return;
+    setPrice(e.target);
+    draw();
+  });
+  for (const box of ['detail', 'priceGroups']) $(box).addEventListener('change', e => {
+    if (!e.target.dataset.price) return;
+    setPrice(e.target);
+    if (box === 'detail') draw(); else { subsView(); save(job.key, s); } // 재료값 탭은 다시 그리지 않아야 이어서 입력할 수 있다
+  });
+  document.querySelectorAll('[data-count]').forEach(b => { b.onclick = () => setCount(b.dataset.count); });
+  setInterval(() => { if (s.tab === 'profit') timeView(); }, 20000); // 끝나는 시각을 지금 시각에 맞춘다
+  $('clearPrices').onclick = () => { if (confirm(`${job.name} 재료값을 모두 지울까요?`)) { s.prices = {}; draw(); } };
+  // 재료값을 고치면 표가 다시 그려지므로 다음 입력칸으로 초점을 옮겨 준다
+  $('detail').addEventListener('keydown', e => {
+    if (!e.target.dataset.price || !['Enter', 'Tab'].includes(e.key) || e.shiftKey) return;
+    const all = [...$('detail').querySelectorAll('[data-price]')], i = all.indexOf(e.target) + 1;
+    if (i >= all.length && e.key === 'Tab') return;
+    e.preventDefault(); e.target.blur();
+    const next = $('detail').querySelectorAll('[data-price]')[i]; if (next) { next.focus(); next.select(); }
+  });
+  $('reset').onclick = () => { s = Object.assign({}, first, { prices: s.prices, tab: s.tab }); fill(); draw(); };
+  document.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.replaceWith(document.createElement('i')); }, true);
+
+  async function loadShop() {
+      const r = await fetch('https://giraffemc.com/prices.json', { cache: 'no-store' }); if (!r.ok) throw new Error(r.status);
+      const j = await r.json(), all = {}, gi = { 일반: 0, 고급: 1, 희귀: 2 };
+      Trend.take(j); // 시세 흐름 화면이 쓸 기록에 더한다
+      for (const x of Object.values(JOBS).filter(x => x.shopId)) {
+        const m = {};
+        j.items.filter(i => i.shopId === x.shopId && i.grade in gi).forEach(i => { const n = x.live(i.baseName); (m[n] = m[n] || [null, null, null])[gi[i.grade]] = i.price; });
+        // 기준가가 있는 등급이 하나라도 빠졌으면 그 항목은 기준가로 계산한다
+        x.items.forEach(p => { if (m[p.name] && p.price && p.price.some((v, i) => v && !(m[p.name][i] > 0))) delete m[p.name]; });
+        if (Object.keys(m).length) all[x.shopId] = m;
+      }
+      if (!Object.keys(all).length) throw new Error('시세 없음');
+      live = all; sellAt = j.updatedAt.slice(5, 16); nextAt = j.shops[0] ? j.shops[0].nextChangeClock : '-';
+  }
+  // 상점 판매가와 거래소 재료값을 같이 받는다. 한쪽이 실패해도 다른 쪽은 쓴다
+  async function load() {
+    const [a, b] = await Promise.allSettled([loadShop(), Market.load()]);
+    if (b.status === 'fulfilled') { market = b.value; if (window.Hub) Hub.market(market); }
+    const say = (r, at, none) => r.status === 'fulfilled' ? at : at ? `${at} (갱신 실패)` : none;
+    feedText = `판매가 ${say(a, sellAt, '못 받음, 기준가 사용')}, 재료값 ${say(b, market.when, '못 받음')}${nextAt ? `, 다음 변동 ${nextAt}` : ''} (1분마다 자동)`;
+    $('feed').textContent = feedText;
+    if (!(document.activeElement && document.activeElement.dataset.price)) draw();
+    return a.status === 'fulfilled' && b.status === 'fulfilled';
+  }
+  let start = 'cook'; try { start = localStorage.getItem('girin-job') ? JSON.parse(localStorage.getItem('girin-job')) : start; } catch { /* 처음 값 */ }
+  openJob(JOBS[start] ? start : 'cook'); load(); setInterval(load, 60000); // 1분마다 저절로 새로 받는다
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); }); // 다른 창을 보다 돌아오면 바로 받는다
+})();

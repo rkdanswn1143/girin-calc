@@ -1,0 +1,65 @@
+/* 요리사 계산식 */
+(function (root) {
+  const D = root.COOK, C = root.Calc;
+  const stands = lv => D.stands.find(s => lv >= s[0])[1];
+  function skill(lv) {
+    let time = 0, up = 0, save = 0;
+    for (let l = 1; l <= lv; l++) {
+      time += l < 10 ? .1 : l === 10 ? 38.1 : l <= 20 ? .15 : l <= 40 ? .075 : .3;
+      up += l <= 10 ? .25 : l <= 20 ? .375 : l <= 30 ? .75 : l <= 40 ? .2 : l <= 50 ? 1.24 : .62;
+      save += l < 10 ? .378 : l === 10 ? .8 : l <= 20 ? .08 : l <= 30 ? .1 : l <= 40 ? 0 : l <= 50 ? .5 : .9;
+    }
+    return { time: Math.min(time, 48) / 100, up: up / 100, save: Math.min(save, 13) / 100 };
+  }
+  const rareFish = (p, o) => p.kind !== 's1' || o.fish1 !== '고급';
+
+  // 입력한 값 > 거래소 시세 순으로 쓴다. 둘 다 없으면 물고기 · 작물은 상점 매입가(하한), 바닐라 재료는 0으로 둔다
+  function cost(p, o) {
+    const pr = o.prices || {}, mk = o.market || {}, g = rareFish(p, o) ? '희귀' : '고급';
+    const row = (label, n, floor) => ({ label, n, key: label, price: pr[label] ?? mk[label] ?? null, typed: pr[label] != null, floor });
+    const parts = [...p.fish.map(([n, c]) => row(`${g} ${n}`, c, D.floor[g + '물고기'])), ...p.crops.map(([n, c]) => row(`희귀 ${n}`, c, D.floor.작물)), ...p.vanilla.map(([n, c]) => row(n, c, 0))];
+    // strict: 값이 하나라도 비면 하한으로 때우지 않고 '모름'으로 둔다. 단 거래소 시세를 쓸 때 거래가 없는 바닐라 재료는 0으로 본다
+    if (o.strict && parts.some(x => x.price == null && (x.floor || !o.market || parts.length === p.vanilla.length))) return { parts, value: null, from: '없음' };
+    return { parts, value: parts.reduce((s, x) => s + x.n * (x.price == null ? x.floor : x.price), 0), from: parts.every(x => x.typed) ? '입력' : parts.length > p.vanilla.length && parts.every(x => x.price != null || !x.floor) || parts.every(x => x.price != null) ? '시세' : '하한' };
+  }
+
+  // o: {lv, plus, prep, skills, fever, thirst, twin, hearth, gourmet, burnt[차수별 %], fish1, bookTime, bookUp, prices, hearthCost, gourmetCost, sell}
+  function profit(p, o) {
+    if (o.lv < p.lv) return { locked: true };
+    const sk = skill(o.lv), t = C.tier(o.lv), kn = D.knife[o.plus];
+    const kinds = o.prep ? p.crops.length + (p.fish.length && rareFish(p, o) ? 1 : 0) : 0;
+    const time = sk.time + (o.hearth ? .055 : 0);
+    const sec = Math.ceil(p.sec * (1 - time) * (1 - .05 * kinds) * (o.thirst ? .955 : 1) * (1 - (o.bookTime || 0) / 100) - 1e-9);
+    const base = o.burnt && o.burnt[t] != null ? o.burnt[t] / 100 : D.grade.burnt;
+    const burnt = base * (1 - .1 * kinds);
+    let n, a, r;
+    if (p.kind === 's1') [n, a, r] = rareFish(p, o) ? [0, 1 - burnt, 0] : [1 - burnt, 0, 0];
+    else {
+      const k = (1 - burnt) / (1 - D.grade.burnt), u = Math.min(.9, sk.up + (o.bookUp || 0) / 100);
+      n = D.grade.normal; a = D.grade.high; r = D.grade.rare;
+      [n, a, r] = [n * (1 - u) * k, (a * (1 - u) + n * u) * k, (r + a * u) * k];
+      const add = .05 * kinds, m = Math.max(0, (n + a - add) / (n + a)); n *= m; a *= m; r = 1 - burnt - n - a;
+    }
+    // 축복으로 나온 요리는 타지 않고, 탄 요리는 2개가 되지 않는다
+    const twin = o.twin ? D.twin[t] : 0, bless = Math.min(1, kn[0] / 100 * (o.fever ? 1.2 : 1)), good = 1 - burnt;
+    const each = 1 + twin + bless / good;
+    const asked = o.sell ? o.sell(p.name) : null, sell = asked === false ? null : asked || p.price; // false: 그곳에서 팔 수 없음
+    const mean = sell && [n, a, r].every((x, i) => x < 1e-9 || sell[i] > 0) ? [n, a, r].reduce((s, v, i) => s + (v ? v * sell[i] : 0), 0) : null;
+    let save = Math.min(1, sk.save + (o.gourmet ? .16 : 0)), made = 3600 / sec * stands(o.lv), use = 1 - save;
+    if (o.skills && kn[1]) { // 두 기술을 같이 쓰고, 마나 자연 회복(분당 3)으로 되는 만큼만
+      const up = kn[3] / Math.max(kn[4], 2 * kn[7] / 3 * 60), fast = made * (1 + kn[5] / 100 * (kn[6] - 1)) / (1 - kn[1] / 100);
+      const total = made * (1 - up) + fast * up;
+      use = (made * (1 - up) * (1 - save) + fast * up * (1 - save) * (1 - kn[2] / 100)) / total; made = total;
+    }
+    const c = cost(p, o), potion = (o.hearth ? 6 * o.hearthCost : 0) + (o.gourmet ? 6 * o.gourmetCost : 0);
+    const out = 1 + twin * good + bless;
+    const res = { sec, made, kinds, out, dist: [n, a, r, burnt], cost: c, spend: c.value == null ? null : c.value * use, exp: D.expPer[p.kind] * out };
+    if (mean != null) {
+      res.revenue = mean * each + burnt * D.burntPrice;
+      res.maxCost = (res.revenue - potion / made) / use;
+      if (res.spend != null) { res.per = res.revenue - res.spend - potion / made; res.hour = res.per * made; }
+    }
+    return res;
+  }
+  root.CookCalc = { skill, stands, cost, profit };
+})(typeof window === 'undefined' ? globalThis : window);

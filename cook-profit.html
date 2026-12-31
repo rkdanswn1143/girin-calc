@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1333">
+<title>기린월드 요리사 순수익</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fa;color:#13263f;font-family:'Noto Sans KR','Malgun Gothic',sans-serif}
+.sheet{width:1333px;margin:0 auto;padding:62px 56px 50px}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:56px;margin:0 0 10px;letter-spacing:-1px}
+header p{font-size:29px;margin:0}
+header img{width:128px;height:128px;image-rendering:pixelated}
+.main{background:#13263f;color:#fff;border-radius:14px;text-align:center;font-size:44px;font-weight:700;padding:22px;margin:42px 0 28px}
+.sub{text-align:center;font-size:29px;margin:0 0 42px}
+table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid #e1e6ee;border-radius:14px;overflow:hidden;font-variant-numeric:tabular-nums}
+th{background:#13263f;color:#fff;font-size:28px;padding:20px 34px 20px 0;text-align:right}
+td{font-size:31px;height:70px;padding:0 34px 0 0;text-align:right;border-top:1px solid #e6eaf1;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;padding-left:30px}
+td:first-child{font-weight:600;font-size:29px}
+td img{width:48px;height:48px;image-rendering:pixelated;vertical-align:middle;margin-right:12px}
+.up{color:#0b6b47}.down{color:#9c2b3b}.off{color:#5b6b82;font-size:24px}.big{font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:28px 0}
+.cards div{background:#fff;border:1px solid #e1e6ee;border-radius:14px;text-align:center;padding:24px 10px;font-size:25px}
+.cards b{display:block;font-size:29px;margin-bottom:8px}
+footer{text-align:center;font-size:22px;line-height:1.65;color:#4a5b73}
+</style>
+</head>
+<body>
+<div class="sheet" id="tier"></div>
+<div class="sheet" id="knife"></div>
+<script src="js/data.js"></script>
+<script src="js/calc.js"></script>
+<script src="js/cook-data.js"></script>
+<script src="js/cook-calc.js"></script>
+<script src="js/market.js"></script>
+<script>
+// 공개 시세 JSON의 요리 판매가. 주소 끝에 #tier-base처럼 -base를 붙이면 기준가로 계산한다
+const [only, mode] = location.hash.slice(1).split('-');
+(async () => {
+let live = null, when = '', market = null;
+if (mode !== 'base') try { market = await Market.load(); } catch { /* 못 받으면 최저가로 계산한다 */ }
+if (mode !== 'base') try {
+  const j = await (await fetch('https://giraffemc.com/prices.json')).json(), g = { 일반: 0, 고급: 1, 희귀: 2 }, m = {};
+  j.items.filter(i => i.shopId === 'COOK_SHOP' && i.grade in g).forEach(i => { (m[i.baseName] = m[i.baseName] || [null, null, null])[g[i.grade]] = i.price; });
+  if (COOK.dishes.every(p => !p.price || (m[p.name] && p.price.every((v, k) => !v || m[p.name][k] > 0)))) { live = m; when = `${+j.updatedAt.slice(5, 7)}/${+j.updatedAt.slice(8, 10)} ${j.updatedAt.slice(11, 16)}`; }
+} catch { /* 못 받으면 기준가로 계산한다 */ }
+const buy = market ? '재료를 전부 사서 만들고' : '재료를 상점 매입가에 구해';
+const shop = live ? `${when} 상점 시세` : '상점 기준가';
+const run = (p, o) => CookCalc.profit(p, { twin: true, market: market && market.prices, sell: k => live && live[k], ...o });
+const dishes = COOK.dishes.filter(p => p.price), n = v => v.toLocaleString('ko-KR');
+const r100 = v => Math.round(v / 100) * 100 || 0;
+const icon = p => `https://giraffemc.com/api/prices/icon/item/nexo/gf_dish_${p.icon}`;
+const cell = (r, p, last) => r.locked ? `<td class="off">${p.lv / 10 + 1}차부터</td>` : `<td class="${r.hour > 0 ? 'up' : 'down'}${last ? ' big' : ''}">${n(r100(r.hour))}</td>`;
+const sheet = (id, title, desc, main, sub, head, rows, cards, foot) => {
+  document.getElementById(id).innerHTML = `<header><div><h1>${title}</h1><p>${desc}</p></div><img src="${icon(dishes.find(p => p.name === '쑤기미 매운탕'))}" alt=""></header>
+  <div class="main">${main}</div><p class="sub">${sub}</p>
+  <table><thead><tr><th>요리</th>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>
+  <div class="cards">${cards.map(([a, b]) => `<div><b>${a}</b>${b}</div>`).join('')}</div><footer>${foot}</footer>`;
+};
+const name = p => `<td><img src="${icon(p)}" alt="">${p.name}</td>`;
+const base = (live ? `상점가는 ${when} 시세이고 3시간마다 바뀝니다.` : '상점가는 기준가이고 실제로는 -20%~+10%로 바뀝니다.') + (market ? ` 재료값은 ${market.when} 거래소 평균가이고, 거래가 적은 바닐라 재료는 0쿠키입니다.` : ' 물고기 30, 작물 15, 바닐라 재료 0쿠키로 계산했습니다.');
+
+const A = dishes.map(p => ({ p, r: [1, 10, 20, 30].map(lv => run(p, { lv, plus: 0 })) })).sort((a, b) => b.r[3].hour - a.r[3].hour);
+const B = dishes.map(p => ({ p, r: [[0], [0, 1], [5, 1], [10, 1], [15, 1], [20, 1]].map(([plus, prep]) => run(p, { lv: 30, plus, prep })) })).sort((a, b) => b.r[5].hour - a.r[5].hour);
+const win = A.filter(x => x.r[3].hour > 0).length, top1 = A[0], topB = B[0];
+const of = (rows, name, i) => rows.find(x => x.p.name === name).r[i];
+const key = '쑤기미 매운탕', one = v => v.toFixed(0);
+sheet('tier', '요리사 차수별 순수익', `${buy} ${shop}에 팔았을 때, 1시간 기준 (쿠키)`,
+  (market ? '재료를 사서 만들어도 ' : '재료를 최저가로 구하면 ') + (win === A.length ? `${win}종 모두 흑자` : `${win}종 흑자`), '재료비가 오른쪽 "본전 재료비"를 넘으면 만들수록 손해',
+  ['1차', '2차', '3차', '4차', '본전 재료비'], A.map(x => `<tr>${name(x.p)}${x.r.map((r, i) => cell(r, x.p, i === 3)).join('')}<td>${one(x.r[3].maxCost)}</td></tr>`),
+  [['4차 최고', `${top1.p.name}, 개당 ${one(top1.r[3].per)}쿠키`], ['계산에 넣은 재료비', `${top1.p.name}, ${one(top1.r[3].cost.value)}쿠키`], ['4차 최저', `${A.at(-1).p.name}, 개당 ${one(A.at(-1).r[3].per)}쿠키`]],
+  `${base}<br>본전 재료비는 4차에서 요리 1개 재료를 모두 합친 값입니다. 조리대를 쉬지 않고 돌린 값이고 탄 요리는 10%로 봤습니다.`);
+sheet('knife', '요리사 식칼 강화별 순수익', `4차가 ${buy} ${shop}에 팔았을 때, 1시간 기준 (쿠키)`,
+  live ? `가장 많이 남는 요리는 ${topB.p.name}` : `식칼 20강이면 시간당 최고 ${n(r100(topB.r[5].hour))}쿠키`, '5강부터는 모두 재료 손질까지 한 값입니다',
+  ['강화 없음', '손질', '5강', '10강', '15강', '20강'], B.map(x => `<tr>${name(x.p)}${x.r.map((r, i) => cell(r, x.p, i === 5)).join('')}</tr>`),
+  [['손질만 해도', `본전 재료비 ${one(topB.r[0].maxCost)} → ${one(topB.r[1].maxCost)}`], ['10강이면', `본전 재료비 ${one(topB.r[3].maxCost)}`], ['20강이면', `본전 재료비 ${one(topB.r[5].maxCost)}`]],
+  `${base}<br>아래 칸의 본전 재료비는 ${topB.p.name} 기준입니다. 즉시 완성, 연회 준비, 강화비는 넣지 않았습니다.`);
+document.body.dataset.h = [...document.querySelectorAll('.sheet')].map(s => s.offsetHeight).join();
+if (only) document.querySelectorAll('.sheet').forEach(s => { s.hidden = s.id !== only; });
+})();
+</script>
+</body>
+</html>

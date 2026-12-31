@@ -1,0 +1,13 @@
+.tools{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:10px}
+#woods{display:flex;flex-wrap:wrap;gap:4px}
+#woods button{border:1px solid #c5cedb;background:#fff;border-radius:6px;padding:5px 11px;cursor:pointer}
+#woods button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff;font-weight:600}
+#sum{font-size:15px;margin:0 0 12px;white-space:pre-line}
+.sheet{overflow-x:auto;background:#fff;border:1px solid var(--line)}
+#map{display:block;width:100%;min-width:760px;cursor:crosshair}
+#cell{min-height:20px;margin:6px 0 14px}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.lower ul{margin:0;padding-left:18px;font-size:14px;line-height:1.7}
+.lower svg{display:block;width:100%;height:auto;max-width:520px}
+.lower text{font:600 11px Pretendard,"Malgun Gothic",sans-serif;fill:var(--text);text-anchor:middle}
+@media(max-width:760px){.lower{grid-template-columns:minmax(0,1fr)}}

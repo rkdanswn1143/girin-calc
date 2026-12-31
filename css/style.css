@@ -1,0 +1,199 @@
+:root{--navy:#13263f;--bg:#f4f6fa;--line:#e1e6ee;--text:#1b2b42;--muted:#5a6a80;--up:#04704a;--down:#a3263a;--pick:#e9eff8}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.5 Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-variant-numeric:tabular-nums}
+h1{font-size:18px;font-weight:600;margin:0}
+h2{font-size:14px;font-weight:600;margin:0 0 8px}
+button,input,select{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid #3b73c4;outline-offset:1px}
+.top{background:var(--navy);color:#fff;display:flex;align-items:center;gap:24px;padding:0 24px;min-height:52px;flex-wrap:wrap}
+.top nav{display:flex;gap:4px;align-self:stretch}
+.top nav button{background:none;border:0;border-bottom:3px solid transparent;color:#b9c6d8;padding:14px 10px 11px;cursor:pointer}
+.top nav button[aria-selected=true]{color:#fff;border-color:#e2b93b;font-weight:600}
+.jobs{display:flex;border:1px solid #4a5f7d;border-radius:6px;overflow:hidden}
+.jobs button{background:none;border:0;color:#b9c6d8;padding:5px 12px;cursor:pointer}
+.jobs button[aria-pressed=true]{background:#fff;color:var(--navy);font-weight:600}
+.fields{display:contents}
+.warn{margin:0 0 10px;color:#7a4d00;font-size:12px}
+.warn:empty{display:none}
+.prices{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 20px;margin-bottom:18px}
+.prices label{justify-content:space-between}
+::placeholder{color:#8794a6}
+.feed{margin-left:auto;font-size:12px;color:#b9c6d8}
+.setup{background:#fff;border-bottom:1px solid var(--line);padding:10px 24px;display:flex;gap:8px 18px;align-items:center;flex-wrap:wrap}
+label{display:inline-flex;align-items:center;gap:6px}
+input[type=number],select{border:1px solid #c5cedb;border-radius:4px;background:#fff;padding:4px 6px;height:30px}
+input[type=number]{width:72px;text-align:right}
+input[type=checkbox]{accent-color:var(--navy);width:15px;height:15px;margin:0}
+.unit,.muted{color:var(--muted);font-size:12px}
+details[open]{flex-basis:100%}
+summary{cursor:pointer;color:var(--muted)}
+.more{display:flex;flex-wrap:wrap;gap:8px 18px;padding-top:10px}
+.plain{border:1px solid #c5cedb;background:#fff;border-radius:6px;padding:4px 10px;cursor:pointer}
+main{padding:16px 24px 40px;max-width:1360px;margin:auto}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;margin-top:16px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;min-width:0}
+aside.card{position:sticky;top:12px}
+.head{display:flex;align-items:baseline;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.scroll{overflow-x:auto;margin:0 -16px -14px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.scroll th:first-child,.scroll td:first-child{padding-left:16px}
+.scroll th:last-child,.scroll td:last-child{padding-right:16px}
+tbody tr:last-child td{border-bottom:0}
+thead th{font-weight:500;font-size:12px;color:var(--muted)}
+.scroll thead th{background:var(--navy);color:#fff}
+.n{text-align:right}
+.up{color:var(--up)}.down{color:var(--down)}
+.big{font-size:15px;font-weight:600}
+#profitTable tbody tr{cursor:pointer}
+#profitTable tbody tr:hover{background:#f7f9fc}
+tr.on,#profitTable tbody tr.on:hover{background:var(--pick)}
+.name{display:flex;align-items:center;gap:8px;font-weight:500}
+.name button{all:unset;cursor:pointer}
+.name button:focus-visible{outline:2px solid #3b73c4}
+.name img,.name i{width:26px;height:26px;image-rendering:pixelated;flex:none}
+tr.off td{color:var(--muted)}
+.sum{font-size:24px;font-weight:600;line-height:1.3}
+aside table{margin-bottom:14px}
+aside th,aside td{padding:5px 4px;white-space:normal}
+aside .name{margin-bottom:8px;font-size:15px}
+aside input[type=number]{width:78px;height:28px}
+.form{display:grid;gap:8px;margin-bottom:14px}
+.form label:not(.chk){justify-content:space-between}
+.form input[type=number]{width:110px}.form select{min-width:110px}
+.rules{margin:0;padding-left:18px}.rules li{margin-bottom:4px}
+@media(max-width:960px){.split,.two{grid-template-columns:minmax(0,1fr)}aside.card{position:static}}
+@media(max-width:600px){.top,.setup,main{padding-left:12px;padding-right:12px}.top{gap:0 14px;padding-top:10px}.feed{margin:0}.top nav{order:3;flex-basis:100%}.top nav button{padding:10px 8px 8px}.opt{display:none}}
+.wrap{white-space:normal}
+.scrollin{overflow-x:auto}
+.gap{margin-top:16px}
+
+.make{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) 320px;gap:16px;align-items:start}
+.make h2{font-size:15px}
+.make p{margin:8px 0}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px}
+.picks button{display:flex;align-items:center;gap:6px;border:1px solid transparent;background:none;border-radius:6px;padding:4px 6px;cursor:pointer;text-align:left}
+.picks button:hover{background:#f7f9fc}
+.picks button[aria-pressed=true]{background:var(--pick);border-color:var(--navy);font-weight:600}
+.picks img,.picks i{width:26px;height:26px;image-rendering:pixelated;flex:none}
+.picks .dim{color:var(--muted)}.picks .dim img{opacity:.5}
+.make th,.make td{padding:7px 4px}
+.make .total{font-weight:600;font-size:15px}
+.make .sum{margin-bottom:6px}
+#makeResult td{white-space:normal}
+#makeResult .limit{background:var(--bg);border-radius:6px;padding:8px 10px}
+@media(max-width:1100px){.make{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.make .card:first-child{grid-column:1/-1}}
+@media(max-width:700px){.make{grid-template-columns:minmax(0,1fr)}.make input[data-price]{width:60px}}
+
+#tab-profit.split{grid-template-columns:minmax(0,1fr) 420px}
+.grid td,.grid th{white-space:nowrap}
+.now{outline:2px solid var(--navy);outline-offset:-2px;font-weight:600}
+@media(max-width:1100px){#tab-profit.split{grid-template-columns:minmax(0,1fr)}}
+
+.sheets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-top:10px}
+.sheets canvas{display:block;width:100%;margin-top:8px;border:1px solid var(--line)}
+
+#refresh{border:1px solid #4a5f7d;border-radius:6px;background:none;color:#fff;padding:5px 12px;cursor:pointer;margin-left:-12px}
+#refresh:disabled{color:#b9c6d8;cursor:default}
+@media(max-width:600px){#refresh{margin:0}}
+
+/* 오른쪽에 따라다니는 입력 메뉴 */
+.page{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;max-width:1720px;margin:auto;padding:16px 24px 40px;align-items:start}
+.page main{padding:0;margin:0;max-width:none;min-width:0}
+.page .setup{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;display:flex;flex-direction:column;align-items:stretch;gap:10px;border:1px solid var(--line);border-radius:8px;padding:16px}
+.setup h2{font-size:16px;margin:0}
+.setup label{justify-content:space-between;font-size:15px;min-height:42px}
+.setup input[type=number],.setup select{height:42px;width:132px;font-size:17px;font-weight:600;padding:4px 10px}
+.setup label>span:has(>input){display:inline-flex;align-items:center;gap:6px}
+.setup label:has(>.unit) input,.setup #lv{width:100px}
+.setup .unit{min-width:26px}
+.setup .chk{justify-content:flex-start;gap:10px;min-height:34px}
+.setup .chk input{width:20px;height:20px}
+.setup .fields,.setup .more{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px;padding:0}
+.setup details{border-top:1px solid var(--line);padding-top:10px;flex:none}
+.setup summary{font-size:15px;font-weight:600;color:var(--text);padding:4px 0}
+.setup details[open]>summary{margin-bottom:8px}
+.setup #subsBox{gap:6px}
+.setup #subsBox .muted{order:-1}
+.setup .plain{height:38px}
+@media(max-width:1600px){#tab-profit .opt{display:none}#tab-enhance.split{grid-template-columns:minmax(0,1fr)}#enhSide{order:-1;position:static}.make{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.make .card:first-child{grid-column:1/-1}.picks{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
+@media(max-width:1250px){#tab-profit.split,#tab-level.split{grid-template-columns:minmax(0,1fr)}#detail{position:static}}
+@media(max-width:800px){.page{grid-template-columns:minmax(0,1fr);padding:12px 12px 32px}.page .setup{position:static;max-height:none;order:-1}.make{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:800px){.top nav{overflow-x:auto}.top nav button{white-space:nowrap;flex:none}}
+
+/* 글꼴 · 크기 · 줄맞춤. 글자는 본문 14, 보조 12, 제목 16, 결과 24 네 가지만 쓴다 */
+body{font:14px/1.5 "Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+h1{font-size:18px}h2,.make h2,.setup h2{font-size:16px;line-height:24px}
+.muted,.unit,.warn,.feed,thead th{font-size:12px}
+.big,.make .total,aside .name{font-size:14px;font-weight:600}
+aside .name{font-size:16px}
+th,td,aside th,aside td,.make th,.make td{padding:0 8px;height:36px;vertical-align:middle}
+thead th,aside thead th,.make thead th{height:32px}
+.scroll th:first-child,.scroll td:first-child{padding-left:16px}.scroll th:last-child,.scroll td:last-child{padding-right:16px}
+aside table th:first-child,aside table td:first-child,#needTable th:first-child,#needTable td:first-child,#makeResult th:first-child,#makeResult td:first-child{padding-left:0}
+aside table th:last-child,aside table td:last-child,#needTable th:last-child,#needTable td:last-child,#makeResult th:last-child,#makeResult td:last-child{padding-right:0}
+.head{align-items:center;min-height:32px;margin-bottom:8px}.head h2{margin:0}
+/* 숫자칸: 위아래 화살표를 없애 모든 숫자의 오른쪽 끝을 맞춘다 */
+input[type=number]{appearance:textfield;-moz-appearance:textfield}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number],select,aside input[type=number],.form input[type=number],.form select{width:72px;min-width:0;height:32px;padding:0 8px;font-size:14px;text-align:right;border-radius:6px}
+.form input[type=number],.form select{width:120px}
+select,.form select{text-align-last:right;padding-right:4px}
+#needTable input,#detail input{width:64px}
+.prices{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px 32px}
+.prices label{min-height:36px}
+.page{grid-template-columns:minmax(0,1fr) 264px}
+.page .setup{gap:4px}
+.setup label{font-size:14px;min-height:40px;gap:12px}
+.setup label>span{white-space:nowrap}
+.setup .fields,.setup .more,.setup #subsBox{gap:4px}
+.setup input[type=number],.setup select,.setup #lv{width:104px;height:36px;font-size:15px;font-weight:600;padding:0 10px}
+.setup select{padding-right:4px}
+.setup .unit{min-width:0}
+.setup .chk{min-height:36px}.setup .chk input{width:18px;height:18px}
+.setup details{margin-top:8px;padding-top:8px}
+.setup summary{font-size:14px;line-height:28px;padding:0}
+.setup details[open]>summary{margin-bottom:0}
+.card>h2,.setup>h2,.make .card>h2,.head h2,.make .head h2,#makeResult h2:first-child{line-height:32px;margin:0 0 4px}
+.head h2,.make .head h2{margin:0}
+#detail>.name:first-child{min-height:32px;margin-bottom:4px}
+.setup label>input[type=number],.setup label>select,.setup .chk input{flex:none}
+.setup label>span{white-space:normal;min-width:0}
+/* 메뉴가 화면보다 길면 옆으로 넘기지 않고 안에서 아래로만 스크롤한다 */
+.page .setup{flex-wrap:nowrap;overflow-x:hidden;scrollbar-gutter:stable;scrollbar-width:thin;padding-right:8px}
+.page .setup>*{flex:none;min-width:0}
+.setup label{line-height:18px}
+.setup summary:focus-visible{outline-offset:-2px;border-radius:4px}
+@media(max-width:800px){.page{grid-template-columns:minmax(0,1fr)}.page .setup{padding-right:16px;scrollbar-gutter:auto;overflow:visible}}
+
+.side{display:grid;gap:16px;min-width:0}
+.quick{display:flex;gap:8px}.quick .plain{flex:1;height:32px}
+#timeCard .head label{gap:8px}#timeCard input{width:88px}
+#timeCard .sum{line-height:36px}#timeCard td div.muted{line-height:16px;padding-bottom:4px}#timeCard p{margin:0 0 8px}
+#enhNote{margin-top:28px}
+@media(min-width:801px) and (max-width:1600px){#enhSide{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);column-gap:40px;align-content:start}#enhSide>*{grid-column:1}#enhResult{grid-column:2;grid-row:1/span 5}}
+
+.basis{display:inline-flex;border:1px solid var(--navy);border-radius:6px;overflow:hidden;margin-right:auto}
+.basis button{border:0;background:#fff;color:var(--navy);height:30px;padding:0 12px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.basis button[aria-pressed=true]{background:var(--navy);color:#fff;font-weight:600}
+.head:has(.basis){flex-wrap:wrap;gap:8px 14px}
+.top .go{color:#fff;border:1px solid #4a5f7d;border-radius:6px;padding:5px 12px;text-decoration:none}
+
+/* 머리줄: 윗줄은 이름과 시세 상태, 아랫줄은 직업 화면과 공통 화면 */
+.top.rows{display:block;padding:0;min-height:0}
+.bar{display:flex;align-items:center;gap:16px;padding:0 24px;min-height:48px;max-width:1720px;margin:auto}
+.bar .feed{margin-left:auto;text-align:right}
+.bar #refresh{margin:0;flex:none;height:30px;padding:0 12px;white-space:nowrap}
+.menu{display:flex;align-items:stretch;gap:16px;padding:0 24px;max-width:1720px;margin:auto;overflow-x:auto;scrollbar-width:none;box-shadow:0 -1px 0 #2a3f5d}
+.menu::-webkit-scrollbar{display:none}
+.menu .jobs{align-self:center;flex:none}
+.menu nav{order:0;flex:none;align-self:stretch}
+.menu nav button{white-space:nowrap;flex:none;padding:12px 10px 9px;font-size:14px}
+.menu .go{align-self:center;flex:none;margin-left:auto;white-space:nowrap;padding:0 12px;line-height:28px}
+.jobs button{white-space:nowrap;line-height:28px;padding:0 12px}
+body[data-hub] .jobs button[aria-pressed=true]{background:none;color:#fff;box-shadow:inset 0 0 0 1px #4a5f7d;font-weight:500}
+@media(max-width:800px){.bar{flex-wrap:wrap;gap:0 12px;padding:8px 12px 6px}.bar h1{flex:1}.bar .feed{order:3;flex-basis:100%;margin:4px 0 0;text-align:left}.menu{padding:0 12px;gap:12px}}
+@media(max-width:800px){.menu{flex-wrap:wrap;overflow:visible;gap:0 12px;padding:8px 12px 0}.menu nav{flex:1 1 100%;flex-wrap:wrap;overflow:visible}.menu nav .gap{flex-basis:100%;height:0;margin:0;background:none}.menu .go{margin:0 0 0 auto}.menu .jobs{order:0}.menu .go{order:1}.menu nav{order:2}.menu nav button{padding:10px 8px 7px}}

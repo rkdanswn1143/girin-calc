@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기린월드 생산직 계산기</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="css/app.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem('girin-theme') || 'light'; } catch { /* 처음 값 */ }</script>
+</head>
+<body>
+<div class="app">
+<aside class="rail" aria-label="직업">
+  <div class="mark" aria-hidden="true">기</div>
+  <div class="jobs" role="group" aria-label="직업 고르기">
+    <button data-job="farmer" title="농부" aria-label="농부">농부</button>
+    <button data-job="fisher" title="어부" aria-label="어부">어부</button>
+    <button data-job="carpenter" title="목수" aria-label="목수">목수</button>
+    <button data-job="miner" title="광부" aria-label="광부">광부</button>
+    <button data-job="cook" title="요리사" aria-label="요리사">요리</button>
+    <button data-job="alchemist" title="연금술사" aria-label="연금술사">연금</button>
+  </div>
+  <button id="bell" aria-pressed="false" aria-label="시세가 바뀌면 알림"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg></button>
+</aside>
+<div class="stage">
+<header class="top">
+  <nav class="pills" role="tablist" aria-label="직업 화면">
+    <span class="ind" aria-hidden="true"></span>
+    <button role="tab" data-tab="profit" data-kind="craft">한눈에 보기</button>
+    <button role="tab" data-tab="trend" data-kind="craft">시세 흐름</button>
+    <button role="tab" data-tab="gather" data-kind="gather">시세</button>
+    <button role="tab" data-tab="enhance">강화</button>
+    <button role="tab" data-tab="level" data-kind="craft">숙련도</button>
+    <button role="tab" data-tab="price" data-kind="craft">재료값</button>
+    <button role="tab" data-tab="data" data-kind="craft">자료</button>
+  </nav>
+  <nav class="pills" role="tablist" aria-label="모든 직업 공통 화면">
+    <span class="ind" aria-hidden="true"></span>
+    <button role="tab" data-hub="todo">할 일</button>
+    <button role="tab" data-hub="week">요일 시세</button>
+    <button role="tab" data-hub="deal">차익</button>
+    <button role="tab" data-hub="ench">인챈트</button>
+    <button role="tab" data-hub="news">소식</button>
+  </nav>
+  <span class="now-at" id="nowAt" aria-hidden="true"></span>
+  <div class="tools">
+    <button id="cmdOpen" class="find" aria-haspopup="dialog">찾기 <kbd>Ctrl K</kbd></button>
+    <button id="theme" title="밝게, 어둡게" aria-label="밝은 화면과 어두운 화면 바꾸기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g><path class="moon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+  </div>
+</header>
+<div class="title">
+  <div><p class="crumb" id="crumb"></p><h1 id="pageTitle">기린월드 계산기</h1></div>
+  <div class="feed" id="feed" aria-live="polite">시세 불러오는 중</div>
+</div>
+<div class="tick" id="tick" aria-label="지금 시세" hidden></div>
+<div class="page">
+<main>
+  <section id="tab-profit" class="split">
+    <div class="card">
+      <div class="head"><h2 id="profitTitle"></h2><div class="basis" role="group" aria-label="순수익 기준"><button data-basis="live"></button><button data-basis="flea"></button></div><span id="profitNote" class="muted"></span></div>
+      <p id="warn" class="warn"></p>
+      <div class="scroll"><table id="profitTable"></table></div>
+    </div>
+    <aside class="side" aria-label="선택한 항목">
+      <div class="card" id="timeCard">
+        <div class="head"><h2>만드는 시간</h2><label>만들 횟수 <input id="count" type="number" min="1" max="100000"></label></div>
+        <div id="timeBox" aria-live="polite"></div>
+        <div class="quick"><button class="plain" data-count="hour">1시간치</button><button class="plain" data-count="full">대기열 가득</button></div>
+      </div>
+      <div class="card" id="detail"></div>
+    </aside>
+  </section>
+
+  <section id="tab-trend" class="wk trend" hidden>
+    <div class="say" id="trendSay" aria-live="polite"></div>
+    <div class="card">
+      <div class="head"><h2>상점 값이 어디쯤인가</h2><div class="basis" role="group" aria-label="등급"><button data-tg="0"></button><button data-tg="1"></button><button data-tg="2"></button></div><span id="trendNote" class="muted"></span><button class="plain" data-more>자세히</button></div>
+      <div class="scroll"><table id="trendTable"></table></div>
+    </div>
+    <aside class="follow" aria-label="변동 시각과 기록">
+      <div class="card accent"><h2>다음 변동까지</h2><div class="sum" id="trendNext">-</div><p class="muted" id="trendAt"></p><u class="sand" aria-hidden="true"><s id="trendSand"></s></u></div>
+      <div class="card"><h2>지금 상한가에 가까운 것</h2><table><tbody id="trendBest"></tbody></table><p class="muted" id="trendWorst"></p></div>
+      <details class="fold"><summary>자세히: 쌓인 기록</summary><div class="card"><table><tbody id="trendLog"></tbody></table><p class="muted">사이트는 지금 값만 알려 주기 때문에, 이 화면을 열어 둔 동안 받은 값을 이 브라우저에 쌓습니다. 오래 켜 둘수록 평균과 최저, 최고가 정확해집니다.</p></div></details>
+    </aside>
+  </section>
+  <section id="hub-week" class="wk trend" hidden>
+    <div class="say" id="weekSayTop" aria-live="polite"></div>
+    <div class="card">
+      <div class="head"><h2>요일마다 값이 다른가</h2><div class="basis" role="group" aria-label="어느 시세"><button data-ws="market">거래소</button><button data-ws="shop">상점</button></div><input id="weekFind" type="search" placeholder="품목 찾기" aria-label="품목 찾기"><span id="weekNote" class="muted"></span></div>
+      <div class="scroll"><table id="weekTable"></table></div>
+    </div>
+    <aside class="follow" aria-label="요일 기록">
+      <div class="card accent"><h2>쌓인 요일</h2><div class="dots" id="weekDots"></div><p class="muted" id="weekSay"></p></div>
+      <div class="card"><h2>요일 차이가 큰 것</h2><table><tbody id="weekTop"></tbody></table><p class="muted" id="weekTopNote"></p></div>
+      <details class="fold"><summary>자세히: 읽는 법</summary><div class="card"><ul class="rules"><li>거래소 값은 최근 사흘 거래의 평균이라, 요일 차이가 실제보다 완만하게 보입니다.</li><li>서버는 지난 값을 주지 않습니다. 다만 거래소 자료에 든 전일 대비 변동률로 하루 전 평균을 되짚어 넣었습니다. 되짚은 값은 반올림 때문에 조금 어긋날 수 있습니다.</li><li>기록은 하루에 한 번, 이 화면을 연 날만 쌓입니다. 같은 요일이 두세 번은 쌓여야 믿을 만합니다.</li><li>상점 값은 기준가 범위 안에서 3시간마다 바뀌어, 요일보다 시각의 영향이 큽니다.</li></ul></div></details>
+    </aside>
+  </section>
+  <section id="tab-work" hidden></section>
+  <section id="tab-gather" class="split" hidden>
+    <div class="card">
+      <div class="head"><h2 id="gTitle"></h2><div class="basis" role="group" aria-label="등급"><button data-grade="0"></button><button data-grade="1"></button><button data-grade="2"></button></div><span id="gNote" class="muted"></span><button class="plain" data-more>자세히</button></div>
+      <div class="scroll"><table id="gTable"></table></div>
+    </div>
+    <aside class="side" aria-label="수입과 자료">
+      <div class="card accent"><h2>지금 가장 비싼 것</h2><div id="gBest" aria-live="polite"></div></div>
+      <div class="card">
+        <div class="head"><h2>내 1시간 수입</h2><span class="muted" id="gPick"></span></div>
+        <div class="form">
+          <label><span>10분에 얻은 <span id="gLabel0"></span></span><input id="gCount0" type="number" min="0" max="100000" placeholder="0"></label>
+          <label><span>10분에 얻은 <span id="gLabel1"></span></span><input id="gCount1" type="number" min="0" max="100000" placeholder="0"></label>
+          <label><span>10분에 얻은 <span id="gLabel2"></span></span><input id="gCount2" type="number" min="0" max="100000" placeholder="0"></label>
+        </div>
+        <div id="gIncome" aria-live="polite"></div>
+      </div>
+      <div class="card">
+        <div class="head"><h2>무역</h2><label>차수 <select id="gTier"><option value="1">1차</option><option value="2">2차</option><option value="3">3차</option><option value="4">4차</option></select></label></div>
+        <div id="gTrade"></div>
+      </div>
+      <div class="card"><h2>알아 둘 수치</h2><ul class="rules" id="gFacts"></ul><p class="muted">출처: <a id="gWiki" target="_blank" rel="noopener">기린월드 위키</a></p></div>
+    </aside>
+  </section>
+
+  <section id="tab-enhance" class="split" hidden>
+    <div class="col">
+    <div class="card">
+      <div class="head"><h2>보호의 돌, 언제부터 쓸까</h2><span id="stoneNote" class="muted"></span><button class="plain" data-more>자세히</button></div>
+      <div class="stone"><div id="stoneSay" aria-live="polite"></div><div class="scroll"><table id="stoneTable"></table></div></div>
+    </div>
+    <div class="card">
+      <div class="head"><h2>단계마다 드는 평균 재료와 쿠키</h2></div>
+      <div class="scroll"><table id="enhTable"></table></div>
+      <div id="enhNote" class="muted"></div>
+    </div>
+    </div>
+    <aside class="card" id="enhSide">
+      <h2>강화 비용</h2>
+      <div class="form">
+        <label>지금 <select id="from"></select></label>
+        <label>목표 <select id="to"></select></label>
+        <label>보호의 돌 <select id="guard"><option value="auto">쌀 때만 씀</option><option value="none">안 씀</option><option value="all">하락 구간마다</option></select></label>
+      </div>
+      <div id="enhResult" aria-live="polite"></div>
+      <h2>재료 1개 값 (쿠키)</h2>
+      <div class="form">
+        <label><span id="pieceName"></span> <input id="matPiece" type="number" min="0" max="10000000"></label>
+        <label><span id="soulName"></span> <input id="matSoul" type="number" min="0" max="10000000"></label>
+        <label>에메랄드 <input id="matEmerald" type="number" min="0" max="10000000"></label>
+        <label>보호의 돌 <input id="matStone" type="number" min="0" max="10000000"></label>
+      </div>
+      <p class="muted">빈칸은 거래소 평균 시세(흐린 숫자)로 계산합니다. 직접 모은 재료는 0을 넣으세요.</p>
+    </aside>
+  </section>
+
+  <section id="tab-level" class="split" hidden>
+    <div class="card">
+      <div class="head"><h2 id="lvTitle"></h2></div>
+      <div class="scroll"><table id="lvTable"></table></div>
+    </div>
+    <aside class="card">
+      <h2>목표 레벨</h2>
+      <div class="form">
+        <label>목표 숙련도 <input id="target" type="number" min="2" max="60"></label>
+        <label>경험치 추가 <span><input id="expBonus" type="number" min="0" max="100"><span class="unit">%</span></span></label>
+      </div>
+      <p class="muted">경험치 추가 예: 갈증 100% +5, 피버 타임 +10, 경험치 쿠폰 +20. 합계 100%까지 적용됩니다.</p>
+      <p class="muted" id="lvNote"></p>
+      <h2>숙련도 구간</h2>
+      <table id="skillTable"></table>
+    </aside>
+  </section>
+
+
+  <section id="tab-price" hidden>
+    <div class="card"><div class="head"><h2>재료 1개 값 (쿠키)</h2><button id="clearPrices" class="plain">모두 지우기</button></div>
+      <p class="muted"><span id="priceNote"></span> 시세는 <a href="https://giraffemc.com/market-prices" target="_blank" rel="noopener">거래소 시세표</a>에서 볼 수 있습니다.</p>
+      <div id="priceGroups"></div></div>
+  </section>
+
+  <section id="tab-data" hidden>
+    <div class="card"><div class="head"><h2 id="recipeTitle"></h2></div><div class="scroll"><table id="recipeTable"></table></div></div>
+    <div class="two"><div class="card" id="costs"></div><div class="card" id="quest"></div></div>
+    <div class="two"><div class="card" id="trade"></div><div class="card" id="rules"></div></div>
+  </section>
+  <section id="hub-todo" class="split" hidden>
+    <div class="col">
+      <div class="board" id="board" aria-live="off"></div>
+      <div class="lists" id="lists"></div>
+    </div>
+    <aside class="card" id="todoSide">
+      <h2>내 무역 하루치</h2>
+      <div class="form">
+        <label>직업 <select id="hubJob"></select></label>
+        <label>차수 <select id="hubTier"><option value="1">1차</option><option value="2">2차</option><option value="3">3차</option><option value="4">4차</option></select></label>
+      </div>
+      <div id="tradeBox"></div>
+      <h2>알림</h2>
+      <div class="form">
+        <label class="chk"><input type="checkbox" id="alarmRare"> 변동 납품과 상점 시세가 바뀌기 전</label>
+        <label>몇 분 전에 <select id="alarmLead"><option value="1">1분 전</option><option value="5">5분 전</option><option value="10">10분 전</option></select></label>
+        <label class="chk"><input type="checkbox" id="alarmDay"> 자정 30분 전, 무역이 남았을 때</label>
+      </div>
+      <div class="quick"><button class="plain" id="alarmTest">알림 시험</button><button class="plain" id="resetTodo">체크 모두 풀기</button></div>
+      <p class="muted">알림은 이 화면을 열어 둔 동안만 소리와 탭 제목으로 알려 줍니다. 체크는 초기화 시각이 지나면 저절로 풀립니다.</p>
+    </aside>
+  </section>
+
+  <section id="hub-deal" class="split" hidden>
+    <div class="card">
+      <div class="head"><h2>사서 바꿔 팔면 남는 것</h2><div class="basis" role="group" aria-label="종류"><button data-kind="all">전체</button><button data-kind="soul">영혼석 교환</button><button data-kind="swap">조각 교환</button><button data-kind="grade">등급 올리기</button></div><span id="dealNote" class="muted"></span></div>
+      <div class="scroll"><table id="dealTable"></table></div>
+    </div>
+    <aside class="card" id="dealSide">
+      <h2>영혼석 교환을 다 채우면</h2>
+      <div id="dealBest" aria-live="polite"></div>
+      <h2>계산 기준</h2>
+      <div class="form">
+        <label>거래소 수수료 <select id="dealFee"><option value="3">3%</option><option value="2">2% (VIP)</option><option value="1">1% (MVP)</option></select></label>
+        <label class="chk"><input type="checkbox" id="dealLoss"> 손해 나는 것도 보기</label>
+      </div>
+      <h2>하기 전에</h2>
+      <ul class="rules">
+        <li>교환한 영혼석이 귀속인지는 위키에 없습니다. 처음에는 1번만 바꿔서 거래소에 등록되는지 보세요.</li>
+        <li>다른 직업의 조각도 교환되는지 게임에서 먼저 확인하세요.</li>
+        <li>값은 최근 3일 평균입니다. 한꺼번에 사면 값이 오르고, 한꺼번에 팔면 값이 내립니다.</li>
+        <li>하루 팔리는 양이 적은 것은 나눠서 파세요.</li>
+        <li>등급 올리기는 조합대에서 하며, 직업 제한이 있는지는 위키에 없습니다.</li>
+      </ul>
+    </aside>
+  </section>
+
+  <section id="hub-ench" hidden>
+    <div class="card">
+      <div class="head"><h2>커스텀 인챈트</h2><span class="tag soul">2027년 1월 1일 오전 8시 추가 예정</span><span class="muted">개발 중이라 바뀔 수 있고, 재료 · 확률 · 수치는 아직 공개되지 않았습니다.</span></div>
+      <div class="scroll"><table id="customTable" class="wrap"></table></div>
+    </div>
+    <div class="two">
+      <div class="card">
+        <h2>얻어서 붙이는 차례</h2>
+        <ol class="steps">
+          <li><b>감정</b>인챈트 북 I을 얻습니다. 어떤 효과인지 그 자리에서 보입니다.</li>
+          <li><b>합성</b>효과와 단계가 같은 책 2권으로 다음 단계에 도전합니다. I부터 V까지 있고, 실패해도 1권 이상 남으며, 누적 마력이 차면 반드시 성공합니다.</li>
+          <li><b>부여</b>책을 장비에 붙입니다. 100% 성공하고 책의 효과가 그대로 붙습니다.</li>
+        </ol>
+        <p class="muted">요리사와 연금술사는 새 가구 가공대에서 감정과 합성에 쓰는 재료를 만듭니다.</p>
+      </div>
+      <div class="card">
+        <h2>방어구 인챈트</h2>
+        <p>직업과 상관없이 25가지가 있고, 투구 · 흉갑 · 레깅스 · 부츠에 2칸씩 붙입니다. 붙인 효과는 하나씩 켜고 끌 수 있습니다. 먼저 공개된 것은 아래와 같습니다.</p>
+        <ul class="pills" id="armorList"></ul>
+        <p class="muted">출처: <a href="https://giraffemc.com/notice/36" target="_blank" rel="noopener">공지</a>, <a href="https://giraffemc.com/enchant" target="_blank" rel="noopener">커스텀 인챈트 소개</a></p>
+      </div>
+    </div>
+    <div class="two even">
+      <div class="card">
+        <div class="head"><h2>지금 쓰는 인챈트 북 시세</h2><span id="bookNote" class="muted"></span></div>
+        <div class="scroll"><table id="bookTable"></table></div>
+        <p class="muted pad" id="bookThin"></p>
+      </div>
+      <div class="col">
+        <div class="card">
+          <h2>합쳐서 올리는 게 싼가</h2>
+          <p class="muted">모루에서 같은 단계 2권을 합치면 한 단계 오릅니다. 차이가 +이면 2권을 사서 합치는 쪽이 쌉니다. 옮기는 단계 1당 경험치 1레벨이 듭니다.</p>
+          <table id="mergeTable"></table>
+        </div>
+        <div class="card">
+          <h2>인챈트 북 뽑기에서 나오는 책</h2>
+          <p class="muted">쿠키 2,000에 1권, 39종입니다. 등급별 확률은 게임의 뽑기 창에서만 볼 수 있습니다.</p>
+          <table id="gachaTable" class="wrap"></table>
+          <h2>직업 도구에 옮기기</h2>
+          <table id="anvilTable"></table>
+          <p class="muted">모루 왼쪽에 직업 도구, 오른쪽에 책이나 인챈트된 바닐라 도구를 올립니다. 내구도와 강화 단계는 그대로입니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="hub-news" class="split" hidden>
+    <div class="card">
+      <div class="head"><h2>직업에 영향을 준 변경</h2><span class="muted">공지와 위키 변경 이력을 읽고 줄인 것입니다.</span></div>
+      <div id="changes"></div>
+    </div>
+    <aside class="col" id="newsSide">
+      <div class="card"><div class="head"><h2>공지</h2><a class="muted" href="https://giraffemc.com/notice" target="_blank" rel="noopener">모두 보기</a></div><ul class="links" id="noticeList"></ul></div>
+      <div class="card"><div class="head"><h2>패치노트</h2><a class="muted" href="https://giraffemc.com/patch" target="_blank" rel="noopener">모두 보기</a></div><ul class="links" id="patchList"></ul><p class="muted">본문은 디스코드로 로그인해야 볼 수 있어 제목만 싣습니다.</p></div>
+      <div class="card"><div class="head"><h2>위키에서 바뀐 문서</h2><a class="muted" href="https://giraffemc.com/wiki-history" target="_blank" rel="noopener">모두 보기</a></div><ul class="links three" id="wikiList"></ul><p class="muted" id="newsAt"></p></div>
+    </aside>
+  </section>
+</main>
+<aside class="setup" aria-label="입력">
+  <h2>내 상태</h2>
+  <label>파는 곳 <select id="priceMode"><option value="live">상점</option><option value="flea">플리마켓</option><option value="base">상점 기준가</option></select></label>
+  <label><span>숙련도 <span id="tier" class="unit"></span></span><input id="lv" type="number" min="1" max="60"></label>
+  <label><span id="toolName"></span> <select id="plus"></select></label>
+  <div id="fields" class="fields"></div>
+  <details id="subs" open><summary id="subsTitle"></summary><div class="more" id="subsBox"></div></details>
+  <details id="more"><summary>자세한 설정</summary><div class="more"><label><span>플리마켓 수수료 <span class="unit">%</span></span><input id="fee" type="number" min="0" max="3" step="0.5"></label><div id="moreFields" class="fields"></div><button id="reset" class="plain">처음 값으로</button></div></details>
+</aside>
+</div>
+</div>
+</div>
+<button class="pet" id="pet" aria-label="기린: 누르면 지금 볼 만한 것을 알려 줍니다"></button>
+<button class="isle" id="isle" aria-live="polite"></button>
+<div class="cmd" id="cmd" hidden><div class="cmd-box" role="dialog" aria-label="빠른 찾기"><input id="cmdIn" type="text" role="combobox" aria-expanded="true" aria-controls="cmdList" autocomplete="off" spellcheck="false" placeholder="화면, 품목 이름, 초성 (예: ㅇㅂㅊㅉ)"><ul id="cmdList" role="listbox"></ul><p class="keys"><kbd>↑</kbd><kbd>↓</kbd> 고르기 <kbd>Enter</kbd> 열기 <kbd>Esc</kbd> 닫기</p></div></div>
+<button class="up-btn" id="toTop" aria-label="맨 위로">↑</button>
+<script src="js/data.js"></script>
+<script src="js/calc.js"></script>
+<script src="js/cook-data.js"></script>
+<script src="js/cook-calc.js"></script>
+<script src="js/market.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/jobs.js"></script>
+<script src="js/hub-data.js"></script>
+<script src="js/hub-core.js"></script>
+<script src="js/news.js"></script>
+<script src="js/price-log.js"></script>
+<script src="js/trend.js"></script>
+<script src="js/gather.js"></script>
+<script src="js/app.js"></script>
+<script src="js/week.js"></script>
+<script src="js/hub.js"></script>
+<script src="js/extra.js"></script>
+<script src="js/pet.js"></script>
+<script src="js/motion.js"></script>
+</body>
+</html>

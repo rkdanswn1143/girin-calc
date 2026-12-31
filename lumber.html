@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>벌목장 짓기 - 기린월드</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
+<link rel="stylesheet" href="css/lumber.css">
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="벌목장 3D 화면"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<div id="hud">
+  <div id="info"></div>
+  <div id="run" hidden></div>
+  <div id="cross"></div>
+  <img id="hand" alt="">
+  <div id="held"></div>
+  <div id="bar"></div>
+</div>
+
+<div id="toast" role="status"></div>
+<div id="menu" class="screen">
+  <div class="column">
+    <h1>벌목장 짓기</h1>
+    <button class="mc" id="play">짓기 시작</button>
+    <button class="mc" id="watch">달리며 베는 모습 보기 (V)</button>
+    <div class="pair"><button class="mc" id="over">위에서 둘러보기</button><button class="mc" id="time"></button></div>
+    <div class="pair"><button class="mc" id="toPlan">폴버니언 검사 (P)</button><button class="mc" id="toMap">층별 도면·재료 (B)</button></div>
+    <div class="pair"><button class="mc" id="loadSample">견본 벌목장 불러오기</button><button class="mc" id="loadEmpty">빈 땅에서 시작</button></div>
+    <div class="pair"><button class="mc" id="saveFile">파일로 저장</button><button class="mc" id="openFile">파일 열기</button></div>
+    <button class="mc" id="old96" hidden>광장형 벌목장 열기 (이전 저장)</button>
+    <button class="mc" id="old80" hidden>구역형 벌목장 열기 (이전 저장)</button>
+    <a class="mc" href="index.html">계산기로 돌아가기</a>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+    <dl class="keys">
+      <div><dt>W A S D</dt><dd>걷기</dd></div><div><dt>스페이스</dt><dd>점프, 두 번 누르면 날기</dd></div>
+      <div><dt>왼쪽 클릭</dt><dd>부수기</dd></div><div><dt>오른쪽 클릭</dt><dd>놓기</dd></div>
+      <div><dt>가운데 클릭</dt><dd>보는 블록 집기</dd></div><div><dt>1~9, 휠</dt><dd>블록 바꾸기</dd></div>
+      <div><dt>E</dt><dd>블록 고르기</dd></div><div><dt>R</dt><dd>한 칸 / 상자 채우기 / 4그루</dd></div>
+      <div><dt>G</dt><dd>다 자란 모습 보기</dd></div><div><dt>Z, Y</dt><dd>되돌리기, 다시 하기</dd></div>
+      <div><dt>T</dt><dd>폴버니언+되심기 연습</dd></div><div><dt>V</dt><dd>달리며 베는 모습 보기</dd></div><div><dt>F</dt><dd>한 묶음만 베어 보기</dd></div><div><dt>Shift</dt><dd>날 때 내려가기</dd></div><div><dt>Esc</dt><dd>이 메뉴</dd></div>
+    </dl>
+  </div>
+</div>
+
+<div id="bag" class="screen" hidden>
+  <div class="panel">
+    <div class="tabs" id="cats" role="group" aria-label="블록 종류"></div>
+    <label class="find">찾기 <input id="find" type="text" autocomplete="off" placeholder="예: 가문비"></label>
+    <div class="slots" id="blocks"></div>
+    <p id="blockName"></p>
+    <div class="slots nine" id="bagBar"></div>
+    <button class="mc" data-close>닫기 (E)</button>
+  </div>
+</div>
+
+<div id="plan" class="screen" hidden>
+  <div class="panel wide">
+    <h2>폴버니언 검사</h2>
+    <div class="row">
+      <label>도끼 강화 <select id="plus"></select></label>
+      <label>한 번에 원할 원목 <input id="goal" type="number" min="10" max="2000" step="10"></label>
+      <label>한 번 베고 옮겨 가는 시간 <input id="sec" type="number" min="0.5" max="10" step="0.5"> 초</label>
+    </div>
+    <p id="planSum" class="sum"></p>
+    <div class="scroll"><table id="setTable"></table></div>
+    <h3>한 묶음 심는 모양</h3>
+    <div class="scroll"><table id="planTable"></table></div>
+    <p>맞닿은 원목은 대각선이어도 함께 베이고, 함께 베인 밑동에도 모두 되심긴다고 보고 계산합니다. 원목 수는 바닐라 나무 크기로 어림한 값이라 실제와 다를 수 있습니다. 옮겨 가는 시간은 직접 재서 고치세요.</p>
+    <button class="mc" data-close>닫기 (P)</button>
+  </div>
+</div>
+
+<div id="map" class="screen" hidden>
+  <div class="panel wide">
+    <h2>층별 도면</h2>
+    <div class="row">
+      <button class="mc small" id="down" aria-label="아래층">-</button><strong id="floor"></strong><button class="mc small" id="up" aria-label="위층">+</button>
+      <label><input type="checkbox" id="cut"> 3D 화면도 이 층까지만 보기</label>
+    </div>
+    <div class="blue">
+      <div><canvas id="sheet" width="1792" height="1792"></canvas><p id="cell"></p></div>
+      <div><div class="tabs"><button id="matAll">전체 재료</button><button id="matOne">이 층 재료</button></div><div class="mats"><table id="mats"></table></div></div>
+    </div>
+    <button class="mc" data-close>닫기 (B)</button>
+  </div>
+</div>
+<p id="fail" hidden>이 브라우저에서는 3D 화면을 열 수 없습니다. 최신 크롬이나 엣지에서 하드웨어 가속을 켜고 다시 열어 주세요.</p>
+<script src="js/lumber-core.js"></script>
+<script src="js/lumber-draw.js"></script>
+<script src="js/lumber-app.js"></script>
+</body>
+</html>
