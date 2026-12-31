@@ -1,10 +1,10 @@
-# 올릴 때마다 사이트를 다시 내보내고, 3시간마다 시세를 받아 기록에 쌓는다
+# 올릴 때마다 사이트를 다시 내보내고, 1시간마다 시세를 받아 기록에 쌓는다
 name: site
 on:
   push:
     branches: [main]
   schedule:
-    - cron: '12 */3 * * *'   # 상점 시세가 바뀐 직후 (한국 시각 0, 3, 6 ... 시 12분)
+    - cron: '17 * * * *'   # 예약 실행은 늦거나 빠질 때가 있어 자주 돌린다. 값이 그대로면 기록은 안 늘어난다
   workflow_dispatch:
 permissions:
   contents: write
