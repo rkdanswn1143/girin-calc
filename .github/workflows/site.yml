@@ -48,6 +48,8 @@ jobs:
           npx --yes esbuild@0.25.0 _site/js/*.js --minify --charset=utf8 --outdir=_site/js --allow-overwrite
           npx --yes esbuild@0.25.0 _site/css/*.css --minify --charset=utf8 --outdir=_site/css --allow-overwrite
           node tools/build.mjs _site
+      - name: 주소에 버전 붙이기
+        run: sed -i -E 's#(src|href)="((js|css)/[^"?]+)"#\1="\2?v='"$GITHUB_RUN_ID"'"#g' _site/index.html _site/lumber.html _site/lumber-map.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
