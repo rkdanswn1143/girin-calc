@@ -45,7 +45,7 @@
     const each = 1 + twin + bless / good;
     const asked = o.sell ? o.sell(p.name) : null, sell = asked === false ? null : asked || p.price; // false: 그곳에서 팔 수 없음
     const mean = sell && [n, a, r].every((x, i) => x < 1e-9 || sell[i] > 0) ? [n, a, r].reduce((s, v, i) => s + (v ? v * sell[i] : 0), 0) : null;
-    let save = Math.min(1, sk.save + (o.gourmet ? .16 : 0)), made = 3600 / sec * stands(o.lv), use = 1 - save;
+    let save = Math.min(1, sk.save + (o.gourmet ? .16 : 0)), made = 3600 / sec * (+o.stands > 0 ? +o.stands : stands(o.lv)), use = 1 - save;
     if (o.skills && kn[1]) { // 두 기술을 같이 쓰고, 마나 자연 회복(분당 3)으로 되는 만큼만
       const up = kn[3] / Math.max(kn[4], 2 * kn[7] / 3 * 60), fast = made * (1 + kn[5] / 100 * (kn[6] - 1)) / (1 - kn[1] / 100);
       const total = made * (1 - up) + fast * up;

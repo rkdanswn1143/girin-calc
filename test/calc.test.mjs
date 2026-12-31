@@ -58,3 +58,8 @@ test('보호의 돌: 싸면 하락 단계마다 쓰고, 비싸면 안 쓴다', (
   assert.equal(free.first, free.rows[0].i);
   for (const r of mid.rows) { assert.equal(r.use, mid.guard[r.i]); assert.equal(r.use, r.save > 0); if (r.even != null) assert.equal(r.use, r.even > 30000); }
 });
+test('제작대 수를 직접 넣으면 그 수로 1시간 값을 계산한다', () => {
+  const p = D.potions.find(x => !C.profit(x, { lv: 30, plus: 0 }).locked), auto = C.profit(p, { lv: 30, plus: 0 }), four = C.profit(p, { lv: 30, plus: 0, stands: '4' });
+  near(four.made, auto.made / 2, 1e-9); near(four.hour, auto.hour / 2, 1e-6); // 30은 8대, 4대면 절반
+  near(C.profit(p, { lv: 30, plus: 0, stands: '' }).hour, auto.hour, 1e-9); near(C.profit(p, { lv: 30, plus: 0, stands: 0 }).hour, auto.hour, 1e-9);
+});

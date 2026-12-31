@@ -55,7 +55,7 @@
     if (o.powder && p.ore && oreMode(p, o) === '순수한') kinds++;
     const thoth = !!o.thoth && !sure;
     const sec = Math.ceil(D.seconds[p.kind] * (1 - sk.time) * (1 - .05 * kinds) * (o.thirst ? .955 : 1) * (1 - (o.bookTime || 0) / 100) - 1e-9);
-    const made = 3600 / sec * stands(o.lv);
+    const made = 3600 / sec * (+o.stands > 0 ? +o.stands : stands(o.lv)); // 제작대 수를 직접 넣었으면 그 수로
     const add = .05 * kinds + (thoth ? D.thothRare : 0);
     let dist = grades(p, o, sk, add, 0);
     if (o.stone && pe[3] && !sure) { // 마나 자연 회복(분당 3)으로 쓸 수 있는 만큼만

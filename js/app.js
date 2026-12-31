@@ -1,6 +1,7 @@
 (() => {
   const D = ALCH, C = Calc, $ = id => document.getElementById(id);
-  const common = ['lv', 'plus', 'priceMode', 'fee', 'from', 'to', 'guard', 'matPiece', 'matSoul', 'matEmerald', 'matStone', 'target', 'expBonus', 'count'];
+  const common = ['lv', 'plus', 'priceMode', 'fee', 'from', 'to', 'guard', 'matPiece', 'matSoul', 'matEmerald', 'matStone', 'target', 'expBonus', 'count', 'stands'];
+  const standN = () => +s.stands > 0 ? +s.stands : job.calc.stands(s.lv); // 직접 넣은 제작대 수, 비우면 숙련도 기준
   let job, first, s, live = {}, market = { prices: {}, sales: {}, when: '' }, sellAt = '', nextAt = '', feedText = '시세 불러오는 중';
 
   function read(key) { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; } }
@@ -38,7 +39,7 @@
     const ready = rows.filter(x => x.r.hour != null), win = ready.filter(x => x.r.hour > 0).length;
     $('warn').textContent = job.warn && !ready.length ? job.warn : '';
     $('profitTitle').textContent = ready.length ? `계산된 ${ready.length}종 중 ${win}종 흑자` : '재료값을 넣으면 순수익이 나옵니다';
-    $('profitNote').textContent = `${job.stand} ${job.calc.stands(s.lv)}대${flea ? `, 수수료 ${s.fee}% 뺌` : s.priceMode === 'base' ? ', 상점 기준가' : live[job.shopId] ? '' : ', 상점 시세를 못 받아 기준가 사용'}`;
+    $('profitNote').textContent = `${job.stand} ${standN()}대${+s.stands > 0 ? ' (직접 입력)' : ''}${flea ? `, 수수료 ${s.fee}% 뺌` : s.priceMode === 'base' ? ', 상점 기준가' : live[job.shopId] ? '' : ', 상점 시세를 못 받아 기준가 사용'}`;
     const wins = k => rows.filter(x => x[k].hour > 0).length;
     document.querySelectorAll('[data-basis]').forEach(b => {
       const mk = b.dataset.basis === 'flea';
@@ -71,7 +72,7 @@
   };
   // 고른 항목을 정한 횟수만큼 만들 때 걸리는 시간. 숫자칸은 그대로 두고 결과만 다시 쓴다
   function timeView() {
-    const p = item(s.pick), r = job.calc.profit(p, opts()), k = s.count, n = job.calc.stands(s.lv);
+    const p = item(s.pick), r = job.calc.profit(p, opts()), k = s.count, n = standN();
     document.querySelectorAll('[data-count]').forEach(b => { b.disabled = !!r.locked; });
     if (r.locked) { $('timeBox').innerHTML = `<p>${job.full(p)}: 숙련도 ${p.lv}부터 만들 수 있습니다.</p>`; return; }
     const t = C.timing(r, s.lv, n, k), row = (a, b, note = '') => `<tr><td>${a}${note && `<div class="muted">${note}</div>`}</td><td class="n">${b}</td></tr>`;
@@ -80,7 +81,7 @@
       ${row('대기열이 비는 시간', clock(t.fullSec), `가득 올리면 ${num(t.full)}번. ${k > t.full ? '그 안에 다시 올려야 합니다' : '한 번에 다 올릴 수 있습니다'}`)}
       ${t.pieces ? row(`${job.prepWord}하는 시간`, t.prepMin === t.prepMax ? clock(t.prepMax) : `${clock(t.prepMin)}~${clock(t.prepMax)}`, `${num(t.pieces)}개, 직접 하는 시간이라 위 시간과 별도`) : ''}${r.per == null ? '' : row('순수익', `<span class="${cls(r.per)}">${num(r.per * k)}쿠키</span>`)}</tbody></table>`;
   }
-  const setCount = kind => { const r = job.calc.profit(item(s.pick), opts()); if (r.locked) return; const t = C.timing(r, s.lv, job.calc.stands(s.lv), 1); s.count = Math.max(1, kind === 'hour' ? t.hour : t.full); $('count').value = s.count; timeView(); save(job.key, s); };
+  const setCount = kind => { const r = job.calc.profit(item(s.pick), opts()); if (r.locked) return; const t = C.timing(r, s.lv, standN(), 1); s.count = Math.max(1, kind === 'hour' ? t.hour : t.full); $('count').value = s.count; timeView(); save(job.key, s); };
 
   function detailView() {
     const p = item(s.pick), o = opts(), r = job.calc.profit(p, o), c = job.calc.cost(p, o);
@@ -181,7 +182,7 @@
 
   const views = { profit: profitView, enhance: enhanceView, level: levelView, price: priceView, data: dataView, gather: () => Gather.draw(job, market), work: () => Gather.work(job, market), trend: () => Trend.draw(job) };
   function draw() {
-    $('tier').textContent = C.tier(s.lv) + '차'; $('feed').textContent = feedText;
+    $('tier').textContent = C.tier(s.lv) + '차'; $('standName').textContent = job.stand + ' 수'; $('stands').placeholder = `자동 ${job.calc.stands(s.lv)}`; $('feed').textContent = feedText;
     const hub = document.body.dataset.hub; // 할 일 · 차익 같은 공통 화면이 열려 있으면 직업 화면은 숨긴다
     document.querySelectorAll('[data-tab]').forEach(b => { b.setAttribute('aria-selected', !hub && b.dataset.tab === s.tab); $('tab-' + b.dataset.tab).hidden = !!hub || b.dataset.tab !== s.tab; });
     // 직업 종류에 안 맞는 화면 단추는 숨긴다 (만드는 직업 · 캐는 직업)
@@ -219,7 +220,7 @@
 
   function openJob(name, tab) {
     job = JOBS[name];
-    first = { tab: 'profit', count: 100, lv: 30, plus: 0, priceMode: 'live', fee: 3, pick: job.first, from: 0, to: 10, guard: 'auto', matPiece: '', matSoul: '', matEmerald: '', matStone: '', target: 40, expBonus: 0 };
+    first = { tab: 'profit', count: 100, lv: 30, plus: 0, priceMode: 'live', fee: 3, pick: job.first, from: 0, to: 10, guard: 'auto', matPiece: '', matSoul: '', matEmerald: '', matStone: '', target: 40, expBonus: 0, stands: '' };
     job.fields.forEach(f => { first[f.id] = f.init; });
     s = Object.assign({}, first, { prices: {} }, read(job.key), { tab: tab || 'profit' });
     if (job.gather ? !['gather', 'enhance'].includes(s.tab) : ['work', 'gather'].includes(s.tab) || s.tab === 'trend' && !job.shopId) s.tab = job.gather ? 'gather' : 'profit'; // 그 직업에 없는 화면이면 첫 화면으로
