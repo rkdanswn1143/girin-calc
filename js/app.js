@@ -182,7 +182,7 @@
 
   const views = { profit: profitView, enhance: enhanceView, level: levelView, price: priceView, data: dataView, gather: () => Gather.draw(job, market), work: () => Gather.work(job, market), trend: () => Trend.draw(job) };
   function draw() {
-    $('tier').textContent = C.tier(s.lv) + '차'; $('standName').textContent = job.stand + ' 수'; $('stands').placeholder = `자동 ${job.calc.stands(s.lv)}`; $('feed').textContent = feedText;
+    $('tier').textContent = C.tier(s.lv) + '차'; $('stands').parentNode.hidden = !job.stand; if (job.stand) { $('standName').textContent = job.stand + ' 수'; $('stands').placeholder = `자동 ${job.calc.stands(s.lv)}`; } $('feed').textContent = feedText;
     const hub = document.body.dataset.hub; // 할 일 · 차익 같은 공통 화면이 열려 있으면 직업 화면은 숨긴다
     document.querySelectorAll('[data-tab]').forEach(b => { b.setAttribute('aria-selected', !hub && b.dataset.tab === s.tab); $('tab-' + b.dataset.tab).hidden = !!hub || b.dataset.tab !== s.tab; });
     // 직업 종류에 안 맞는 화면 단추는 숨긴다 (만드는 직업 · 캐는 직업)
