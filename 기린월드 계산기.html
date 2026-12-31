@@ -2281,8 +2281,10 @@ window.NEWS = {
     const cell = (r, g) => { const m = r.net != null, shopWin = r.shop != null && (!m || r.shop >= r.net);
       return `<td class="n sh g${g} ${shopWin ? 'win' : ''}">${r.shop == null ? '-' : num(r.shop)}</td><td class="n g${g} ${m && !shopWin ? 'win' : ''}">${m ? one(r.net) : '<span class="muted">거래 없음</span>'}</td><td class="n x g${g}">${r.day ? num(r.day) + '개' : '-'}</td>`; };
     return `<thead><tr><th rowspan="2">${thing}</th>${labels.slice(0, 3).map((l, g) => `<th class="grp g${g}" colspan="2">${star && g ? `<i class="star s${g}">★</i> ` : ''}${l}</th><th class="x"></th>`).join('')}</tr><tr>${[0, 1, 2].map(g => `<th class="n sh g${g}">상점</th><th class="n g${g}">거래소</th><th class="n x g${g}">하루 거래</th>`).join('')}</tr></thead><tbody>` +
-      rows.map(r => `<tr data-pick="${esc(r.n)}" class="${r.on ? 'on' : ''}"><td><div class="name">${r.on == null ? esc(r.n) : `<button aria-pressed="${r.on}">${esc(r.n)}</button>`}</div></td>${r.g.map(cell).join('')}</tr>`).join('') + '</tbody>';
+      rows.map(r => `<tr data-pick="${esc(r.n)}" class="${r.on ? 'on' : ''}"><td><div class="name">${r.icon ? `<img src="${esc(r.icon)}" alt="" loading="lazy">` : ''}${r.on == null ? esc(r.n) : `<button aria-pressed="${r.on}">${esc(r.n)}</button>`}</div></td>${r.g.map(cell).join('')}</tr>`).join('') + '</tbody>';
   }
+  // 거래소 자료에 든 아이템 그림 주소. 기린월드 주소가 아니면 쓰지 않는다
+  const pic = x => { const i = x && x.g.find(v => v && /^https:\/\/giraffemc\.com\/api\/prices\/icon\//.test(v.icon || '')); return i ? i.icon : ''; };
   function draw(j, m) {
     job = j || job; market = m || market; if (!job || !job.gather) return;
     const G = H.GATHER[job.id], s = mine(); s.grade = 2; const by = market && market.raw ? C.grades(market.raw) : {};
@@ -2294,8 +2296,8 @@ window.NEWS = {
     $('gTitle').textContent = `${G.thing} 등급별 시세`;
     $('gNote').textContent = market && market.when ? `거래소 ${market.when} 평균, 수수료 3% 뺌. 굵은 쪽이 더 받는 곳` : '거래소 시세 받는 중';
     const top = rows.find(x => x.r.where === '거래소');
-    $('gTable').innerHTML = gradeTable(G.thing, G.grades, rows.map(({ n }) => ({ n, on: n === s.pick, g: [0, 1, 2].map(g => row(n, g)) })), job.id !== 'miner');
-    $('gBest').innerHTML = top ? `<div class="sum">${esc(top.n)}</div><p class="muted">${G.grades[s.grade]} 등급 중 지금 제일 비쌈. 거래소 수수료 빼고 ${one(top.r.net)}쿠키, 상점 ${num(top.r.shop)}쿠키</p>` : `<div class="sum">상점</div><p class="muted">${G.grades[s.grade]} 등급은 지금 상점이 낫거나 거래소 거래가 부족함</p>`;
+    $('gTable').innerHTML = gradeTable(G.thing, G.grades, rows.map(({ n }) => ({ n, on: n === s.pick, icon: pic(by[n]), g: [0, 1, 2].map(g => row(n, g)) })), job.id !== 'miner');
+    $('gBest').innerHTML = top ? `<div class="sum name">${pic(by[top.n]) ? `<img src="${esc(pic(by[top.n]))}" alt="">` : ''}${esc(top.n)}</div><p class="muted">${G.grades[s.grade]} 등급 중 지금 제일 비쌈. 거래소 수수료 빼고 ${one(top.r.net)}쿠키, 상점 ${num(top.r.shop)}쿠키</p>` : `<div class="sum">상점</div><p class="muted">${G.grades[s.grade]} 등급은 지금 상점이 낫거나 거래소 거래가 부족함</p>`;
 
     const sel = [0, 1, 2].map(g => row(s.pick, g)), inc = C.income(s.counts, sel), any = s.counts.some(c => +c > 0);
     $('gPick').textContent = s.pick;
