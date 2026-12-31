@@ -42,8 +42,12 @@ jobs:
         run: |
           mkdir _site
           cp -r index.html lumber.html lumber-map.html css js _site/
-          cp "기린월드 계산기.html" _site/one.html
           touch _site/.nojekyll
+      - name: 내보내는 코드 압축
+        run: |
+          npx --yes esbuild@0.25.0 _site/js/*.js --minify --charset=utf8 --outdir=_site/js --allow-overwrite
+          npx --yes esbuild@0.25.0 _site/css/*.css --minify --charset=utf8 --outdir=_site/css --allow-overwrite
+          node tools/build.mjs _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
