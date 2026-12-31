@@ -26,12 +26,12 @@
     $('weekNote').textContent = `${src === 'market' ? '거래 많은 순' : '상점 품목'} ${rows.length}개, 기록 ${dates.length}일${est ? ` (그중 ${est}일은 되짚은 값)` : ''}`;
     $('weekTable').innerHTML = `<thead><tr><th>품목</th>${WD.map((d, i) => `<th class="wd ${i === today ? 'today' : ''}">${d}</th>`).join('')}<th>비싼 요일</th><th>싼 요일</th><th class="n">차이</th></tr></thead><tbody>` + (rows.length ? rows.map(({ n, w }) => {
       const vs = w.days.filter(Boolean).map(x => x.avg), lo = Math.min(...vs), hi = Math.max(...vs);
-      return `<tr><td><div class="name">${esc(n)}</div></td>${w.days.map(x => `<td class="wd">${x ? `<span class="cell" style="--heat:${hi > lo ? ((x.avg - lo) / (hi - lo)).toFixed(2) : 0}" title="${x.n}일 평균">${num(x.avg)}</span>` : '<span class="cell none">·</span>'}</td>`).join('')}<td>${w.hi == null ? '-' : WD[w.hi] + '요일'}</td><td>${w.lo == null ? '-' : WD[w.lo] + '요일'}</td><td class="n ${w.spread > 0 ? 'up' : ''}">${w.spread == null ? '-' : '+' + w.spread.toFixed(1) + '%'}</td></tr>`; }).join('') : `<tr><td colspan="11" class="muted">${find ? '찾는 품목이 없습니다. 검색어를 지워 보세요.' : '아직 기록이 없습니다. 시세를 받으면 오늘 값부터 쌓입니다.'}</td></tr>`) + '</tbody>';
+      return `<tr><td><div class="name">${esc(n)}</div></td>${w.days.map(x => `<td class="wd">${x ? `<span class="cell" style="--heat:${hi > lo ? ((x.avg - lo) / (hi - lo)).toFixed(2) : 0}" title="${x.n}일 평균">${num(x.avg)}</span>` : '<span class="cell none">·</span>'}</td>`).join('')}<td>${w.hi == null ? '-' : WD[w.hi] + '요일'}</td><td>${w.lo == null ? '-' : WD[w.lo] + '요일'}</td><td class="n ${w.spread > 0 ? 'up' : ''}">${w.spread == null ? '-' : '+' + w.spread.toFixed(1) + '%'}</td></tr>`; }).join('') : `<tr><td colspan="11" class="muted">${find ? '검색 결과 없음' : '아직 기록 없음'}</td></tr>`) + '</tbody>';
     $('weekDots').innerHTML = WD.map((d, i) => `<span class="${filled.has(i) ? 'on' : ''}">${d}</span>`).join('');
-    $('weekSayTop').textContent = $('weekSay').textContent = filled.size >= 7 ? `일주일이 모두 쌓였습니다. 기록 ${dates.length}일입니다.` : filled.size > 1 ? `${filled.size}개 요일이 쌓였습니다. 나머지 요일에도 한 번씩 열어 주세요.` : filled.size ? '아직 한 요일뿐이라 견줄 수 없습니다. 내일부터 하루 한 번 열면 요일별 차이가 보이기 시작합니다.' : '아직 기록이 없습니다.';
+    $('weekSayTop').textContent = $('weekSay').textContent = filled.size >= 7 ? `일주일 다 쌓임. 기록 ${dates.length}일` : filled.size > 1 ? `${filled.size}개 요일 쌓임. 나머지는 날이 지나면 채워짐` : filled.size ? '아직 한 요일뿐이라 비교 불가. 내일부터 차이가 보임' : '아직 기록 없음';
     const top = all.filter(x => x.w.spread != null && (src !== 'market' || x.vol > 300)).sort((a, b) => b.w.spread - a.w.spread).slice(0, 6);
     $('weekTop').innerHTML = top.map(x => `<tr><th>${esc(x.n)}</th><td class="n">${WD[x.w.hi]} &gt; ${WD[x.w.lo]} <small>+${x.w.spread.toFixed(1)}%</small></td></tr>`).join('');
-    $('weekTopNote').textContent = top.length ? '비싼 요일에 팔고 싼 요일에 사면 그만큼 차이가 납니다. 사흘 거래량 300개 넘는 것만 셉니다.' : '요일이 둘 이상 쌓이면 여기에 순위가 나옵니다.';
+    $('weekTopNote').textContent = top.length ? '비싼 요일과 싼 요일의 차이. 3일 거래량 300개 넘는 것만.' : '요일이 둘 이상 쌓이면 순위가 나옴';
     document.dispatchEvent(new Event('drawn'));
   }
   document.querySelectorAll('[data-ws]').forEach(b => { b.onclick = () => { src = b.dataset.ws; draw(); }; });

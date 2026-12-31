@@ -49,7 +49,7 @@
 <div class="title">
   <div><p class="crumb" id="crumb"></p><h1 id="pageTitle">기린월드 계산기</h1></div>
   <div class="tick" id="tick" aria-label="지금 시세" hidden></div>
-  <div class="feed" id="feed" aria-live="polite">시세 불러오는 중</div>
+  <div class="feed" id="feed" aria-live="polite">시세 받는 중</div>
 </div>
 <div class="page">
 <main>
@@ -72,25 +72,25 @@
   <section id="tab-trend" class="wk trend" hidden>
     <div class="say" id="trendSay" aria-live="polite"></div>
     <div class="card">
-      <div class="head"><h2>상점 값이 어디쯤인가</h2><div class="basis" role="group" aria-label="등급"><button data-tg="0"></button><button data-tg="1"></button><button data-tg="2"></button></div><span id="trendNote" class="muted"></span><button class="plain" data-more>자세히</button></div>
+      <div class="head"><h2>상점 시세</h2><div class="basis" role="group" aria-label="등급"><button data-tg="0"></button><button data-tg="1"></button><button data-tg="2"></button></div><span id="trendNote" class="muted"></span><button class="plain" data-more>자세히</button></div>
       <div class="scroll"><table id="trendTable"></table></div>
     </div>
     <aside class="follow" aria-label="변동 시각과 기록">
       <div class="card accent"><h2>다음 변동까지</h2><div class="sum" id="trendNext">-</div><p class="muted" id="trendAt"></p><u class="sand" aria-hidden="true"><s id="trendSand"></s></u></div>
       <div class="card"><h2>지금 상한가에 가까운 것</h2><table><tbody id="trendBest"></tbody></table><p class="muted" id="trendWorst"></p></div>
-      <details class="fold"><summary>자세히: 쌓인 기록</summary><div class="card"><table><tbody id="trendLog"></tbody></table><p class="muted">사이트는 지금 값만 알려 주기 때문에, 이 화면을 열어 둔 동안 받은 값을 이 브라우저에 쌓습니다. 오래 켜 둘수록 평균과 최저, 최고가 정확해집니다.</p></div></details>
+      <details class="fold"><summary>쌓인 기록</summary><div class="card"><table><tbody id="trendLog"></tbody></table><p class="muted">서버가 지금 값만 줘서 지난 값은 따로 모으는 중. 기록이 많을수록 평균이 맞아짐.</p></div></details>
     </aside>
   </section>
   <section id="hub-week" class="wk trend" hidden>
     <div class="say" id="weekSayTop" aria-live="polite"></div>
     <div class="card">
-      <div class="head"><h2>요일마다 값이 다른가</h2><div class="basis" role="group" aria-label="어느 시세"><button data-ws="market">거래소</button><button data-ws="shop">상점</button></div><input id="weekFind" type="search" placeholder="품목 찾기" aria-label="품목 찾기"><span id="weekNote" class="muted"></span></div>
+      <div class="head"><h2>요일별 시세</h2><div class="basis" role="group" aria-label="어느 시세"><button data-ws="market">거래소</button><button data-ws="shop">상점</button></div><input id="weekFind" type="search" placeholder="품목 찾기" aria-label="품목 찾기"><span id="weekNote" class="muted"></span></div>
       <div class="scroll"><table id="weekTable"></table></div>
     </div>
     <aside class="follow" aria-label="요일 기록">
       <div class="card accent"><h2>쌓인 요일</h2><div class="dots" id="weekDots"></div><p class="muted" id="weekSay"></p></div>
       <div class="card"><h2>요일 차이가 큰 것</h2><table><tbody id="weekTop"></tbody></table><p class="muted" id="weekTopNote"></p></div>
-      <details class="fold"><summary>자세히: 읽는 법</summary><div class="card"><ul class="rules"><li>거래소 값은 최근 사흘 거래의 평균이라, 요일 차이가 실제보다 완만하게 보입니다.</li><li>서버는 지난 값을 주지 않습니다. 다만 거래소 자료에 든 전일 대비 변동률로 하루 전 평균을 되짚어 넣었습니다. 되짚은 값은 반올림 때문에 조금 어긋날 수 있습니다.</li><li>기록은 하루에 한 번, 이 화면을 연 날만 쌓입니다. 같은 요일이 두세 번은 쌓여야 믿을 만합니다.</li><li>상점 값은 기준가 범위 안에서 3시간마다 바뀌어, 요일보다 시각의 영향이 큽니다.</li></ul></div></details>
+      <details class="fold"><summary>참고</summary><div class="card"><ul class="rules"><li>거래소 값은 3일 평균이라 요일 차이가 실제보다 작게 보임.</li><li>지난 값은 서버에 없어서, 전일 대비 변동률로 하루 전 값을 거꾸로 계산해 넣음. 오차 조금 있음.</li><li>같은 요일이 두세 번은 쌓여야 믿을 만함.</li><li>상점은 3시간마다 바뀌어서 요일보다 시간대를 더 탐.</li></ul></div></details>
     </aside>
   </section>
   <section id="tab-work" hidden></section>
@@ -125,7 +125,7 @@
       <div class="stone"><div id="stoneSay" aria-live="polite"></div><div class="scroll"><table id="stoneTable"></table></div></div>
     </div>
     <div class="card">
-      <div class="head"><h2>단계마다 드는 평균 재료와 쿠키</h2></div>
+      <div class="head"><h2>단계별 평균 비용</h2></div>
       <div class="scroll"><table id="enhTable"></table></div>
       <div id="enhNote" class="muted"></div>
     </div>
@@ -145,7 +145,7 @@
         <label>에메랄드 <input id="matEmerald" type="number" min="0" max="10000000"></label>
         <label>보호의 돌 <input id="matStone" type="number" min="0" max="10000000"></label>
       </div>
-      <p class="muted">빈칸은 거래소 평균 시세(흐린 숫자)로 계산합니다. 직접 모은 재료는 0을 넣으세요.</p>
+      <p class="muted">비워 두면 거래소 평균(흐린 숫자)으로 계산. 직접 모은 건 0.</p>
     </aside>
   </section>
 
@@ -160,7 +160,7 @@
         <label>목표 숙련도 <input id="target" type="number" min="2" max="60"></label>
         <label>경험치 추가 <span><input id="expBonus" type="number" min="0" max="100"><span class="unit">%</span></span></label>
       </div>
-      <p class="muted">경험치 추가 예: 갈증 100% +5, 피버 타임 +10, 경험치 쿠폰 +20. 합계 100%까지 적용됩니다.</p>
+      <p class="muted">예: 갈증 100% +5, 피버 타임 +10, 경험치 쿠폰 +20. 합쳐서 100%까지.</p>
       <p class="muted" id="lvNote"></p>
       <h2>숙련도 구간</h2>
       <table id="skillTable"></table>
@@ -170,7 +170,7 @@
 
   <section id="tab-price" hidden>
     <div class="card"><div class="head"><h2>재료 1개 값 (쿠키)</h2><button id="clearPrices" class="plain">모두 지우기</button></div>
-      <p class="muted"><span id="priceNote"></span> 시세는 <a href="https://giraffemc.com/market-prices" target="_blank" rel="noopener">거래소 시세표</a>에서 볼 수 있습니다.</p>
+      <p class="muted"><span id="priceNote"></span> <a href="https://giraffemc.com/market-prices" target="_blank" rel="noopener">거래소 시세표</a> 참고</p>
       <div id="priceGroups"></div></div>
   </section>
 
@@ -193,23 +193,23 @@
       <div id="tradeBox"></div>
       <h2>알림</h2>
       <div class="form">
-        <label class="chk"><input type="checkbox" id="alarmRare"> 변동 납품과 상점 시세가 바뀌기 전</label>
+        <label class="chk"><input type="checkbox" id="alarmRare"> 변동 납품, 상점 시세 바뀌기 전</label>
         <label>몇 분 전에 <select id="alarmLead"><option value="1">1분 전</option><option value="5">5분 전</option><option value="10">10분 전</option></select></label>
-        <label class="chk"><input type="checkbox" id="alarmDay"> 자정 30분 전, 무역이 남았을 때</label>
+        <label class="chk"><input type="checkbox" id="alarmDay"> 자정 30분 전 (무역 남았을 때)</label>
       </div>
       <div class="quick"><button class="plain" id="alarmTest">알림 시험</button><button class="plain" id="resetTodo">체크 모두 풀기</button></div>
-      <p class="muted">알림은 이 화면을 열어 둔 동안만 소리와 탭 제목으로 알려 줍니다. 체크는 초기화 시각이 지나면 저절로 풀립니다.</p>
+      <p class="muted">알림은 이 탭을 켜 둔 동안만 울림. 체크는 초기화 시간 지나면 풀림.</p>
     </aside>
   </section>
 
   <section id="hub-news" class="split" hidden>
     <div class="card">
-      <div class="head"><h2>직업에 영향을 준 변경</h2><span class="muted">공지와 위키 변경 이력을 읽고 줄인 것입니다.</span></div>
+      <div class="head"><h2>직업 관련 변경</h2><span class="muted">공지, 위키 변경 이력 요약</span></div>
       <div id="changes"></div>
     </div>
     <aside class="col" id="newsSide">
       <div class="card"><div class="head"><h2>공지</h2><a class="muted" href="https://giraffemc.com/notice" target="_blank" rel="noopener">모두 보기</a></div><ul class="links" id="noticeList"></ul></div>
-      <div class="card"><div class="head"><h2>패치노트</h2><a class="muted" href="https://giraffemc.com/patch" target="_blank" rel="noopener">모두 보기</a></div><ul class="links" id="patchList"></ul><p class="muted">본문은 디스코드로 로그인해야 볼 수 있어 제목만 싣습니다.</p></div>
+      <div class="card"><div class="head"><h2>패치노트</h2><a class="muted" href="https://giraffemc.com/patch" target="_blank" rel="noopener">모두 보기</a></div><ul class="links" id="patchList"></ul><p class="muted">본문은 디스코드 로그인이 필요해서 제목만</p></div>
       <div class="card"><div class="head"><h2>위키에서 바뀐 문서</h2><a class="muted" href="https://giraffemc.com/wiki-history" target="_blank" rel="noopener">모두 보기</a></div><ul class="links three" id="wikiList"></ul><p class="muted" id="newsAt"></p></div>
     </aside>
   </section>
@@ -219,7 +219,7 @@
   <label>파는 곳 <select id="priceMode"><option value="live">상점</option><option value="flea">플리마켓</option><option value="base">상점 기준가</option></select></label>
   <label><span>숙련도 <span id="tier" class="unit"></span></span><input id="lv" type="number" min="1" max="60"></label>
   <label><span id="toolName"></span> <select id="plus"></select></label>
-  <label><span id="standName">제작대 수</span><input id="stands" type="number" min="1" max="64" inputmode="numeric" title="비우면 숙련도에 맞는 수로 계산합니다"></label>
+  <label><span id="standName">제작대 수</span><input id="stands" type="number" min="1" max="64" inputmode="numeric" title="비우면 숙련도 기준"></label>
   <div id="fields" class="fields"></div>
   <details id="subs" open><summary id="subsTitle"></summary><div class="more" id="subsBox"></div></details>
   <details id="more"><summary>자세한 설정</summary><div class="more"><label><span>플리마켓 수수료 <span class="unit">%</span></span><input id="fee" type="number" min="0" max="3" step="0.5"></label><div id="moreFields" class="fields"></div><button id="reset" class="plain">처음 값으로</button></div></details>
@@ -227,7 +227,7 @@
 </div>
 </div>
 </div>
-<button class="pet" id="pet" aria-label="기린: 누르면 지금 볼 만한 것을 알려 줍니다"></button>
+<button class="pet" id="pet" aria-label="기린"></button>
 <button class="isle" id="isle" aria-live="polite"></button>
 <div class="cmd" id="cmd" hidden><div class="cmd-box" role="dialog" aria-label="빠른 찾기"><input id="cmdIn" type="text" role="combobox" aria-expanded="true" aria-controls="cmdList" autocomplete="off" spellcheck="false" placeholder="화면, 품목 이름, 초성 (예: ㅇㅂㅊㅉ)"><ul id="cmdList" role="listbox"></ul><p class="keys"><kbd>↑</kbd><kbd>↓</kbd> 고르기 <kbd>Enter</kbd> 열기 <kbd>Esc</kbd> 닫기</p></div></div>
 <button class="up-btn" id="toTop" aria-label="맨 위로">↑</button>

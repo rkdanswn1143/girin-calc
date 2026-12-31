@@ -42,7 +42,7 @@
       <tr><th>변동 납품</th><td class="n">희귀 상자당 ${num(t.rare[0])} 쿠키</td></tr>
       <tr><th>변동 납품 한도</th><td class="n">한 주문에 종류별 ${t.rare[2]}상자</td></tr>
       </tbody></table>
-      <p class="muted">채집물 3개가 상자 1개입니다. 변동 납품 값은 기준값이고, 많이 납품되면 다음 주문 값이 내려갑니다.</p>`;
+      <p class="muted">채집물 3개 = 1상자. 변동 납품 값은 기준값이고, 많이 납품되면 다음 주문 값이 내려감.</p>`;
     $('hubJob').value = st.job; $('hubTier').value = st.tier; $('alarmRare').checked = st.rare; $('alarmLead').value = st.lead; $('alarmDay').checked = st.day;
     document.dispatchEvent(new Event('drawn')); // 숫자 굴림 같은 모션이 따라오게 알린다
   }
@@ -64,8 +64,8 @@
   let keys = '', named = ''; // named: 알림이 깜박이는 동안 기억해 둔 탭 제목
   function tick() {
     const now = Date.now(), c = C.clock(now);
-    if (st.rare && now >= c.three.at - st.lead * 60000 && fired.rare !== c.three.key) { fired.rare = c.three.key; ring(`${C.left(c.three.at - now)} 뒤에 변동 납품과 상점 시세가 바뀝니다.`); }
-    if (st.day && now >= c.day.at - 30 * 60000 && fired.day !== c.day.key && !count(c, H.TODO.find(t => t.id === 'trade'))) { fired.day = c.day.key; ring('자정까지 30분 남았습니다. 무역 일일 납품이 아직 남아 있습니다.'); }
+    if (st.rare && now >= c.three.at - st.lead * 60000 && fired.rare !== c.three.key) { fired.rare = c.three.key; ring(`${C.left(c.three.at - now)} 뒤에 변동 납품, 상점 시세 바뀜`); }
+    if (st.day && now >= c.day.at - 30 * 60000 && fired.day !== c.day.key && !count(c, H.TODO.find(t => t.id === 'trade'))) { fired.day = c.day.key; ring('자정 30분 전. 무역 일일 납품 아직 남음'); }
     if (flash > now) { named = named || document.title; document.title = (Math.floor(now / 1000) % 2 ? '알림 · ' : '') + named; } else if (named) { document.title = named; named = ''; }
     if (document.body.dataset.hub !== 'todo') return;
     const k = Object.values(c).map(x => x.key).join();
@@ -81,11 +81,11 @@
     $('changes').innerHTML = H.CHANGES.map(c => `<article class="change${c.soon ? ' soon' : ''}"><div class="when">${c.when}${c.soon ? '<span class="tag soul">예정</span>' : ''}</div><div><h3>${c.title}</h3>
       <table><tbody>${c.rows.map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</tbody></table>
       <p class="muted">${c.note ? c.note + ' ' : ''}출처: ${c.src.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join(', ')}</p></div></article>`).join('');
-    const rows = (list, f) => list.length ? list.map(f).join('') : `<li class="muted">목록을 받지 못했습니다.</li>`;
+    const rows = (list, f) => list.length ? list.map(f).join('') : `<li class="muted">목록 못 받음</li>`;
     $('noticeList').innerHTML = rows(N.notice, x => `<li><a href="https://giraffemc.com/notice/${x.id}" target="_blank" rel="noopener">${esc(x.title)}</a><span class="muted">${x.day}</span></li>`);
     $('patchList').innerHTML = rows(N.patch, x => `<li><a href="https://giraffemc.com/patch/${x.id}" target="_blank" rel="noopener">${esc(x.title)}</a><span class="muted">${x.day}</span></li>`);
     $('wikiList').innerHTML = rows(N.wiki.slice(0, 18), x => `<li><a href="https://giraffemc.com/wiki-history/${x.id}" target="_blank" rel="noopener">${esc(x.doc)}</a><span class="muted">${esc(x.size)}</span><span class="muted">${x.day} ${x.time}</span></li>`);
-    $('newsAt').textContent = N.at ? `목록은 ${N.at}에 받아 둔 것입니다.` : '';
+    $('newsAt').textContent = N.at ? `목록은 ${N.at}에 받아 둔 것` : '';
   }
 
   const views = { todo: todoView, news: newsView, week: () => Week.draw() };
@@ -110,7 +110,7 @@
   $('alarmRare').onchange = e => { st.rare = e.target.checked; if (st.rare) ask(); save(); };
   $('alarmDay').onchange = e => { st.day = e.target.checked; if (st.day) ask(); save(); };
   $('alarmLead').onchange = e => { st.lead = +e.target.value; fired.rare = ''; save(); };
-  $('alarmTest').onclick = () => ring('알림 시험입니다. 소리가 들리면 됩니다.');
+  $('alarmTest').onclick = () => ring('알림 시험. 소리 들리면 정상');
   $('resetTodo').onclick = () => { st.done = {}; save(); todoView(); };
 
   // app.js가 거래소 시세를 받을 때마다 넘겨준다

@@ -17,19 +17,19 @@
     if (!names.includes(s.pick)) s.pick = rows[0] ? rows[0].n : '';
     document.querySelectorAll('[data-grade]').forEach((b, i) => { b.textContent = G.grades[i]; b.setAttribute('aria-pressed', +b.dataset.grade === s.grade); });
     $('gTitle').textContent = `${G.thing} 어디에 팔까`;
-    $('gNote').textContent = market && market.when ? `거래소 ${market.when} 평균, 수수료 3% 뺌` : '거래소 시세를 받는 중';
+    $('gNote').textContent = market && market.when ? `거래소 ${market.when} 평균, 수수료 3% 뺌` : '거래소 시세 받는 중';
     const top = rows.find(x => x.r.where === '거래소');
     $('gTable').innerHTML = `<thead><tr><th>${G.thing}</th><th class="n">상점에 팔면</th><th class="n">거래소에 팔면</th><th>어디에 팔까</th><th class="n x">거래소 평균</th><th class="n x">차이</th><th class="n x">최저 ~ 최고</th><th class="n x">서버 하루 거래</th></tr></thead><tbody>` +
       rows.map(({ n, r }) => `<tr data-pick="${esc(n)}" class="${n === s.pick ? 'on' : ''}"><td><div class="name"><button aria-pressed="${n === s.pick}">${esc(n)}</button></div></td><td class="n">${num(r.shop)}</td><td class="n big">${r.net == null ? '<span class="muted">거래 부족</span>' : one(r.net)}</td><td>${r.shop == null && r.net == null ? '-' : `<span class="tag ${r.where === '거래소' ? 'soul' : ''}">${r.where}</span>`}</td><td class="n x">${num(r.avg)}</td><td class="n x ${r.gap > 0 ? 'up' : r.gap < 0 ? 'down' : ''}">${r.gap == null ? '-' : (r.gap > 0 ? '+' : '') + one(r.gap)}</td><td class="n x">${low(n, s.grade)}</td><td class="n x">${r.day ? num(r.day) + '개' : '-'}</td></tr>`).join('') + `</tbody>`;
       rows.map(({ n, r }) => `<tr data-pick="${esc(n)}" class="${n === s.pick ? 'on' : ''}"><td><div class="name"><button aria-pressed="${n === s.pick}">${esc(n)}</button></div></td><td class="n">${num(r.shop)}</td><td class="n">${num(r.avg)}</td><td class="n big">${r.net == null ? '<span class="muted">거래 부족</span>' : one(r.net)}</td><td>${r.shop == null && r.net == null ? '-' : `<span class="tag ${r.where === '거래소' ? 'soul' : ''}">${r.where}</span>`}</td><td class="n ${r.gap > 0 ? 'up' : r.gap < 0 ? 'down' : ''}">${r.gap == null ? '-' : (r.gap > 0 ? '+' : '') + one(r.gap)}</td><td class="n">${low(n, s.grade)}</td><td class="n">${r.day ? num(r.day) + '개' : '-'}</td></tr>`).join('') + `</tbody>`;
-    $('gBest').innerHTML = top ? `<div class="sum">${esc(top.n)}</div><p class="muted">${G.grades[s.grade]} 등급에서 지금 가장 비싸게 팔립니다. 거래소에서 수수료를 빼고 ${one(top.r.net)}쿠키, 상점은 ${num(top.r.shop)}쿠키입니다.</p>` : `<div class="sum">상점</div><p class="muted">${G.grades[s.grade]} 등급은 지금 거래소보다 상점이 낫거나, 거래가 부족합니다.</p>`;
+    $('gBest').innerHTML = top ? `<div class="sum">${esc(top.n)}</div><p class="muted">${G.grades[s.grade]} 등급 중 지금 제일 비쌈. 거래소 수수료 빼고 ${one(top.r.net)}쿠키, 상점 ${num(top.r.shop)}쿠키</p>` : `<div class="sum">상점</div><p class="muted">${G.grades[s.grade]} 등급은 지금 상점이 낫거나 거래소 거래가 부족함</p>`;
 
     const sel = [0, 1, 2].map(g => row(s.pick, g)), inc = C.income(s.counts, sel), any = s.counts.some(c => +c > 0);
     $('gPick').textContent = s.pick;
     [0, 1, 2].forEach(g => { const e = $('gCount' + g); if (document.activeElement !== e) e.value = s.counts[g]; $('gLabel' + g).textContent = G.grades[g]; });
     $('gIncome').innerHTML = any ? `<div class="sum up">${num(inc.best)}<span class="unit"> 쿠키 / 1시간</span></div>
       <table><tbody><tr><th>더 받는 곳에 나눠 팔 때</th><td class="n">${num(inc.best)}</td></tr><tr><th>모두 상점에</th><td class="n">${num(inc.shop)}</td></tr><tr><th>모두 거래소에</th><td class="n">${num(inc.market)}</td></tr></tbody></table>
-      <p class="muted">10분 동안 얻은 양을 6배 했습니다. 거래소는 하루 거래량보다 많이 팔면 값이 내려갑니다.</p>` : `<p class="muted">게임에서 10분 동안 얻은 ${esc(s.pick)} 개수를 등급별로 넣으면 1시간 수입이 나옵니다.</p>`;
+      <p class="muted">10분 동안 얻은 양 × 6. 거래소는 하루 거래량보다 많이 팔면 값이 내려감.</p>` : `<p class="muted">게임에서 10분 동안 얻은 ${esc(s.pick)} 개수를 등급별로 넣으면 1시간 수입이 나옴.</p>`;
     const t = C.trade(H.TRADE[job.name], s.tier);
     $('gTier').value = s.tier;
     $('gTrade').innerHTML = `<table><tbody><tr><th>일일 납품 하루 최대</th><td class="n">${num(t.cookies)} 쿠키</td></tr><tr><th>필요한 채집물</th><td class="n">${num(t.items)}개</td></tr><tr><th>변동 납품 (희귀 상자)</th><td class="n">상자당 ${num(t.rare[0])} 쿠키</td></tr></tbody></table>`;
@@ -53,7 +53,7 @@
   const item = name => { const r = market && market.raw ? market.raw.filter(i => i.name === name && i.avgPrice > 0).sort((a, b) => b.tradeCount - a.tradeCount)[0] : null; return r ? r.avgPrice : null; };
   const net = name => { const v = item(name); return v == null ? null : v * 0.97; };
   const prices = (G, by, n) => [0, 1, 2].map(g => C.sell((G.shop[n] || [])[g] ?? null, by[n] ? by[n].g[g] : null).best);
-  const liftRows = (steps, G, p, gold) => `<table><tbody>${C.lift(steps, p, gold).map(r => `<tr><th>${G.grades[r.from]} ${r.n}개 + 금 블록 1개<br><span class="muted">${G.grades[r.to]} 9개로</span></th><td class="n ${r.gain > 0 ? 'up' : r.gain < 0 ? 'down' : ''}">${r.gain == null ? '금 블록 시세 없음' : (r.gain > 0 ? '+' : '') + one(r.gain) + ' 쿠키'}</td></tr>`).join('')}</tbody></table><p class="muted">재료를 그냥 팔 때와 견준 차이입니다. 금 블록은 거래소 평균 ${gold == null ? '-' : num(gold) + '쿠키'}로 샀다고 봅니다.</p>`;
+  const liftRows = (steps, G, p, gold) => `<table><tbody>${C.lift(steps, p, gold).map(r => `<tr><th>${G.grades[r.from]} ${r.n}개 + 금 블록 1개<br><span class="muted">${G.grades[r.to]} 9개로</span></th><td class="n ${r.gain > 0 ? 'up' : r.gain < 0 ? 'down' : ''}">${r.gain == null ? '금 블록 시세 없음' : (r.gain > 0 ? '+' : '') + one(r.gain) + ' 쿠키'}</td></tr>`).join('')}</tbody></table><p class="muted">재료 그대로 팔 때랑 비교한 차이. 금 블록은 거래소 평균 ${gold == null ? '-' : num(gold) + '쿠키'}에 산다고 가정</p>`;
 
   const SHELL = {
     farmer: () => `<div class="wk farm"><div class="say" data-o="say" aria-live="polite"></div><div class="col">

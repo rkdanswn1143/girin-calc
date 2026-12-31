@@ -23,17 +23,17 @@
     $('trendSand').style.width = Math.max(0, Math.min(100, ms / 108000)) + '%'; // 3시간 가운데 남은 만큼
     const sec = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60);
     $('trendNext').textContent = ms <= 0 ? '곧 바뀜' : h ? `${h}시간 ${m}분` : m ? `${m}분 ${sec % 60}초` : `${sec}초`;
-    $('trendAt').textContent = `${shop.nextChangeClock}에 값이 바뀝니다${shop.note ? `. ${shop.note}` : ''}`;
+    $('trendAt').textContent = `${shop.nextChangeClock}에 바뀜${shop.note ? `. ${shop.note}` : ''}`;
   }
   function draw(j) {
     job = j || job; if (!job || !job.shopId) return;
     grade = 2; // 팔리는 것은 거의 희귀라 희귀만 본다
-    if (!feed) { $('trendTable').innerHTML = '<tbody><tr><td class="muted">상점 시세를 받는 중입니다.</td></tr></tbody>'; return; }
+    if (!feed) { $('trendTable').innerHTML = '<tbody><tr><td class="muted">상점 시세 받는 중</td></tr></tbody>'; return; }
     const all = feed.items.filter(i => i.shopId === job.shopId && i.grade in gi && i.price > 0).map(i => ({ i, b: C.band(i.price, i.basePrice), h: C.history(log, key(i)) }));
     const rows = all.filter(x => gi[x.i.grade] === grade).sort((a, b) => b.b.pos - a.b.pos || b.i.price - a.i.price), moved = rows.filter(x => x.h.diff), up = moved.filter(x => x.h.diff > 0).length;
     const last = rows[0] && rows[0].h.prevAt;
     const recN = Math.max(0, ...rows.map(x => x.h.n));
-    $('trendNote').textContent = recN > 1 ? `평균은 기록 ${recN}회의 평균. 직전 기록 ${when(last)}보다 오른 것 ${up}, 내린 것 ${moved.length - up}` : '기록이 한 번뿐이라 평균 자리에 기준가를 씁니다';
+    $('trendNote').textContent = recN > 1 ? `평균은 기록 ${recN}회의 평균. 직전 기록 ${when(last)}보다 오른 것 ${up}, 내린 것 ${moved.length - up}` : '기록이 한 번뿐이라 평균 대신 기준가';
     $('trendTable').innerHTML = `<thead><tr><th>${job.thing || '품목'} (희귀)</th><th class="n">지금</th><th class="n">평균</th><th class="n">평균보다</th><th class="n">직전 대비</th><th class="n">하한가 ~ 상한가</th><th>판단</th><th class="x">범위 안 위치</th><th class="n x">기준가</th><th class="n x">기록 최저 ~ 최고</th><th class="x">흐름</th></tr></thead><tbody>` + rows.map(({ i, b, h }) => {
       const tip = h.atMax ? '기록 중 최고' : h.atMin ? '기록 중 최저' : b.label, good = b.pos >= 0.85 || h.atMax, bad = b.pos <= 0.15 || h.atMin;
       const avg = h.n > 1 ? h.avg : i.basePrice, vs = (i.price / avg - 1) * 100; // 기록이 한 번뿐이면 기준가를 평균 자리에 쓴다
@@ -42,10 +42,10 @@
         <td><span class="tag ${good ? 'soul' : ''}">${good ? '팔 때' : bad ? '기다리기' : tip}</span></td>
         <td class="x"><div class="band"><i style="left:${(b.pos * 100).toFixed(1)}%"></i></div></td><td class="n x">${num(i.basePrice)}</td><td class="n x">${h.n > 1 ? `${num(h.min)} ~ ${num(h.max)}` : '-'}</td><td class="x">${spark(h.series)}</td></tr>`; }).join('') + '</tbody>';
     const sellNow = rows.filter(x => x.b.pos >= 0.85).map(x => x.i.baseName), hold = rows.filter(x => x.b.pos <= 0.15).map(x => x.i.baseName), list = a => a.slice(0, 4).join(', ') + (a.length > 4 ? ` 외 ${a.length - 4}개` : '');
-    $('trendSay').innerHTML = (sellNow.length ? `지금 상점에 팔기 좋은 것: <b>${esc(list(sellNow))}</b>. ` : '지금 상한가 근처인 것은 없습니다. ') + (hold.length ? `기다리는 게 나은 것: <b>${esc(list(hold))}</b>.` : '') + ` <span class="muted">(${GR[grade]} 등급 기준)</span>`;
+    $('trendSay').innerHTML = (sellNow.length ? `지금 팔기 좋은 것: <b>${esc(list(sellNow))}</b>. ` : '상한가 근처 없음. ') + (hold.length ? `기다릴 것: <b>${esc(list(hold))}</b>.` : '') + ` <span class="muted">(${GR[grade]} 등급 기준)</span>`;
     const best = rows.slice().sort((a, b) => b.b.pos - a.b.pos || b.i.price - a.i.price).slice(0, 6), worst = all.filter(x => x.b.pos <= 0.15).length;
     $('trendBest').innerHTML = best.map(({ i, b }) => `<tr><th>${esc(i.baseName)}</th><td class="n">${num(i.price)} <small>(${sign(b.pct)}%)</small></td></tr>`).join('');
-    $('trendWorst').textContent = worst ? `하한가 근처인 것이 ${worst}개 있습니다. 급하지 않으면 다음 변동을 기다리세요.` : '지금 하한가 근처인 것은 없습니다.';
+    $('trendWorst').textContent = worst ? `하한가 근처 ${worst}개. 안 급하면 다음 변동까지 기다리기.` : '하한가 근처 없음.';
     const n = log.length;
     $('trendLog').innerHTML = `<tr><th>쌓인 기록</th><td class="n">${n}회</td></tr><tr><th>처음</th><td class="n">${n ? when(log[0].at) : '-'}</td></tr><tr><th>마지막</th><td class="n">${n ? when(log[n - 1].at) : '-'}</td></tr><tr><th>이 브라우저에서 받은 것</th><td class="n">${mineN}회</td></tr>`;
     clock(); document.dispatchEvent(new Event('drawn'));

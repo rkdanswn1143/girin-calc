@@ -27,8 +27,8 @@
     const out = [], hot = document.querySelector('#trendBest tr th, #trendBest li b'), next = $('trendNext');
     const sayTop = document.querySelector('main section:not([hidden]) .say, #trendSay');
     if (sayTop && sayTop.textContent.trim()) out.push(sayTop.textContent.trim().replace(/\s*\(.*?기준\)\s*$/, ''));
-    if (next && /\d/.test(next.textContent)) out.push(`다음 상점 시세는 ${next.textContent.trim()} 뒤에 바뀌어요.`);
-    out.push('Ctrl+K를 누르면 품목을 바로 찾을 수 있어요. 초성만 넣어도 돼요.', '왼쪽 아래 종을 켜 두면 시세가 바뀔 때 알려 줄게요.', '기록이 쌓일수록 평균이랑 요일 시세가 정확해져요.');
+    if (next && /\d/.test(next.textContent)) out.push(`상점 시세 ${next.textContent.trim()} 뒤에 바뀜!`);
+    out.push('Ctrl+K 누르면 바로 검색. 초성도 됨', '왼쪽 아래 종 켜 두면 시세 바뀔 때 알려 줌', '기록 쌓일수록 평균이 잘 맞음');
     void hot; return out;
   };
   pet.addEventListener('click', () => { const l = lines(); say(l[n++ % l.length], 6000); });
@@ -49,5 +49,5 @@
   document.addEventListener('drawn', dress); dress();
   // 시세가 바뀌었다는 알림이 뜨면 같이 뛴다
   const isle = $('isle'); if (isle && window.MutationObserver) new MutationObserver(() => { if (isle.classList.contains('on')) hop(); }).observe(isle, { attributes: true, attributeFilter: ['class'] });
-  setTimeout(() => say('안녕하세요! 저를 누르면 지금 볼 만한 걸 알려 드려요.', 5000), 1800);
+  setTimeout(() => say('눌러 보세요', 5000), 1800);
 })();

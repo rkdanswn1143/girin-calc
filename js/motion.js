@@ -13,10 +13,7 @@
         ind.animate([{ transform: `translateX(${was.l}px)`, width: was.w + 'px' }, { transform: `translateX(${a}px)`, width: z - a + 'px', offset: 0.42 }, { transform: `translateX(${l}px)`, width: w + 'px' }], { duration: 480, easing: 'cubic-bezier(.3,.7,.2,1)' }); }
     });
   }
-  // 화면마다 무엇을 알려 주는지 한 줄
-  const WHAT = { profit: '무엇을 만들어 팔면 가장 남는지 알려 줍니다', trend: '상점 값이 지금 비싼 편인지 싼 편인지 알려 줍니다', enhance: '도구 강화에 드는 쿠키와, 보호의 돌을 쓸 단계를 알려 줍니다', level: '숙련도를 올리는 데 걸리는 시간을 알려 줍니다', price: '계산에 쓰는 재료값을 직접 고칩니다', data: '계산에 쓴 수치와 출처입니다',
-    farmer: '무엇을 길러 어디에 팔지 알려 줍니다', fisher: '낚시로 1시간에 얼마를 버는지 알려 줍니다', carpenter: '어느 나무를 베면 가장 버는지 알려 줍니다', miner: '광물을 구울지 그냥 팔지 알려 줍니다', gather: '상점과 거래소 중 어디에 팔지 알려 줍니다',
-    todo: '오늘 할 일과 초기화까지 남은 시간입니다', week: '요일마다 값이 다른지 알려 줍니다', news: '공지, 패치, 위키 변경 소식입니다' };
+  const WHAT = {};
   document.addEventListener('click', e => { const b = e.target.closest('[data-more]'); if (!b) return; const on = b.closest('.card').classList.toggle('open'); b.textContent = on ? '간단히' : '자세히'; b.setAttribute('aria-pressed', on); });
   function title() {
     const hub = document.body.dataset.hub, job = document.querySelector('.rail [data-job][aria-pressed=true]'), tab = document.querySelector('nav.pills button[aria-selected=true]:not([hidden])');

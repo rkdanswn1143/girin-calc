@@ -35,7 +35,7 @@
   function alarm() {
     for (const id in SHOP) {
       const hot = rare(id).filter(r => r.b.pos >= 0.85).map(r => r.n), key = rare(id).map(r => r.v).join();
-      if (seen[id] != null && seen[id] !== key && (id === jobNow() || armed())) say(hot.length ? `${NAME[id]} 시세가 바뀌었습니다. 지금 팔 때: <b>${esc(hot.slice(0, 3).join(', '))}</b>${hot.length > 3 ? ` 외 ${hot.length - 3}개` : ''}` : `${NAME[id]} 시세가 바뀌었습니다. 상한가 근처인 것은 없습니다.`, id);
+      if (seen[id] != null && seen[id] !== key && (id === jobNow() || armed())) say(hot.length ? `${NAME[id]} 시세 바뀜. 지금 팔 것: <b>${esc(hot.slice(0, 3).join(', '))}</b>${hot.length > 3 ? ` 외 ${hot.length - 3}개` : ''}` : `${NAME[id]} 시세 바뀜. 상한가 근처 없음`, id);
       seen[id] = key;
     }
   }
@@ -45,7 +45,7 @@
     try { localStorage.setItem('girin-alarm', armed() ? '0' : '1'); } catch { /* 저장이 막히면 이번에만 */ }
     paint(); if (!armed()) return;
     try { if (window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch { /* 없어도 화면 알림은 된다 */ }
-    say('시세가 바뀌면 여기서 알려 드립니다. 요리사와 연금술사 모두 지켜봅니다.');
+    say('시세 바뀌면 여기 뜸 (요리사, 연금술사 둘 다)');
   };
   paint();
 
@@ -72,7 +72,7 @@
     found = all().filter(x => !q || (qc ? cho(flat(x.text)).includes(q) : flat(x.text).includes(q))).slice(0, q ? 40 : 12); at = 0; draw();
   }
   function draw() {
-    list.innerHTML = found.length ? found.map((x, i) => `<li role="option" id="cmd${i}" data-i="${i}" aria-selected="${i === at}"><small>${x.kind}</small><b>${esc(x.text)}</b>${x.note ? `<span>${esc(x.note)}</span>` : ''}</li>`).join('') : '<li class="none">맞는 것이 없습니다. 초성만 넣어도 됩니다 (예: ㅇㅂㅊㅉ).</li>';
+    list.innerHTML = found.length ? found.map((x, i) => `<li role="option" id="cmd${i}" data-i="${i}" aria-selected="${i === at}"><small>${x.kind}</small><b>${esc(x.text)}</b>${x.note ? `<span>${esc(x.note)}</span>` : ''}</li>`).join('') : '<li class="none">결과 없음. 초성도 됨 (예: ㅇㅂㅊㅉ)</li>';
     box.setAttribute('aria-activedescendant', found.length ? 'cmd' + at : ''); const on = list.querySelector('[aria-selected=true]'); if (on) on.scrollIntoView({ block: 'nearest' });
   }
   const open = () => { opener = document.activeElement; cmd.hidden = false; box.value = ''; search(); box.focus(); };
