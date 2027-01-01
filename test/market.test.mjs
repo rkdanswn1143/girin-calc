@@ -26,3 +26,17 @@ test('플리마켓 판매가: 등급별 시세, 거래 부족이면 순수익 �
   assert.ok(Math.abs(run('파도').avg - 320) < 1e-9); // 희귀 확정이라 희귀 시세만 있으면 된다
   assert.equal(run('볼칸').avg, null); assert.equal(run('물결').avg, null);
 });
+test('둘 중 비싼 쪽: 플리마켓은 하루 거래량까지만, 나머지는 상점', () => {
+  const b = globalThis.Market.best([100, 110, null], [90, 210, 300], [50, 20, 10], [100, 80, 40]);
+  assert.deepEqual(b, [{ price: 100, part: 0 }, { price: 210 * .25 + 110 * .75, part: .25 }, { price: 75, part: .25 }]);
+  assert.deepEqual(globalThis.Market.best(null, false, null, [1, 1, 1]).map(x => x.price), [null, null, null]);
+});
+test('많이 팔리는 것: 별끼리 묶고 하루 평균, 안 팔린 것도 남긴다', () => {
+  const r = (namespace, name, avgPrice, volume, tradeCount, currencyId = 'cookie') => ({ namespace, name, avgPrice, volume, tradeCount, currencyId });
+  const got = Market.sold([r('nx:gf_dish_lemonade', '레몬에이드', 45, 300, 30), r('nx:gf_dish_lemonade_golden_star', '레몬에이드', 0, 60, 3), r('nx:gf_koi_golden_star', '최상급 비단잉어', 33, 30, 3), r('nx:gf_koi_silver_star', '신선한 비단잉어', 10, 3, 3), r('GOLD_BLOCK', '금 블록', 43, 9, 3), r('nx:gf_dish_x', '다른 화폐', 1, 9, 3, 'gem')], [{ kind: '비약', name: '숲의 비약' }, { kind: '요리', name: '레몬에이드' }]);
+  const at = n => got.find(x => x.name === n);
+  assert.equal(got.length, 4);
+  assert.deepEqual([at('레몬에이드').d, at('레몬에이드').day, at('레몬에이드').cash, at('레몬에이드').deals, at('레몬에이드').p], [[100, 0, 20], 120, 4500, 11, [45, null, null]]);
+  assert.deepEqual([at('비단잉어').kind, at('비단잉어').d], ['물고기', [0, 1, 10]]);
+  assert.deepEqual([at('금 블록').kind, at('금 블록').star, at('숲의 비약').day], ['그 밖', false, 0]);
+});

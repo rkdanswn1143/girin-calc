@@ -67,6 +67,7 @@
     const c = cost(p, o), potion = (o.hearth ? 6 * o.hearthCost : 0) + (o.gourmet ? 6 * o.gourmetCost : 0);
     const out = 1 + (twin + extra) * good + bless;
     const res = { sec, made, kinds, out, none, dist: [n, a, r, burnt], cost: c, spend: c.value == null ? null : c.value * use, exp: D.expPer[p.kind] * (out - extra * good), handy: en('춤추는 칼날') };
+    if (res.spend != null) res.unit = (res.spend + potion / made) / out; // 1개 원가: 아낀 재료와 덤으로 나온 요리까지 나눈 값
     if (mean != null) {
       res.revenue = g != null ? mean * out : mean * each + burnt * D.burntPrice;
       res.maxCost = (res.revenue - potion / made) / use;

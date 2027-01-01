@@ -21,9 +21,34 @@
     const t = new Date(new Date(j.updatedAt).getTime() + 9 * 36e5).toISOString(); // 한국 시각
     return { prices, sales, raw: j.items, at: j.updatedAt, when: `${+t.slice(5, 7)}/${+t.slice(8, 10)} ${t.slice(11, 16)}` };
   }
+  // 많이 팔리는 것: 같은 품목의 무별 · 은별 · 금별을 한 줄로 묶는다. 거래량은 최근 3일 합계라 3으로 나눠 하루 평균으로 쓴다
+  // own: 거래가 없어도 넣을 [{kind, name}]. cash: 시세가 있는 등급만 센 하루 거래액
+  function sold(items, own = []) {
+    const out = {}, get = (kind, name, star) => out[kind + name] = out[kind + name] || { kind, name, star, p: [null, null, null], d: [0, 0, 0], day: 0, cash: 0, deals: 0, icon: '' };
+    own.forEach(x => get(x.kind, x.name, true));
+    for (const i of items) {
+      if (i.currencyId !== 'cookie' || !(i.volume > 0)) continue;
+      const id = i.namespace, g = /_gold(en)?_star$/.test(id) ? 2 : /_silver_star$/.test(id) ? 1 : 0, fish = /^nx:gf_/.test(id) && /^(최상급|신선한) /.test(i.name);
+      const kind = /^nx:gf_dish_/.test(id) ? '요리' : /^nx:gf_elixir_/.test(id) ? '비약' : /^nx:crop_/.test(id) ? '작물' : fish ? '물고기' : /_heartwood(_|$)/.test(id) ? '심재' : /^nx:(gf_mineral_|oam_)/.test(id) ? '광물' : '그 밖';
+      const x = get(kind, fish ? i.name.replace(/^\S+ /, '') : i.name, !['광물', '그 밖'].includes(kind)), v = i.volume / 3;
+      if (i.avgPrice > 0) { x.p[g] = i.avgPrice; x.cash += v * i.avgPrice; }
+      x.d[g] += v; x.day += v; x.deals += (i.tradeCount || 0) / 3; x.icon = x.icon || i.icon || '';
+    }
+    return Object.values(out);
+  }
+  // 등급마다 상점과 플리마켓 중 비싼 쪽에 판다. 플리마켓은 그 등급의 서버 하루 거래량(day)까지만 팔리고 나머지는 상점에 판다
+  // shop · flea: [일반, 고급, 희귀] 값(없으면 null), count: 1시간에 나오는 등급별 개수. 돌려주는 값은 등급마다 {price: 평균 판매가, part: 플리마켓에 파는 비율}
+  function best(shop, flea, day, count) {
+    return [0, 1, 2].map(i => {
+      const a = shop && shop[i] || 0, b = flea && flea[i] || 0;
+      if (!(b > a)) return { price: a || null, part: 0 };
+      const part = count[i] > 0 ? Math.min(1, (day && day[i] || 0) / count[i]) : 1;
+      return { price: b * part + a * (1 - part) || null, part };
+    });
+  }
   async function load() {
     const r = await fetch('https://giraffemc.com/market-prices.json', { cache: 'no-store' }); if (!r.ok) throw new Error(r.status);
     return parse(await r.json());
   }
-  root.Market = { parse, load };
+  root.Market = { parse, sold, best, load };
 })(typeof window === 'undefined' ? globalThis : window);

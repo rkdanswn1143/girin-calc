@@ -83,3 +83,9 @@ test('커스텀 인챈트: 손계산과 같음', () => {
   const one = K.profit(get('무조림'), { ...o, fish1: '고급', enchOn: { '장인의 손맛': 5 } }); near(one.dist[1], .9 * .89, 1e-9); assert.equal(one.dist[2], 0);
   const t = C.timing(at({ '춤추는 칼날': 5 }, { prep: true }), 30, 7, 100), t0 = C.timing(at({}, { prep: true }), 30, 7, 100); near(t.prepMax, t0.prepMax * .86, 1e-9);
 });
+test('1개 원가: 판매금에서 원가를 빼면 순이익', () => {
+  const o = { lv: 30, plus: 15, twin: true, skills: true, hearth: true, hearthCost: 113, gourmetCost: 0, enchOn: { '물오른 손길': 3 } };
+  for (const p of D.dishes) { const r = K.profit(p, o); if (r.per != null) near(r.unit * r.out, r.revenue - r.per, 1e-6, p.name); }
+  const r = C.profit(globalThis.ALCH.potions.find(p => !p.sure && p.price), { lv: 30, plus: 15, twin: true, thoth: true, market: {}, prices: { 물병: 0 } });
+  if (r.per != null) near(r.unit * r.out, r.revenue - r.per, 1e-6);
+});

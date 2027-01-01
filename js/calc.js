@@ -90,6 +90,7 @@
     const thothHour = thoth ? 6 * (o.thothCost == null ? D.thothCost : o.thothCost) : 0;
     const res = { sec, made, kinds, out, dist, none, avg, cost: c, spend: c.value == null ? null : c.value * (1 - save), sure, thoth, thothHour,
       exp: D.expPer[p.kind] * (1 + twin + bless) };
+    if (res.spend != null) res.unit = (res.spend + thothHour / made) / out; // 1병 원가: 아낀 재료와 덤으로 나온 병까지 나눈 값
     if (avg != null) {
       res.revenue = avg * out;
       res.maxCost = (res.revenue - thothHour / made) / (1 - save);
