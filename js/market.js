@@ -15,7 +15,7 @@
       let key = null;
       if (/^nx:crop_/.test(id)) key = gold ? '희귀 ' + i.name : null;
       else if (/^nx:gf_/.test(id) && fish !== i.name) key = gold ? '희귀 ' + fish : silver ? '고급 ' + fish : null;
-      else if (/_heartwood_gold_star$/.test(id) || /^nx:gf_mineral_(pure|alchemized|hardened)_/.test(id) || /^nx:gf_(piece|soul)_|^nx:gf_protect_stone$/.test(id) || !id.includes(':')) key = i.name;
+      else if (/_heartwood_gold_star$/.test(id) || /^nx:gf_mineral_(pure|alchemized|hardened)_/.test(id) || /^nx:gf_(piece|soul)_|^nx:gf_protect_stone$|^nx:custom_enchant_|^nx:gf_spell_ink_|^nx:oam_/.test(id) || !id.includes(':')) key = i.name;
       if (key) prices[key] = i.avgPrice;
     }
     const t = new Date(new Date(j.updatedAt).getTime() + 9 * 36e5).toISOString(); // 한국 시각

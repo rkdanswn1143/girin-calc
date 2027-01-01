@@ -258,8 +258,8 @@
     return b;
   }
 
-  /* 폴버니언(위키 2026-12-28): 도끼 강화별 지속 초. 마나는 분당 3, 재사용은 지속이 끝나고 300초 */
-  const AXE = { 5: [10, 30], 6: [11.3, 31], 7: [12.6, 32], 8: [13.9, 33], 9: [15.1, 35], 10: [16.7, 37], 11: [18.6, 39], 12: [20.5, 41], 13: [22.5, 42], 14: [24.4, 44], 15: [26.4, 48], 16: [28.7, 54], 17: [31, 58], 18: [33.4, 62], 19: [35.7, 66], 20: [38, 70] };
+  /* 폴버니언(R 1.1.0, 2027-01-01): 도끼 강화별 [지속 초, 마나]. 마나는 분당 3, 재사용은 지속이 끝나고 300초. 원목은 초당 80칸까지 벤다 */
+  const AXE = { 5: [12.9, 30], 6: [14.5, 31], 7: [16.1, 32], 8: [17.7, 33], 9: [19.3, 35], 10: [20.9, 37], 11: [22.5, 39], 12: [24.2, 41], 13: [25.8, 42], 14: [27.4, 44], 15: [27.8, 44], 16: [28.2, 44], 17: [28.6, 44], 18: [29, 44], 19: [29.4, 44], 20: [29.8, 44] }, SPEED = 80;
   const means = {};
   function meanLogs(type) { // 바닐라 크기 어림값의 평균
     if (means[type]) return means[type];
@@ -269,7 +269,8 @@
   // plus: 도끼 강화, sec: 한 그루 베고 다음 나무로 가는 시간(어림), goal: 한 번에 얻고 싶은 원목
   // both: 되심기까지 같이 켜서 마나를 두 배로 쓴다
   function plan(plus, sec, goal, both) {
-    const last = AXE[plus][0], mana = AXE[plus][1] * (both ? 2 : 1), cuts = Math.max(1, Math.floor(last / sec + 1e-9));
+    const last = AXE[plus][0], mana = AXE[plus][1] * (both ? 2 : 1); sec = Math.max(sec, goal / SPEED); // 한 묶음을 다 베는 시간보다 빨리 넘어갈 수 없다
+    const cuts = Math.max(1, Math.floor(last / sec + 1e-9));
     return { last, mana, wait: Math.max(last + 300, mana / 3 * 60), cuts, rows: WOODS.map(([type, name]) => {
       const big = BIG.includes(type), mean = meanLogs(type), trees = Math.ceil(goal / mean - 1e-9);
       return { type, name, big, mean, trees, logs: trees * mean, saplings: trees * (big ? 4 : 1), bone: Math.ceil(trees * 2 / .45), time: trees * sec, uses: Math.ceil(trees / cuts), full: cuts * mean };
@@ -300,7 +301,7 @@
   }
   // 렉으로 잃는 시간(lag, 0~1)을 빼고 몇 자리까지 베는지. rate는 초당 베는 그루, 달리기는 초당 5.6칸
   function lap(type, sec, rate, lag) {
-    const len = (FRAME.n - 1) * FRAME.step, turn = FRAME.lanes[1] - FRAME.lanes[0]; let t = -1 / rate, n = 0;
+    const len = (FRAME.n - 1) * FRAME.step, turn = FRAME.lanes[1] - FRAME.lanes[0]; rate = Math.min(rate, SPEED / meanLogs(type)); let t = -1 / rate, n = 0;
     for (const s of slots(type)) { const k = s.lane ? FRAME.n - 1 - s.i : s.i, far = k * FRAME.step + s.lane * (len + turn); t = Math.max(t + 1 / rate, far / 5.6); if (t <= sec * (1 - lag) + 1e-9) n++; }
     return { n, all: slots(type).length, time: t };
   }

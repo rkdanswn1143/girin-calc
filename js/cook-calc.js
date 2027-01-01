@@ -13,14 +13,17 @@
   }
   const rareFish = (p, o) => p.kind !== 's1' || o.fish1 !== '고급';
 
-  // 입력한 값 > 거래소 시세 순으로 쓴다. 둘 다 없으면 물고기 · 작물은 상점 매입가(하한), 바닐라 재료는 0으로 둔다
+  // 입력한 값 > 거래소 시세 > 어림값(거래소 시세를 받았는데 그 재료만 없을 때) 순으로 쓴다. 다 없으면 물고기 · 작물은 상점 매입가(하한), 바닐라 재료는 0으로 둔다
   function cost(p, o) {
     const pr = o.prices || {}, mk = o.market || {}, g = rareFish(p, o) ? '희귀' : '고급';
-    const row = (label, n, floor) => ({ label, n, key: label, price: pr[label] ?? mk[label] ?? null, typed: pr[label] != null, floor });
-    const parts = [...p.fish.map(([n, c]) => row(`${g} ${n}`, c, D.floor[g + '물고기'])), ...p.crops.map(([n, c]) => row(`희귀 ${n}`, c, D.floor.작물)), ...p.vanilla.map(([n, c]) => row(n, c, 0))];
+    const row = (label, n, floor, guess) => {
+      const known = pr[label] ?? mk[label] ?? null, est = known == null && !!o.market && guess > 0;
+      return { label, n, key: label, price: est ? guess : known, typed: pr[label] != null, est, floor };
+    };
+    const parts = [...p.fish.map(([n, c]) => row(`${g} ${n}`, c, D.floor[g + '물고기'], D.guess[g + '물고기'])), ...p.crops.map(([n, c]) => row(`희귀 ${n}`, c, D.floor.작물, D.guess.작물)), ...p.vanilla.map(([n, c]) => row(n, c, 0))];
     // strict: 값이 하나라도 비면 하한으로 때우지 않고 '모름'으로 둔다. 단 거래소 시세를 쓸 때 거래가 없는 바닐라 재료는 0으로 본다
     if (o.strict && parts.some(x => x.price == null && (x.floor || !o.market || parts.length === p.vanilla.length))) return { parts, value: null, from: '없음' };
-    return { parts, value: parts.reduce((s, x) => s + x.n * (x.price == null ? x.floor : x.price), 0), from: parts.every(x => x.typed) ? '입력' : parts.length > p.vanilla.length && parts.every(x => x.price != null || !x.floor) || parts.every(x => x.price != null) ? '시세' : '하한' };
+    return { parts, value: parts.reduce((s, x) => s + x.n * (x.price == null ? x.floor : x.price), 0), from: parts.every(x => x.typed) ? '입력' : parts.some(x => x.est) ? '어림' : parts.length > p.vanilla.length && parts.every(x => x.price != null || !x.floor) || parts.every(x => x.price != null) ? '시세' : '하한' };
   }
 
   // o: {lv, plus, prep, skills, fever, thirst, twin, hearth, gourmet, burnt[차수별 %], fish1, bookTime, bookUp, prices, hearthCost, gourmetCost, sell}

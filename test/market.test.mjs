@@ -10,9 +10,9 @@ test('거래소 이름을 재료 등급에 맞춘다', () => {
 });
 test('재료값 우선순위: 입력 > 시세 > 하한', () => {
   const p = COOK.dishes.find(d => d.name === '쑤기미 매운탕'), c = o => CookCalc.cost(p, o), market = m.prices;
-  assert.deepEqual([c({}).value, c({}).from], [180, '하한']);
-  for (const strict of [false, true]) assert.deepEqual([c({ market, strict }).value, c({ market, strict }).from], [198, '시세']);
-  assert.equal(c({ market, prices: { '희귀 왕게': 50 } }).value, 213);
+  assert.deepEqual([c({}).value, c({}).from], [300, '하한']);
+  for (const strict of [false, true]) assert.deepEqual([c({ market, strict }).value, c({ market, strict }).from], [332, '시세']);
+  assert.equal(c({ market, prices: { '희귀 왕게': 50 } }).value, 362);
   assert.equal(c({ strict: true }).value, null);
   assert.equal(CookCalc.cost(COOK.dishes[0], { market }).from, '하한');
   assert.equal(CookCalc.cost(COOK.dishes[0], { market, strict: true }).value, null);

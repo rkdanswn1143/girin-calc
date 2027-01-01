@@ -15,16 +15,18 @@
     return { time: Math.min(time, 76.5) / 100, up: up / 100, save: Math.min(save, 13) / 100 };
   }
 
-  // 재료비. 재료마다 입력한 값 > 거래소 시세 순으로 쓰고, 빈 재료가 있으면 이미지에서 역산한 값(순수 광물 기준)
+  // 재료비. 재료마다 입력한 값 > 거래소 시세 > 어림값 순으로 쓴다. 어림값은 거래소 시세를 받았는데 그 재료만 없을 때 쓴다
   function cost(p, o) {
     const pr = o.prices || {}, mk = o.market || {}, mode = oreMode(p, o), parts = [];
-    const add = (label, n, key) => parts.push({ label, n, key, price: pr[key] ?? mk[key] ?? null, typed: pr[key] != null, floor: null });
-    if (p.wood) add((p.name === '활력' ? '' : '희귀 ') + p.wood + ' 심재', p.woodN, p.wood + ' 심재');
-    if (p.ore) add(mode + ' ' + p.ore, p.oreN * { 순수한: 1, 연금된: 3, 강화된: 6 }[mode], mode + ' ' + p.ore);
+    const add = (label, n, key, guess) => {
+      const known = pr[key] ?? mk[key] ?? null, est = known == null && !!o.market && guess > 0;
+      parts.push({ label, n, key, price: est ? guess : known, typed: pr[key] != null, est, floor: null });
+    };
+    if (p.wood) add((p.name === '활력' ? '' : '희귀 ') + p.wood + ' 심재', p.woodN, p.wood + ' 심재', D.guess.심재);
+    if (p.ore) add(mode + ' ' + p.ore, p.oreN * { 순수한: 1, 연금된: 3, 강화된: 6 }[mode], mode + ' ' + p.ore, D.guess[mode][p.ore]);
     p.extra.forEach(([n, c]) => add(n, c, n));
     add('물병', 1, '물병');
-    if (parts.every(x => x.price != null)) return { value: parts.reduce((t, x) => t + x.n * x.price, 0), from: parts.every(x => x.typed) ? '입력' : '시세', parts };
-    if (p.cost != null && (!p.ore || mode === '순수한')) return { value: p.cost, from: '12/26', parts };
+    if (parts.every(x => x.price != null)) return { value: parts.reduce((t, x) => t + x.n * x.price, 0), from: parts.every(x => x.typed) ? '입력' : parts.some(x => x.est) ? '어림' : '시세', parts };
     return { value: null, from: '없음', parts };
   }
   function oreMode(p, o) {

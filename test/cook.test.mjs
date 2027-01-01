@@ -18,7 +18,7 @@ test('손계산: Lv30 강화 없음 옥수수전', () => {
   const r = K.profit(get('옥수수전'), { lv: 30, plus: 0, twin: true });
   assert.equal(r.sec, 51); near(r.made, 494.12, .01);
   const n = .6 * .8625, a = .25 * .8625 + .6 * .1375, x = .05 + .25 * .1375;
-  near(r.revenue, (n * 231 + a * 251 + x * 291) * 1.141 + .2, 1e-6); near(r.spend, 180 * .94, .01);
+  near(r.revenue, (n * 318 + a * 330 + x * 352) * 1.141 + .2, 1e-6); near(r.spend, (4 * 30 + 12 * 15) * .94, .01);
 });
 test('1단계는 물고기 등급대로, 희귀는 안 나옴', () => {
   assert.deepEqual(K.profit(get('무조림'), { lv: 1, plus: 0, fish1: '고급' }).dist, [.9, 0, 0, .1]);
@@ -30,6 +30,12 @@ test('식칼 기술 기대값을 모의 실험과 비교', () => {
   while (done < N) { if (rnd() * 100 >= inst) slots++; done += rnd() * 100 < feast ? max : 1; }
   const up = dur / Math.max(cd, mana * 40), o = { lv: 30, plus: 20 }, p = get('옥수수전');
   near(K.profit(p, { ...o, skills: true }).made / K.profit(p, o).made, 1 - up + up * done / slots, .01);
+});
+test('R 1.1.0: 2 · 3단계 20종은 작물 6개씩, 물고기 2마리씩', () => {
+  const big = D.dishes.filter(d => d.kind === 's2' || d.kind === 's3'); assert.equal(big.length, 20);
+  for (const d of big) { assert.deepEqual([...d.crops, ...d.fish].map(x => x[1]), [6, 6, 2, 2], d.name); assert.ok([318, 330].includes(d.price[0]), d.name); }
+  assert.deepEqual(D.twin, [0, .076, .141, .141, .141]); // 핫픽스: 2 · 3차도 14.1%
+  const c = K.cost(get('옥수수전'), { strict: true, market: { 밀: 0 } }); assert.deepEqual([c.value, c.from], [12 * 16 + 4 * 33, '어림']);
 });
 test('모든 요리: 확률 합 1, 강화할수록 이득', () => {
   for (const p of D.dishes) for (const lv of [1, 10, 30, 60]) {
@@ -43,7 +49,7 @@ test('레벨 계획은 요리사 경험치표를 쓴다', () => {
 test('재료값이 비면 순수익을 내지 않고, 손익분기 재료비를 넣으면 0이 된다', () => {
   const { COOK: K, CookCalc: C } = globalThis, p = K.dishes.find(d => d.name === '쑤기미 매운탕'), o = { lv: 30, plus: 10, strict: true, twin: true, hearth: true, gourmet: true, hearthCost: 84, gourmetCost: 170 };
   const a = C.profit(p, o); assert.equal(a.hour, undefined); assert.equal(a.spend, null);
-  const v = a.maxCost / 26; // 재료 26개에 똑같이 나눔
+  const v = a.maxCost / 32; // 재료 32개에 똑같이 나눔
   const prices = Object.fromEntries(C.cost(p, o).parts.map(x => [x.key, v]));
   assert.ok(Math.abs(C.profit(p, { ...o, prices }).hour) < 1e-6);
 });

@@ -136,6 +136,16 @@
     const runs = Math.floor((o.blocks || 0) / need), minutes = runs / (batch * furnaces) * sec / 60; // 가진 블록으로 굽는 횟수와 걸리는 시간
     return { tier: t, sec, batch, furnaces, dist, extra, out, worth, merge: [prices[0] < mid / 2, prices[1] < prices[2] / 4], value, need, cost, gain: cost == null ? null : value - cost, runs, minutes, income: runs * value };
   }
+  // 가공대: 한 개를 만드는 재료비. price(재료)는 {v, est} 또는 null, 마력의 스튜 · 비약은 사는 값과 만드는 값 가운데 싼 쪽을 쓴다
+  function bench(list, price) {
+    const made = {};
+    return list.map(([name, id, mats, n, sec]) => {
+      const parts = mats.map(([m, c]) => { const buy = price(m), make = made[m], p = make && (!buy || make.v < buy.v) ? Object.assign({ make: true }, make) : buy; return { m, c, v: p && p.v, est: !!(p && p.est), make: !!(p && p.make) }; });
+      const unit = parts.every(x => x.v != null) ? parts.reduce((t, x) => t + x.c * x.v, 0) / n : null, est = parts.some(x => x.est);
+      if (unit != null) made[id] = { v: unit, est };
+      return { name, id, parts, n, sec, unit, est, market: price(id) };
+    });
+  }
   // ---- 상점 변동 시세 기록 (요리사 · 연금술사) ----
   // 상점 값은 기준가의 -20% ~ +10% 안에서 움직인다. 지금 값이 그 범위의 어디쯤인지
   function band(price, base, low = -20, high = 10) {
@@ -181,5 +191,5 @@
   }
   // 아이템 그림 주소. 기린월드 주소가 아니면 쓰지 않는다
   const pic = u => /^https:\/\/giraffemc\.com\/api\/prices\/icon\//.test(u || '') ? u : '';
-  root.HubCore = { pic, clock, left, trade, deals, books, merges, grades, sell, income, tier, at, blend, lift, farm, fishing, wood, smelt, band, track, history, label, daySnap, prevSnap, trackDay, weekdays };
+  root.HubCore = { pic, clock, left, trade, deals, books, merges, grades, sell, income, tier, at, blend, lift, farm, fishing, wood, smelt, bench, band, track, history, label, daySnap, prevSnap, trackDay, weekdays };
 })(typeof window === 'undefined' ? globalThis : window);

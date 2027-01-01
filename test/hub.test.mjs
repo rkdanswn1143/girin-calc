@@ -62,7 +62,7 @@ test('인챈트 북: 한 가지 인챈트만 든 책을 모으고 합치기 값�
 });
 test('자료: 뽑기 책은 39종, 직업은 여섯', () => {
   assert.equal(HUB.GACHA.reduce((n, g) => n + g[1].length, 0), 39);
-  assert.equal(Object.keys(HUB.TRADE).length, 6); assert.equal(HUB.CUSTOM.length, 6);
+  assert.equal(Object.keys(HUB.TRADE).length, 6); assert.equal(HUB.BENCH.length, 10);
 });
 test('거래소 품목을 직업 재료와 등급으로 묶는다', () => {
   const g = HubCore.grades([row('nx:crop_lemon_gold_star', '레몬', 16), row('nx:crop_lemon', '레몬', 1), row('nx:gf_trout_golden_star', '최상급 송어', 40), row('nx:gf_trout_silver_star', '신선한 송어', 5), row('nx:gf_trout', '송어', 2),
@@ -87,7 +87,7 @@ test('10분에 얻은 개수로 1시간 수입을 낸다', () => {
 });
 test('네 직업 자료: 상점표 품목 수', () => {
   const n = k => Object.keys(HUB.GATHER[k].shop).length;
-  assert.deepEqual([n('farmer'), n('fisher'), n('carpenter'), n('miner')], [12, 23, 7, 5]);
+  assert.deepEqual([n('farmer'), n('fisher'), n('carpenter'), n('miner')], [12, 23, 7, 6]);
   assert.ok('짙은 참나무 심재' in HUB.GATHER.carpenter.shop && '창백한 참나무 심재' in HUB.GATHER.carpenter.shop);
 });
 const near = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) < e, `${a} != ${b}`);
@@ -116,11 +116,16 @@ test('어부: 미끼 · 떡밥 · 강화가 시간과 마릿수를 바꾼다', (
 });
 test('목수: 숙련도 25 · 12강 짙은 참나무', () => {
   const r = HubCore.wood(HUB.WORK.carpenter, { lv: 25, plus: 12 }, '짙은 참나무', [1, 2, 17.5], 4.85);
-  near(r.drop, 0.26); near(r.rare, 0.24); near(r.bless, 0.205); near(r.hearts, 0.26 * 1.205); near(r.each, 0.24 * 17.5 + 0.76);
+  near(r.drop, 0.33); near(r.rare, 0.24); near(r.bless, 0.205); near(r.hearts, 0.33 * 1.205); near(r.each, 0.24 * 17.5 + 0.76);
   assert.ok(r.sellLog && r.open); // 원목 32개를 심재 1개로 바꾸는 것보다 원목을 파는 편이 낫다
   const top = HubCore.wood(HUB.WORK.carpenter, { lv: 40, plus: 20 }, '벚나무', [1, 2, 26], 0);
-  near(top.rare, 0.43); near(top.bless, 0.72); near(top.drop, 0.354);
+  near(top.rare, 0.38); near(top.bless, 0.72); near(top.drop, 0.444);
   assert.equal(HubCore.wood(HUB.WORK.carpenter, { lv: 5, plus: 0 }, '벚나무', [1, 2, 26], 0).open, false);
+});
+test('가공대: 사는 값과 만드는 값 가운데 싼 쪽으로 1개 재료비를 낸다', () => {
+  const p = { '희귀 작물': 16, '희귀 물고기': 33, '희귀 심재': 16, '순수한 철': 87, '순수한 다이아몬드': 131, '순수한 구리': 31, '순수한 석탄': 48, '마력의 스튜': 3000 }, R = HubCore.bench(HUB.BENCH, n => p[n] ? { v: p[n] } : null), of = n => R.find(x => x.id === n);
+  near(of('마력의 스튜').unit, (400 * 16 + 75 * 33) / 5); near(of('마력의 비약').unit, (240 * 16 + 20 * 87 + 7 * 131) / 4); assert.equal(of('인챈트 합성제 II').unit, null); // 원석 값을 모름
+  near(of('옅은 주문 잉크').unit, (4 * 1775 + 480) / 10); assert.ok(of('옅은 주문 잉크').parts[0].make); assert.equal(of('마력의 스튜').market.v, 3000);
 });
 test('광부: 숙련도 30 화로 한 번', () => {
   const r = HubCore.smelt(HUB.WORK.miner, { lv: 30 }, '다이아몬드', [7, 13, 97], 654.75);

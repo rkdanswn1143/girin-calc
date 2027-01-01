@@ -2,19 +2,22 @@ import '../js/data.js'; import '../js/calc.js';
 import test from 'node:test'; import assert from 'node:assert/strict';
 const { ALCH: D, Calc: C } = globalThis, near = (a, b, e, m) => assert.ok(Math.abs(a - b) <= e, `${m ?? ''} ${a} ≠ ${b}`);
 const get = n => D.potions.find(p => p.name === n);
+// 이미지는 12/26 값으로 만든 것이라 그때의 기준가 · 재료비 · 토트의 축복으로 견준다. 재료비는 첫 재료 하나에 몰아 넣는다
+const old = k => { const [price, cost] = D.image.old[k], p = { ...get(k), price }, keys = C.cost(p, {}).parts; return [p, { thothCost: 147.5, prices: Object.fromEntries(keys.map((x, i) => [x.key, i ? 0 : cost / x.n])) }]; };
+const bless26 = f => { const now = [15, 20].map(i => D.pestle[i][1]); [D.pestle[15][1], D.pestle[20][1]] = [16.6, 28.5]; try { f(); } finally { [D.pestle[15][1], D.pestle[20][1]] = now; } };
 test('이미지 1: 차수별 순수익 재현', () => {
   let n = 0;
   for (const [k, row] of Object.entries(D.image.tier)) row.forEach((v, i) => {
-    const r = C.profit(get(k), { lv: [1, 10, 20, 30][i], plus: 0 });
+    const [p, o] = old(k), r = C.profit(p, { ...o, lv: [1, 10, 20, 30][i], plus: 0 });
     if (v == null) return assert.ok(r.locked, k); n++; near(r.hour, v, 80, `${k} ${i + 1}차`);
   });
   console.log('차수별 일치', n);
 });
 test('이미지 2: 막자 강화별 순수익 재현', () => {
   let n = 0;
-  for (const [k, row] of Object.entries(D.image.pestle)) row.forEach((v, i) => {
-    n++; near(C.profit(get(k), { lv: 30, plus: [0, 5, 10, 15, 20][i], powder: true, thoth: true }).hour, v, 80, `${k} ${i}`);
-  });
+  bless26(() => { for (const [k, row] of Object.entries(D.image.pestle)) row.forEach((v, i) => {
+    const [p, o] = old(k); n++; near(C.profit(p, { ...o, lv: 30, plus: [0, 5, 10, 15, 20][i], powder: true, thoth: true }).hour, v, 80, `${k} ${i}`);
+  }); });
   console.log('강화별 일치', n);
 });
 test('위키 숙련도 표', () => {
@@ -41,6 +44,14 @@ test('재료값을 다 넣으면 입력값을 쓴다', () => {
   const r = C.cost(get('숲'), { prices: { '참나무 심재': 30, '순수한 레드스톤': 40, 뼛가루: 1, 물병: 1 } });
   assert.equal(r.value, 119); assert.equal(r.from, '입력');
 });
+test('R 1.1.0: 줄어든 재료, 오른 토트의 축복, 시세 없는 재료는 어림값', () => {
+  const need = n => { const p = get(n); return [p.woodN, p.oreN]; };
+  assert.deepEqual(['활력', '화덕', '흐름', '파도', '미식', '토트'].map(need), [[1, 2], [1, 1], [4, 2], [4, 1], [4, 1], [5, 1]]);
+  assert.deepEqual([10, 11, 15, 20].map(i => D.pestle[i][1]), [11.6, 13, 25.4, 45.5]);
+  const zero = { 뼛가루: 0, 물병: 0 }, none = C.cost(get('숲'), { prices: {} }), est = C.cost(get('숲'), { market: zero }), part = C.cost(get('숲'), { market: { ...zero, '참나무 심재': 20 } });
+  assert.deepEqual([none.value, none.from], [null, '없음']); assert.deepEqual([est.value, est.from], [18 + 2 * 63, '어림']); assert.deepEqual([part.value, part.from], [20 + 2 * 63, '어림']);
+  assert.equal(C.cost(get('숲'), { market: { ...zero, '참나무 심재': 20, '순수한 레드스톤': 50 } }).from, '시세');
+});
 test('확률 합 1, 숙련도 범위', () => {
   for (const p of D.potions) for (const lv of [1, 15, 30, 60]) for (const plus of [0, 7, 20]) {
     const r = C.profit(p, { lv, plus, powder: true, thoth: true, stone: true, twin: true }); if (!r.locked) near(r.dist.reduce((a, b) => a + b), 1, 1e-9);
@@ -59,7 +70,7 @@ test('보호의 돌: 싸면 하락 단계마다 쓰고, 비싸면 안 쓴다', (
   for (const r of mid.rows) { assert.equal(r.use, mid.guard[r.i]); assert.equal(r.use, r.save > 0); if (r.even != null) assert.equal(r.use, r.even > 30000); }
 });
 test('제작대 수를 직접 넣으면 그 수로 1시간 값을 계산한다', () => {
-  const p = D.potions.find(x => !C.profit(x, { lv: 30, plus: 0 }).locked), auto = C.profit(p, { lv: 30, plus: 0 }), four = C.profit(p, { lv: 30, plus: 0, stands: '4' });
+  const p = get('이슬'), o = { lv: 30, plus: 0, market: { '수박 조각': 0, 물병: 0 } }, auto = C.profit(p, o), four = C.profit(p, { ...o, stands: '4' });
   near(four.made, auto.made / 2, 1e-9); near(four.hour, auto.hour / 2, 1e-6); // 30은 8대, 4대면 절반
-  near(C.profit(p, { lv: 30, plus: 0, stands: '' }).hour, auto.hour, 1e-9); near(C.profit(p, { lv: 30, plus: 0, stands: 0 }).hour, auto.hour, 1e-9);
+  near(C.profit(p, { ...o, stands: '' }).hour, auto.hour, 1e-9); near(C.profit(p, { ...o, stands: 0 }).hour, auto.hour, 1e-9);
 });

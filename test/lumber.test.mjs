@@ -62,9 +62,9 @@ test('달리는 길에는 걸리는 블록이 없다', () => {
 test('넓히기 전 80×80 저장 파일도 읽는다', () => {
   const n = 80 * 80, a = L.unpack({ app: 'girin-lumber', size: [80, 40, 80], names: ['dirt', '', 'stone'], runs: [0, 0, n * 4, 2, 0, 1, 1, 0, n * 36 - 1] }); assert.equal(a[at(16, G, 16)], val('stone')); assert.equal(a[at(0, G - 1, 0)], val('grass'));
 });
-test('폴버니언: 5강 10초, 그루당 2초면 5그루. 기다림은 마나가 정한다', () => {
-  const p = L.plan(5, 2, 160); assert.deepEqual([p.cuts, p.wait], [5, 600]); const s = p.rows.find(r => r.type === 'spruce'); assert.deepEqual([s.trees, s.saplings, s.uses, s.bone], [2, 8, 1, 9]);
-  assert.ok(p.rows.find(r => r.type === 'oak').uses > 5); assert.equal(L.plan(20, 2, 160).wait, 1400); assert.equal(L.plan(5, 2, 160, true).wait, 1200);
+test('폴버니언: 5강 12.9초, 묶음당 2초면 6묶음. 기다림은 마나가 정한다', () => {
+  const p = L.plan(5, 2, 160); assert.deepEqual([p.cuts, p.wait], [6, 600]); const s = p.rows.find(r => r.type === 'spruce'); assert.deepEqual([s.trees, s.saplings, s.uses, s.bone], [2, 8, 1, 9]);
+  assert.ok(p.rows.find(r => r.type === 'oak').uses > 5); assert.equal(L.plan(20, 2, 160).wait, 880); assert.equal(L.plan(5, 2, 160, true).wait, 1200);
 });
 
 test('40자리 틀: 일곱 나무가 모두 자라고, 다 베면 잎이 안 남고, 한 번에 터지는 양이 작다', () => {
@@ -76,5 +76,6 @@ test('40자리 틀: 일곱 나무가 모두 자라고, 다 베면 잎이 안 남
   }
 });
 test('렉이 크면 벨 수 있는 자리가 줄어든다', () => {
-  assert.equal(L.lap('dark_oak', 20, 2.5, 0).n, 40); assert.ok(L.lap('dark_oak', 20, 2.5, .2).n < 40); assert.ok(L.lap('dark_oak', 20, 2, 0).time >= 19.4);
+  assert.equal(L.lap('dark_oak', 29.8, 2.5, 0).n, 40); assert.ok(L.lap('dark_oak', 20, 2.5, .2).n < 40); assert.ok(L.lap('dark_oak', 20, 1.8, 0).time >= 19.4);
+  assert.ok(L.lap('spruce', 29.8, 2.5, 0).n < 40); // 원목이 많은 나무는 초당 80칸에 걸린다
 });
