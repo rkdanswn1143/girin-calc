@@ -38,6 +38,7 @@
     <span class="ind" aria-hidden="true"></span>
     <button role="tab" data-hub="todo">할 일</button>
     <button role="tab" data-hub="sell">많이 팔리는 것</button>
+    <button role="tab" data-hub="enchant">인챈트</button>
     <button role="tab" data-hub="week">요일 시세</button>
     <button role="tab" data-hub="news">소식</button>
   </nav>
@@ -85,10 +86,31 @@
   <section id="hub-sell" hidden>
     <div class="card">
       <div class="head"><h2>플리마켓에서 많이 팔리는 것</h2><div class="basis" role="group" aria-label="순서"><button data-sb="day">개수 순</button><button data-sb="cash">거래액 순</button></div><input id="sellFind" type="search" placeholder="품목 찾기" aria-label="품목 찾기"><span id="sellNote" class="muted"></span></div>
+      <h3 class="muted">종류별 비율</h3>
+      <div id="sellSum" role="group" aria-label="종류별 비율"></div>
       <div class="basis" role="group" aria-label="종류" id="sellKind"></div>
       <div class="scroll"><table id="sellTable"></table></div>
-      <p class="muted">최근 3일 플리마켓 거래를 3으로 나눈 하루 평균. 상점에 판 것은 안 들어감. 비율은 고른 종류 전체에서 그 품목이 차지하는 몫. 1개 시세는 가장 많이 팔린 별의 값이고, 거래액은 시세가 있는 별만 셈.</p>
+      <p class="muted">최근 3일 플리마켓 거래를 3으로 나눈 하루 평균. 상점에 판 것은 안 들어감. 종류별 비율은 플리마켓 전체에서, 표의 비율은 고른 종류 전체에서 그 품목이 차지하는 몫. 1개 시세는 가장 많이 팔린 별의 값이고, 거래액은 시세가 있는 별만 셈.</p>
     </div>
+  </section>
+  <section id="hub-enchant" class="wk trend" hidden>
+    <div class="card">
+      <div class="head"><h2 id="enTitle">커스텀 인챈트</h2><div class="basis" role="group" aria-label="도구와 방어구" id="enPick"></div></div>
+      <div class="scroll"><table id="enTable"></table></div>
+      <p id="enTip"></p>
+      <p class="muted">%p는 원래 확률에 그대로 더해짐. 나올 확률은 그 책이 감정에서 나왔을 때 그 효과일 확률. 도구 효과는 그 직업으로 도구를 손에 들었을 때만, 방어구 효과는 입었을 때 적용됨.</p>
+      <div class="head"><h2>단계별 비용</h2><span id="enNote" class="muted"></span></div>
+      <div id="enCost"></div>
+      <p class="muted">책 마련은 I 책을 거래소에서 사서 그 단계까지 합성할 때 드는 평균 쿠키이고, 아래 작은 글씨는 합성 1번에 드는 것. I 책은 효과를 가리지 않은 평균 시세라 인기 있는 효과는 더 비쌀 수 있음. 시세가 없는 합성제와 잉크는 만드는 재료비로 쳐서 '약'을 붙임.</p>
+    </div>
+    <aside class="follow" aria-label="인챈트 안내">
+      <div class="card"><h2>하는 순서</h2><ul class="rules"><li><b>분해</b> 바닐라 인챈트 책을 책 조각으로 바꿈</li><li><b>감정</b> 책 조각 10개로 I 책 1권</li><li><b>합성</b> 효과와 단계가 같은 책 2권으로 다음 단계</li><li><b>붙이기</b> 주문 잉크와 쿠키. 실패 없음</li><li><b>추출</b> 붙인 것을 다시 책으로. 실패 없음</li></ul><p class="muted">모두 스폰의 아르카에게서 함.</p></div>
+      <div class="card"><h2>열리는 칸</h2><table><tbody><tr><td>도구 일반 칸 3개</td><td class="n">+5, +10, +15</td></tr><tr><td>도구 특수 칸 1개</td><td class="n">+18</td></tr><tr><td>방어구 부위마다 2칸</td><td class="n">처음부터</td></tr></tbody></table></div>
+      <div class="card"><h2>감정 1번 값</h2><table class="wrap"><tbody id="enDraw"></tbody></table></div>
+      <div class="card"><h2>꼭 알아둘 것</h2><ul class="rules"><li>효과가 있는 칸에 새로 붙이면 전 효과는 사라짐. 먼저 추출하기.</li><li>II~IV 합성은 실패하면 책 1권이 사라짐. V는 2권 모두 남음.</li><li>같은 효과는 한 장비에 하나만 붙음.</li><li>붙인 장비는 내 것으로 귀속됨.</li><li>도구를 다음 차수로 올려도 인챈트는 그대로.</li><li>강화가 떨어져 칸이 잠기면 효과만 멈추고, 다시 열리면 돌아옴.</li><li>던전과 미니게임에서는 효과가 꺼짐.</li></ul></div>
+      <details class="fold"><summary>분해하면 나오는 책 조각</summary><div class="card"><table class="wrap"><tbody><tr><td>효율 I~II, 보호 I~II, 내구성 I 등</td><td class="n">1개</td></tr><tr><td>효율 III, 보호 III, 행운 I 등</td><td class="n">2개</td></tr><tr><td>효율 IV, 보호 IV, 행운 II, 섬세한 손길 등</td><td class="n">4개</td></tr><tr><td>효율 V, 행운 III, 물갈퀴 III, 날카로움 V</td><td class="n">8개</td></tr><tr><td>수선</td><td class="n">100개</td></tr><tr><td>커스텀 인챈트 책 I~V</td><td class="n">4, 8, 16, 70, 350개</td></tr></tbody></table></div></details>
+      <p class="muted">자료: <a href="https://giraffemc.com/wiki/enchant" target="_blank" rel="noopener">기린월드 위키</a></p>
+    </aside>
   </section>
   <section id="hub-week" class="wk trend" hidden>
     <div class="say" id="weekSayTop" aria-live="polite"></div>
@@ -253,6 +275,7 @@
 <script src="js/jobs.js"></script>
 <script src="js/hub-data.js"></script>
 <script src="js/hub-core.js"></script>
+<script src="js/enchant-data.js"></script>
 <script src="js/news.js"></script>
 <script src="js/price-log.js"></script>
 <script src="js/trend.js"></script>
@@ -260,6 +283,7 @@
 <script src="js/app.js"></script>
 <script src="js/week.js"></script>
 <script src="js/sell.js"></script>
+<script src="js/enchant.js"></script>
 <script src="js/hub.js"></script>
 <script src="js/extra.js"></script>
 <script src="js/pet.js"></script>

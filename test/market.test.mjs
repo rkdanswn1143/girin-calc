@@ -38,6 +38,7 @@ test('많이 팔리는 것: 별끼리 묶고 하루 평균, 안 팔린 것도 �
   assert.equal(got.length, 4);
   assert.deepEqual([at('레몬에이드').d, at('레몬에이드').day, at('레몬에이드').cash, at('레몬에이드').deals, at('레몬에이드').p], [[100, 0, 20], 120, 4500, 11, [45, null, null]]);
   assert.deepEqual([at('비단잉어').kind, at('비단잉어').d], ['물고기', [0, 1, 10]]);
+  assert.equal(Market.sold([r('nx:gf_protect_stone', '보호의 돌', 70000, 3, 3)])[0].kind, '강화 · 인챈트');
   assert.deepEqual([at('금 블록').kind, at('금 블록').star, at('숲의 비약').day], ['그 밖', false, 0]);
 });
 test('시세 없는 심재 · 광물은 다른 것의 플리마켓 값에 맞춰 어림하고, 부재료는 시세가 있으면 쓴다', () => {

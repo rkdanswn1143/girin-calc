@@ -88,7 +88,7 @@
     $('newsAt').textContent = N.at ? `목록은 ${N.at}에 받아 둔 것` : '';
   }
 
-  const views = { todo: todoView, news: newsView, week: () => Week.draw(), sell: () => Sell.draw() };
+  const views = { todo: todoView, news: newsView, week: () => Week.draw(), sell: () => Sell.draw(), enchant: () => Enchant.draw() };
   function show() {
     const on = document.body.dataset.hub || '';
     document.querySelectorAll('button[data-hub]').forEach(b => b.setAttribute('aria-selected', b.dataset.hub === on));
@@ -114,7 +114,7 @@
   $('resetTodo').onclick = () => { st.done = {}; save(); todoView(); };
 
   // app.js가 거래소 시세를 받을 때마다 넘겨준다
-  window.Hub = { market(m) { if (!m || !m.raw) return; items = m.raw; when = m.when; const on = document.body.dataset.hub; Week.take(m); Sell.take(m); if (on === 'week' || on === 'sell') views[on](); } };
+  window.Hub = { market(m) { if (!m || !m.raw) return; items = m.raw; when = m.when; const on = document.body.dataset.hub; Week.take(m); Sell.take(m); Enchant.take(m); if (on === 'week' || on === 'sell' || on === 'enchant') views[on](); } };
   setInterval(tick, 1000);
   if (views[st.open]) open(st.open); else show();
 })();

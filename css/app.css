@@ -748,12 +748,22 @@ td.win{font-weight:700;color:var(--ink)}td.g0,td.g1,td.g2{color:var(--muted)}td.
 @container (max-width:400px){#gTable .g0,#tab-trend[data-view=grade] #trendTable .g0{display:none}}
 .tick button img{width:18px;height:18px;margin-right:5px;vertical-align:-4px;image-rendering:pixelated}
 #weekTable .name img,#sellTable .name img,#sellTable .name i{width:22px;height:22px}
-#sellTable .share{display:flex;align-items:center;justify-content:flex-end;gap:8px}#sellTable .share u{flex:none;width:120px;height:8px;border-radius:99px;background:var(--soft);overflow:hidden;text-decoration:none}#sellTable .share s{display:block;height:100%;min-width:2px;border-radius:99px;background:var(--ink)}#sellTable .share b{min-width:58px;font-weight:500;white-space:nowrap}
+.share{display:flex;align-items:center;justify-content:flex-end;gap:8px}.share u{flex:none;width:120px;height:8px;border-radius:99px;background:var(--soft);overflow:hidden;text-decoration:none}.share s{display:block;height:100%;min-width:2px;border-radius:99px;background:var(--ink)}.share b{min-width:58px;font-weight:500;white-space:nowrap}
 @container (max-width:900px){#sellTable .share u{width:60px}}
 @container (max-width:430px){#sellTable .share{flex-direction:column;align-items:flex-end;gap:3px;line-height:1.2}#sellTable .share u{height:5px}#sellTable .share b{min-width:0}}
 .unitnow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}.unitnow>div{background:var(--soft);border-radius:14px;padding:12px 14px}.unitnow span{display:block;font-size:12px}.unitnow b{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.unitnow small{font-size:12px;font-weight:500;margin-left:3px}
 .need td,.need th{white-space:nowrap}.need td:first-child{white-space:normal}#timeBox h2{margin-top:16px}
 #hub-sell .scroll+p{margin-top:12px}
+#hub-sell h3{margin:14px 0 8px;font-size:13px;font-weight:600}
+#sellSum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#sellSum button{display:grid;gap:5px;text-align:left;border:0;border-radius:14px;padding:10px 12px;background:var(--soft);color:var(--text);font:inherit;font-size:13px;cursor:pointer}#sellSum button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}#sellSum .share u{flex:1;width:auto;background:var(--card)}#sellSum .share b{min-width:44px;text-align:right}#sellSum small{font-size:11.5px}
+@media(max-width:800px){#sellSum{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #sellKind{flex-wrap:wrap;margin:10px 0;border-radius:20px}
 @container (max-width:620px){#sellTable .deal,#sellTable .cash{display:none}}
-@container (max-width:430px){#sellTable .star{display:none}}
+@container (max-width:430px){#sellTable .star{display:none}#sellTable td:first-child,#sellTable .name{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}#sellTable .share u{width:44px}}
+
+/* 커스텀 인챈트 */
+#hub-enchant small{display:block;font-size:11.5px;font-weight:400;line-height:1.45}#hub-enchant .basis{flex-wrap:wrap;border-radius:20px}#hub-enchant .card>.head:not(:first-child){margin-top:22px}#hub-enchant h3{margin:14px 0 6px;font-size:13px;font-weight:600}
+#hub-enchant td{height:auto;padding-top:7px;padding-bottom:7px}#enTable td:first-child,#hub-enchant .wrap td:first-child{white-space:normal;word-break:keep-all}#enTable em{margin-left:6px;padding:1px 7px;border-radius:99px;background:var(--soft);font-style:normal;font-size:11px}#enTable .part th{padding-top:14px;text-align:left}#enTip{margin:12px 0 6px;padding:10px 14px;border-radius:14px;background:var(--soft)}
+@container (max-width:700px){#enTable thead{display:none}#enTable,#enTable tbody{display:block}#enTable tr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px 0;border-bottom:1px solid var(--line)}#enTable td,#enTable th{border:0;padding:2px 4px}#enTable td:first-child,#enTable .part th{grid-column:1/-1}#enTable td[data-lv]{text-align:center;white-space:normal;word-break:keep-all;font-size:12.5px}#enTable td[data-lv]::before{content:attr(data-lv);display:block;color:var(--muted);font-size:11px}#enTable .odds{display:none}}
+@container (max-width:640px){#hub-enchant .encost td small,#hub-enchant .encost :is(th,td):nth-child(6){display:none}#hub-enchant .encost :is(th,td){padding-left:4px;padding-right:4px}}
+#hub-enchant th.n{text-align:right}

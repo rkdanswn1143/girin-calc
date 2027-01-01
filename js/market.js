@@ -29,8 +29,8 @@
     for (const i of items) {
       if (i.currencyId !== 'cookie' || !(i.volume > 0)) continue;
       const id = i.namespace, g = /_gold(en)?_star$/.test(id) ? 2 : /_silver_star$/.test(id) ? 1 : 0, fish = /^nx:gf_/.test(id) && /^(최상급|신선한) /.test(i.name);
-      const kind = /^nx:gf_dish_/.test(id) ? '요리' : /^nx:gf_elixir_/.test(id) ? '비약' : /^nx:crop_/.test(id) ? '작물' : fish ? '물고기' : /_heartwood(_|$)/.test(id) ? '심재' : /^nx:(gf_mineral_|oam_)/.test(id) ? '광물' : '그 밖';
-      const x = get(kind, fish ? i.name.replace(/^\S+ /, '') : i.name, !['광물', '그 밖'].includes(kind)), v = i.volume / 3;
+      const kind = /^nx:gf_dish_/.test(id) ? '요리' : /^nx:gf_elixir_/.test(id) ? '비약' : /^nx:crop_/.test(id) ? '작물' : fish ? '물고기' : /_heartwood(_|$)/.test(id) ? '심재' : /^nx:(gf_mineral_|oam_)/.test(id) ? '광물' : /^nx:(gf_(piece|soul)_|gf_protect_stone|gf_spell_ink|custom_enchant_)|^ENCHANTED_BOOK$/.test(id) ? '강화 · 인챈트' : '그 밖';
+      const x = get(kind, fish ? i.name.replace(/^\S+ /, '') : i.name, !['광물', '강화 · 인챈트', '그 밖'].includes(kind)), v = i.volume / 3;
       if (i.avgPrice > 0) { x.p[g] = i.avgPrice; x.cash += v * i.avgPrice; }
       x.d[g] += v; x.day += v; x.deals += (i.tradeCount || 0) / 3; x.icon = x.icon || i.icon || '';
     }

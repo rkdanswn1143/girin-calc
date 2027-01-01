@@ -222,18 +222,9 @@
     if (!$('subsBox').contains(document.activeElement)) $('subsBox').innerHTML = job.subs.map(k => `<label>${k} ${priceInput(k, k)}</label>`).join('') + '<span class="muted">1개 값(쿠키). 비워 두면 플리마켓 시세, 거래가 부족하면 0</span>';
   }
 
-  // 가공대 재료비. 희귀 작물 · 물고기 · 심재는 거래소에서 가장 싼 종류로, 시세가 없으면 어림값으로 친다
+  // 가공대 재료비. 재료 1개 값은 js/enchant-data.js의 matPrice로 구한다
   function benchView() {
-    const mk = market.prices, H = HUB, low = names => { const v = names.map(n => mk[n]).filter(x => x > 0); return v.length ? { v: Math.min(...v) } : null; }, guess = v => v > 0 && market.raw ? { v, est: true } : null;
-    const price = n => {
-      if (n === '희귀 작물') return low(Object.keys(H.GATHER.farmer.shop).map(x => '희귀 ' + x)) || guess(COOK.guess.작물);
-      if (n === '희귀 물고기') return low(Object.keys(H.GATHER.fisher.shop).map(x => '희귀 ' + x)) || guess(COOK.guess.희귀물고기);
-      if (n === '희귀 심재') return low(Object.keys(H.GATHER.carpenter.shop)) || guess(C.guesses(mk).심재);
-      if (mk[n] > 0) return { v: mk[n] };
-      if (n.startsWith('순수한 ')) return guess(C.guesses(mk).순수한[n.slice(4)]);
-      const ore = / 원석$/.test(n) && n.slice(0, -3), bar = ore && mk[ore + ' 주괴'];
-      return bar > 0 ? { v: bar * H.INGOT[ore], est: true } : null;
-    };
+    const H = HUB, price = ENCH.matPrice(market.prices, !!market.raw);
     const t = v => v < 60 ? v + '초' : `${Math.floor(v / 60)}분${v % 60 ? ` ${v % 60}초` : ''}`;
     $('benchTable').innerHTML = `<thead><tr><th>만드는 것</th><th>재료 (1번)</th><th class="n">나오는 개수</th><th class="n">시간</th><th class="n">1개 재료비</th><th class="n">거래소 1개</th></tr></thead><tbody>` + HubCore.bench(H.BENCH, price).map(r =>
       `<tr><td>${r.name}</td><td>${r.parts.map(x => `${x.m} ${x.c}`).join(', ')}</td><td class="n">${r.n}개</td><td class="n">${t(r.sec)}</td><td class="n big">${r.unit == null ? '-' : (r.est ? '약 ' : '') + num(r.unit)}</td><td class="n">${r.market ? num(r.market.v) : '-'}</td></tr>`).join('') + '</tbody>';
