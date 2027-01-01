@@ -756,6 +756,10 @@ td.win{font-weight:700;color:var(--ink)}td.g0,td.g1,td.g2{color:var(--muted)}td.
 @container (max-width:400px){#gTable .g0,#tab-trend[data-view=grade] #trendTable .g0{display:none}}
 .tick button img{width:18px;height:18px;margin-right:5px;vertical-align:-4px;image-rendering:pixelated}
 #weekTable .name img,#sellTable .name img,#sellTable .name i{width:22px;height:22px}
+#sellTable .share{display:flex;align-items:center;justify-content:flex-end;gap:8px}#sellTable .share u{flex:none;width:120px;height:8px;border-radius:99px;background:var(--soft);overflow:hidden;text-decoration:none}#sellTable .share s{display:block;height:100%;min-width:2px;border-radius:99px;background:var(--ink)}#sellTable .share b{min-width:58px;font-weight:500;white-space:nowrap}
+@container (max-width:900px){#sellTable .share u{width:60px}}
+@container (max-width:430px){#sellTable .share{flex-direction:column;align-items:flex-end;gap:3px;line-height:1.2}#sellTable .share u{height:5px}#sellTable .share b{min-width:0}}
+#hub-sell .scroll+p{margin-top:12px}
 #sellKind{flex-wrap:wrap;margin:10px 0;border-radius:20px}
 @container (max-width:620px){#sellTable .deal,#sellTable .cash{display:none}}
 @container (max-width:430px){#sellTable .star{display:none}}
@@ -841,7 +845,7 @@ td.win{font-weight:700;color:var(--ink)}td.g0,td.g1,td.g2{color:var(--muted)}td.
       <div class="head"><h2>플리마켓에서 많이 팔리는 것</h2><div class="basis" role="group" aria-label="순서"><button data-sb="day">개수 순</button><button data-sb="cash">거래액 순</button></div><input id="sellFind" type="search" placeholder="품목 찾기" aria-label="품목 찾기"><span id="sellNote" class="muted"></span></div>
       <div class="basis" role="group" aria-label="종류" id="sellKind"></div>
       <div class="scroll"><table id="sellTable"></table></div>
-      <p class="muted">최근 3일 플리마켓 거래를 3으로 나눈 하루 평균. 상점에 판 것은 안 들어감. 1개 시세는 가장 많이 팔린 별의 값이고, 거래액은 시세가 있는 별만 셈.</p>
+      <p class="muted">최근 3일 플리마켓 거래를 3으로 나눈 하루 평균. 상점에 판 것은 안 들어감. 비율은 고른 종류 전체에서 그 품목이 차지하는 몫. 1개 시세는 가장 많이 팔린 별의 값이고, 거래액은 시세가 있는 별만 셈.</p>
     </div>
   </section>
   <section id="hub-week" class="wk trend" hidden>
@@ -3006,13 +3010,16 @@ window.NEWS = {
     document.querySelectorAll('[data-sb]').forEach(b => b.setAttribute('aria-pressed', b.dataset.sb === by));
     if (!raw) { $('sellNote').textContent = '거래소 시세 받는 중'; return; }
     const all = Market.sold(raw, own).sort((a, b) => b[by] - a[by] || b.day - a.day || a.name.localeCompare(b.name, 'ko'));
-    const rows = all.filter(x => (kind === '' ? x.kind === '요리' || x.kind === '비약' : kind === '전체' || x.kind === kind) && (!find || x.name.includes(find))).slice(0, 100);
+    const group = all.filter(x => kind === '' ? x.kind === '요리' || x.kind === '비약' : kind === '전체' || x.kind === kind), total = group.reduce((s, x) => s + x[by], 0);
+    const rows = group.filter(x => !find || x.name.includes(find)).slice(0, 100);
+    // 고른 종류 전체에서 차지하는 비율. 막대 길이도 같은 퍼센트다
+    const share = x => { const v = total ? x[by] / total * 100 : 0; return v ? `<div class="share"><u><s style="width:${v.toFixed(2)}%"></s></u><b>${v < .1 ? '0.1% 미만' : v.toFixed(1) + '%'}</b></div>` : '-'; };
     const star = rows.some(x => x.star);
     $('sellNote').textContent = `${when} 기준, 하루 평균`;
-    $('sellTable').innerHTML = `<thead><tr><th>품목</th><th class="n">하루 판매</th>${star ? '<th class="n star">무별</th><th class="n star">은별</th><th class="n star">금별</th>' : ''}<th class="n">1개 시세</th><th class="n cash">하루 거래액</th><th class="n deal">거래 횟수</th></tr></thead><tbody>` + (rows.length ? rows.map(x => {
+    $('sellTable').innerHTML = `<thead><tr><th>품목</th><th class="n">하루 판매</th><th class="n">${by === 'cash' ? '거래액' : '판매'} 비율</th>${star ? '<th class="n star">무별</th><th class="n star">은별</th><th class="n star">금별</th>' : ''}<th class="n">1개 시세</th><th class="n cash">하루 거래액</th><th class="n deal">거래 횟수</th></tr></thead><tbody>` + (rows.length ? rows.map(x => {
       const pic = HubCore.pic(x.icon), g = x.d.indexOf(Math.max(...x.d)), price = x.p[g];
-      return `<tr class="${x.day ? '' : 'off'}"><td><div class="name">${pic ? `<img src="${esc(pic)}" alt="" loading="lazy">` : '<i></i>'}${esc(x.name)}</div></td><td class="n big">${x.day ? (x.day < 1 ? '1개 미만' : num(x.day) + '개') : '<span class="muted">안 팔림</span>'}</td>${star ? x.d.map(v => `<td class="n star">${v && x.star ? num(v) : '-'}</td>`).join('') : ''}<td class="n">${price ? `${x.star ? `<span class="muted">${['무별', '은별', '금별'][g]}</span> ` : ''}${price.toLocaleString('ko-KR')}` : x.day ? '<span class="muted">거래 부족</span>' : '-'}</td><td class="n cash">${x.cash ? num(x.cash) : '-'}</td><td class="n deal">${x.deals ? num(x.deals) : '-'}</td></tr>`;
-    }).join('') : `<tr><td colspan="8" class="muted">${find ? '검색 결과 없음' : '거래 없음'}</td></tr>`) + '</tbody>';
+      return `<tr class="${x.day ? '' : 'off'}"><td><div class="name">${pic ? `<img src="${esc(pic)}" alt="" loading="lazy">` : '<i></i>'}${esc(x.name)}</div></td><td class="n big">${x.day ? (x.day < 1 ? '1개 미만' : num(x.day) + '개') : '<span class="muted">안 팔림</span>'}</td><td class="n">${share(x)}</td>${star ? x.d.map(v => `<td class="n star">${v && x.star ? num(v) : '-'}</td>`).join('') : ''}<td class="n">${price ? `${x.star ? `<span class="muted">${['무별', '은별', '금별'][g]}</span> ` : ''}${price.toLocaleString('ko-KR')}` : x.day ? '<span class="muted">거래 부족</span>' : '-'}</td><td class="n cash">${x.cash ? num(x.cash) : '-'}</td><td class="n deal">${x.deals ? num(x.deals) : '-'}</td></tr>`;
+    }).join('') : `<tr><td colspan="9" class="muted">${find ? '검색 결과 없음' : '거래 없음'}</td></tr>`) + '</tbody>';
     document.dispatchEvent(new Event('drawn'));
   }
   $('sellKind').innerHTML = `<button data-sk="">요리 · 비약</button>${KIND.map(k => `<button data-sk="${k}">${k}</button>`).join('')}<button data-sk="전체">전체</button>`;
