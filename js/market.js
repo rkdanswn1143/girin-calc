@@ -2,7 +2,7 @@
 (function (root) {
   // 거래가 부족한 품목은 값이 0으로 오므로 뺀다
   function parse(j) {
-    const prices = {}, sales = {}; // sales: 완성품 이름 → {p: [일반, 고급, 희귀] 시세, day: 서버 하루 거래량}
+    const prices = {}, low = {}, high = {}, sales = {}; // sales: 완성품 이름 → {p: [일반, 고급, 희귀] 시세, day: 서버 하루 거래량}
     for (const i of j.items) {
       if (/^nx:gf_(elixir|dish)_/.test(i.namespace) && i.currencyId === 'cookie') {
         const n = i.name.replace('의 비약', ''), x = sales[n] = sales[n] || { p: [null, null, null], d: [0, 0, 0], day: 0 };
@@ -16,10 +16,10 @@
       if (/^nx:crop_/.test(id)) key = gold ? '희귀 ' + i.name : null;
       else if (/^nx:gf_/.test(id) && fish !== i.name) key = gold ? '희귀 ' + fish : silver ? '고급 ' + fish : null;
       else if (/_heartwood_gold_star$/.test(id) || /^nx:gf_mineral_(pure|alchemized|hardened)_/.test(id) || /^nx:gf_(piece|soul)_|^nx:gf_protect_stone$|^nx:custom_enchant_|^nx:gf_spell_ink_|^nx:oam_/.test(id) || !id.includes(':')) key = i.name;
-      if (key) prices[key] = i.avgPrice;
+      if (key) { prices[key] = i.avgPrice; low[key] = i.minPrice > 0 ? i.minPrice : i.avgPrice; high[key] = i.maxPrice > 0 ? i.maxPrice : i.avgPrice; }
     }
     const t = new Date(new Date(j.updatedAt).getTime() + 9 * 36e5).toISOString(); // 한국 시각
-    return { prices, sales, raw: j.items, at: j.updatedAt, when: `${+t.slice(5, 7)}/${+t.slice(8, 10)} ${t.slice(11, 16)}` };
+    return { prices, low, high, sales, raw: j.items, at: j.updatedAt, when: `${+t.slice(5, 7)}/${+t.slice(8, 10)} ${t.slice(11, 16)}` };
   }
   // 많이 팔리는 것: 같은 품목의 무별 · 은별 · 금별을 한 줄로 묶는다. 거래량은 최근 3일 합계라 3으로 나눠 하루 평균으로 쓴다
   // own: 거래가 없어도 넣을 [{kind, name}]. cash: 시세가 있는 등급만 센 하루 거래액

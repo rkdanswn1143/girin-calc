@@ -575,7 +575,7 @@ h2,.setup h2,.head h2{font-size:14px}th,td{height:34px}#trendTable td{height:42p
 /* 희귀만 본다: 등급 고르기는 숨긴다 */
 .basis[aria-label="등급"]{display:none}
 #tab-profit .basis:has(+.basis){margin-right:0}
-.cost th{white-space:nowrap}.cost tr:last-child td{padding-top:8px;padding-bottom:8px}
+.cost th,.cost td:first-child>.muted{white-space:nowrap}.cost td:first-child>div.muted{white-space:normal}.cost tr:last-child td{padding-top:8px;padding-bottom:8px}
 /* 커스텀 인챈트 칸: 이름과 단계를 한 줄에 */
 .setup .en{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:4px 6px;font-size:13px;padding:4px 0}.setup .en>span{grid-column:1/-1;color:var(--muted)}.setup .en select{width:100%;min-width:0}.setup .en select:disabled{opacity:.45}#enchNote:empty{display:none}
 .grid.ench td{height:auto;padding-top:5px;padding-bottom:5px}.grid.ench td .muted{font-size:11px;white-space:normal}
@@ -751,6 +751,8 @@ td.win{font-weight:700;color:var(--ink)}td.g0,td.g1,td.g2{color:var(--muted)}td.
 #sellTable .share{display:flex;align-items:center;justify-content:flex-end;gap:8px}#sellTable .share u{flex:none;width:120px;height:8px;border-radius:99px;background:var(--soft);overflow:hidden;text-decoration:none}#sellTable .share s{display:block;height:100%;min-width:2px;border-radius:99px;background:var(--ink)}#sellTable .share b{min-width:58px;font-weight:500;white-space:nowrap}
 @container (max-width:900px){#sellTable .share u{width:60px}}
 @container (max-width:430px){#sellTable .share{flex-direction:column;align-items:flex-end;gap:3px;line-height:1.2}#sellTable .share u{height:5px}#sellTable .share b{min-width:0}}
+.unitnow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}.unitnow>div{background:var(--soft);border-radius:14px;padding:12px 14px}.unitnow span{display:block;font-size:12px}.unitnow b{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.unitnow small{font-size:12px;font-weight:500;margin-left:3px}
+.need td,.need th{white-space:nowrap}.need td:first-child{white-space:normal}#timeBox h2{margin-top:16px}
 #hub-sell .scroll+p{margin-top:12px}
 #sellKind{flex-wrap:wrap;margin:10px 0;border-radius:20px}
 @container (max-width:620px){#sellTable .deal,#sellTable .cash{display:none}}

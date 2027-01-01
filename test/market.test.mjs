@@ -40,3 +40,14 @@ test('많이 팔리는 것: 별끼리 묶고 하루 평균, 안 팔린 것도 �
   assert.deepEqual([at('비단잉어').kind, at('비단잉어').d], ['물고기', [0, 1, 10]]);
   assert.deepEqual([at('금 블록').kind, at('금 블록').star, at('숲의 비약').day], ['그 밖', false, 0]);
 });
+test('시세 없는 심재 · 광물은 다른 것의 플리마켓 값에 맞춰 어림하고, 부재료는 시세가 있으면 쓴다', () => {
+  const market = { '자작나무 심재': 20, '정글나무 심재': 29, '벚나무 심재': 27, '순수한 다이아몬드': 165, '순수한 구리': 35, '순수한 석탄': 65, 뼛가루: 2, 물병: 0 };
+  const g = Calc.guesses(market); assert.deepEqual([g.심재, g.순수한.청금석, g.순수한.레드스톤], [27, 117, 82]); // 광물은 어림값의 1.3배 안팎에 팔린다
+  assert.deepEqual([Calc.guesses({}).심재, Calc.guesses({ '순수한 구리': 99 }).순수한.청금석], [18, 90]); // 하나뿐이면 원래 어림값
+  const c = Calc.cost(ALCH.potions.find(p => p.name === '숲'), { market, lv: 30 });
+  assert.deepEqual([c.value, c.from], [27 + 2 * 82 + 8 * 2, '어림']);
+});
+test('재료값은 시세 · 최저가 · 최고가를 따로 담고, 없는 값은 시세로 채운다', () => {
+  const m = Market.parse({ updatedAt: '2027-01-01T10:30:00.000Z', items: [{ namespace: 'nx:gf_mineral_pure_diamond', name: '순수한 다이아몬드', avgPrice: 165, minPrice: 120, maxPrice: 170, currencyId: 'cookie' }, { namespace: 'nx:gf_mineral_pure_coal', name: '순수한 석탄', avgPrice: 65, currencyId: 'cookie' }, { namespace: 'SUGAR', name: '설탕', avgPrice: 0, minPrice: 0, maxPrice: 0, currencyId: 'cookie' }] });
+  assert.deepEqual([m.prices, m.low, m.high], [{ '순수한 다이아몬드': 165, '순수한 석탄': 65 }, { '순수한 다이아몬드': 120, '순수한 석탄': 65 }, { '순수한 다이아몬드': 170, '순수한 석탄': 65 }]);
+});

@@ -50,7 +50,7 @@
 <div class="title">
   <div><p class="crumb" id="crumb"></p><h1 id="pageTitle">기린월드 계산기</h1></div>
   <div class="tick" id="tick" aria-label="지금 시세" hidden></div>
-  <div class="feed" id="feed" aria-live="polite">시세 받는 중</div>
+  <div class="feed" id="feed">시세 받는 중</div>
 </div>
 <div class="page">
 <main>
@@ -62,7 +62,7 @@
     </div>
     <aside class="side" aria-label="선택한 항목">
       <div class="card" id="timeCard">
-        <div class="head"><h2>만드는 시간</h2><label>만들 횟수 <input id="count" type="number" min="1" max="100000"></label></div>
+        <div class="head"><h2>만들기</h2><label>만들 개수 <input id="count" type="number" min="1" max="1000000"></label></div>
         <div id="timeBox" aria-live="polite"></div>
         <div class="quick"><button class="plain" data-count="hour">1시간치</button><button class="plain" data-count="full">대기열 가득</button></div>
       </div>
@@ -228,6 +228,7 @@
 <aside class="setup" aria-label="입력">
   <h2>내 상태</h2>
   <label>파는 곳 <select id="priceMode"><option value="live">상점</option><option value="flea">플리마켓</option><option value="best">비싼 쪽</option><option value="base">상점 기준가</option></select></label>
+      <label>재료값 <select id="matPrice"><option value="low">최저가</option><option value="avg">시세</option><option value="high">최고가</option></select></label>
   <label><span>숙련도 <span id="tier" class="unit"></span></span><input id="lv" type="number" min="1" max="60"></label>
   <label><span id="toolName"></span> <select id="plus"></select></label>
   <label><span id="standName">제작대 수</span><input id="stands" type="number" min="1" max="64" inputmode="numeric" title="비우면 숙련도 기준"></label>

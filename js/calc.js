@@ -25,15 +25,23 @@
     return { time: Math.min(time, 76.5) / 100, up: up / 100, save: Math.min(save, 13) / 100 };
   }
 
+  // 시세가 없는 재료의 어림값을 플리마켓에 맞춘다. 심재는 시세가 있는 희귀 심재들의 가운데 값,
+  // 순수한 광물은 시세가 있는 광물들이 어림값보다 비싼 만큼(가운데 값) 똑같이 올린다. 둘 이상 있어야 쓴다
+  function guesses(mk) {
+    const mid = a => { a = a.filter(v => v > 0).sort((x, y) => x - y); return a.length < 2 ? null : a.length % 2 ? a[a.length >> 1] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2; };
+    const g = D.guess, wood = mid(D.woods.map(w => mk[w + ' 심재'])), up = mid(D.ores.map(n => mk['순수한 ' + n] / g.순수한[n])), pure = Object.assign({}, g.순수한);
+    if (up) for (const n in pure) pure[n] = Math.round(pure[n] * up);
+    return Object.assign({}, g, { 심재: wood || g.심재, 순수한: pure });
+  }
   // 재료비. 재료마다 입력한 값 > 거래소 시세 > 어림값 순으로 쓴다. 어림값은 거래소 시세를 받았는데 그 재료만 없을 때 쓴다
   function cost(p, o) {
-    const pr = o.prices || {}, mk = o.market || {}, mode = oreMode(p, o), parts = [];
+    const pr = o.prices || {}, mk = o.market || {}, mode = oreMode(p, o), parts = [], gs = guesses(mk);
     const add = (label, n, key, guess) => {
       const known = pr[key] ?? mk[key] ?? null, est = known == null && !!o.market && guess > 0;
       parts.push({ label, n, key, price: est ? guess : known, typed: pr[key] != null, est, floor: null });
     };
-    if (p.wood) add((p.name === '활력' ? '' : '희귀 ') + p.wood + ' 심재', p.woodN, p.wood + ' 심재', D.guess.심재);
-    if (p.ore) add(mode + ' ' + p.ore, p.oreN * { 순수한: 1, 연금된: 3, 강화된: 6 }[mode], mode + ' ' + p.ore, D.guess[mode][p.ore]);
+    if (p.wood) add((p.name === '활력' ? '' : '희귀 ') + p.wood + ' 심재', p.woodN, p.wood + ' 심재', gs.심재);
+    if (p.ore) add(mode + ' ' + p.ore, p.oreN * { 순수한: 1, 연금된: 3, 강화된: 6 }[mode], mode + ' ' + p.ore, gs[mode][p.ore]);
     p.extra.forEach(([n, c]) => add(n, c, n));
     add('물병', 1, '물병');
     if (parts.every(x => x.price != null)) return { value: parts.reduce((t, x) => t + x.n * x.price, 0), from: parts.every(x => x.typed) ? '입력' : parts.some(x => x.est) ? '어림' : '시세', parts };
@@ -188,5 +196,5 @@
     return { each, total: Math.ceil(count / stands) * each, full: slots * stands, fullSec: slots * each, hour: Math.floor(3600 / each) * stands,
       pieces, prepMin: Math.ceil(pieces / batch) * sec, prepMax: pieces * sec };
   }
-  root.Calc = { SLOT, enchant, rate, timing, tier, stands, skill, cost, oreMode, profit, enhanceStep, enhanceCost, enhanceGuard, enhanceGuardPlan, enhanceLuck, ESSENCE, levelPlan };
+  root.Calc = { guesses, SLOT, enchant, rate, timing, tier, stands, skill, cost, oreMode, profit, enhanceStep, enhanceCost, enhanceGuard, enhanceGuardPlan, enhanceLuck, ESSENCE, levelPlan };
 })(typeof window === 'undefined' ? globalThis : window);
