@@ -574,6 +574,10 @@ h2,.setup h2,.head h2{font-size:14px}th,td{height:34px}#trendTable td{height:42p
 .feed{flex-wrap:nowrap}.feed::before{position:static;margin:0;display:block}
 /* 희귀만 본다: 등급 고르기는 숨긴다 */
 .basis[aria-label="등급"]{display:none}
+#tab-profit .basis:has(+.basis){margin-right:0}
+/* 커스텀 인챈트 칸: 이름과 단계를 한 줄에 */
+.setup .en{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:4px 6px;font-size:13px;padding:4px 0}.setup .en>span{grid-column:1/-1;color:var(--muted)}.setup .en select{width:100%;min-width:0}.setup .en select:disabled{opacity:.45}#enchNote:empty{display:none}
+.grid.ench td{height:auto;padding-top:5px;padding-bottom:5px}.grid.ench td .muted{font-size:11px;white-space:normal}
 .tile .one{display:flex;align-items:baseline;gap:4px}.tile .one em{font-style:normal;font-size:20px;font-weight:600;letter-spacing:-.02em}.tile .one small{margin:0;font-size:11px;color:var(--muted)}.tile .one .tag{margin-left:auto;align-self:center}
 .tile .meter{display:block;height:4px;border-radius:99px;background:color-mix(in srgb,var(--text) 8%,transparent);overflow:hidden;margin-top:4px}.tile .meter s{display:block;height:100%;border-radius:99px;background:var(--ink)}
 :root[data-theme=dark] .tile .meter s{background:var(--accent)}
@@ -648,7 +652,7 @@ kbd{padding:1px 6px;border:1px solid var(--line);border-radius:5px;background:va
 @keyframes cmdDim{from{opacity:0}}
 @keyframes cmdIn{from{opacity:0;transform:translateY(-10px) scale(.96)}}
 @media(max-width:800px){.tools .find kbd{display:none}.tick .lab{display:none}.isle{top:8px;font-size:12px}}
-@media(prefers-reduced-motion:reduce){.tick .run{animation:none}.tick .belt{overflow-x:auto}.isle,.isle span,.cmd,.cmd-box,.rail #bell svg{transition:none;animation:none}}
+@media(prefers-reduced-motion:reduce){.tick .run{animation:none}.tick .belt{overflow-x:auto;scrollbar-width:none}.isle,.isle span,.cmd,.cmd-box,.rail #bell svg{transition:none;animation:none}}
 
 /* 밝게 · 어둡게 단추는 오른쪽 위 */
 .tools #theme{display:grid;place-items:center;flex:none;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:var(--card);box-shadow:var(--shadow);color:var(--text);cursor:pointer;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
@@ -715,7 +719,7 @@ th,td{height:29px}#trendTable td{height:30px}
   .app{height:100dvh;padding-top:10px;padding-bottom:10px}
   .rail{height:100%}
   .stage{display:flex;flex-direction:column;height:100%;min-height:0}
-  .top{position:static;margin:0;padding:0;flex:none}.title,.stage>.tick{flex:none}
+  .top{position:static;margin:0;padding:0;flex:none}.top::before{display:none}.title,.stage>.tick{flex:none}
   .page{flex:1;min-height:0;align-items:stretch;gap:12px}
   .page>main,.page>aside.setup{min-height:0;height:100%}
   .page>aside.setup{position:static;overflow:hidden auto;max-height:none}

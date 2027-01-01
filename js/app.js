@@ -29,7 +29,39 @@
   const sellAtShop = n => live[job.shopId] && live[job.shopId][n] || null;
   const sellAtFlea = n => market.sales[n] ? market.sales[n].p.map(v => v && v * (1 - s.fee / 100)) : false;
   const sellers = { live: sellAtShop, flea: sellAtFlea, base: () => null };
-  const opts = extra => Object.assign({}, s, { sell: sellers[s.priceMode] || sellAtShop, market: priceMap() }, job.prepare ? job.prepare(s) : null, extra);
+  const opts = extra => Object.assign({}, s, { sell: sellers[s.priceMode] || sellAtShop, market: priceMap(), grade: s.tab === 'profit' && s.want >= 0 ? s.want : null }, job.prepare ? job.prepare(s) : null, extra);
+
+  const STAR = ['무별', '은별', '금별'], starText = () => s.want >= 0 ? `, 전부 ${STAR[s.want]}로 나왔을 때` : ''; // 완성품 등급 기준
+  // 커스텀 인챈트 칸. 직업을 열 때 한 번 그리고, 그 뒤로는 값과 잠김만 바꾼다 (고르는 중에 초점을 잃지 않게)
+  const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
+  function enchBox() {
+    if (!job.enchant) return;
+    $('enchBox').innerHTML = C.SLOT.map((need, i) => {
+      const names = Object.keys(job.enchant).filter(n => !!job.enchant[n].special === (i === 3)), what = `${i === 3 ? '특수 칸' : `일반 ${i + 1}칸`}`;
+      return `<div class="en" data-slot="${i}"><span>${what} <span class="unit"></span></span><select aria-label="${what} 인챈트"><option value="">없음</option>${names.map(n => `<option value="${n}">${n}</option>`).join('')}</select><select aria-label="${what} 단계">${ROMAN.map((r, k) => `<option value="${k + 1}">${r}</option>`).join('')}</select></div>`;
+    }).join('') + '<p class="muted" id="enchNote"></p>';
+  }
+  function enchFill() {
+    if (!job.enchant) return;
+    const used = s.ench.map(x => x.split(':')[0]), on = C.enchant(s.ench, +s.plus, job.enchant);
+    document.querySelectorAll('#enchBox .en').forEach((row, i) => {
+      const [name, lv] = row.querySelectorAll('select'), [n, l] = s.ench[i].split(':'), lock = +s.plus < C.SLOT[i];
+      name.value = n; if (l) lv.value = l; name.disabled = lock; lv.disabled = lock || !n; row.querySelector('.unit').textContent = lock ? `+${C.SLOT[i]}부터` : '';
+      [...name.options].forEach(o => { o.disabled = !!o.value && o.value !== n && used.includes(o.value); }); // 같은 효과는 하나만 붙는다
+    });
+    const idle = Object.keys(on).filter(n => job.enchant[n].skill && !s[job.enchant[n].skill]);
+    $('enchNote').textContent = idle.length ? `${idle.join(', ')}: 자세한 설정에서 "${job.fields.find(f => f.id === job.enchant[idle[0]].skill).label}"을 켜야 효과가 나옴` : '';
+  }
+  // 인챈트 하나를 더 붙였을 때 1시간 순수익이 얼마나 달라지는지. 칸이 열려 있다고 치고 비교한다
+  function enchTable(p) {
+    const on = C.enchant(s.ench, +s.plus, job.enchant), rest = n => Object.fromEntries(Object.entries(on).filter(x => x[0] !== n)), at = e => job.calc.profit(p, opts({ enchOn: e })).hour;
+    const rows = Object.entries(job.enchant).map(([n, e]) => {
+      const base = at(rest(n)), off = e.skill && (!s[e.skill] || +s.plus < 5);
+      return `<tr><td>${n}${e.special ? ' (특수)' : ''}<div class="muted">${e.text}</div></td>` + (e.hand ? '<td colspan="5" class="muted">손질하는 시간만 줄어듦</td>' : off ? `<td colspan="5" class="muted">${+s.plus < 5 ? `${job.tool} +5부터` : '자세한 설정에서 기술을 켜면 나옴'}</td>` : base == null ? '<td colspan="5" class="muted">-</td>'
+        : ROMAN.map((_, k) => { const d = Math.round(at(Object.assign(rest(n), { [n]: k + 1 })) - base); return `<td class="n ${d ? cls(d) : ''}${on[n] === k + 1 ? ' now' : ''}">${d > 0 ? '+' : ''}${num(d)}</td>`; }).join('')) + '</tr>';
+    }).join('');
+    return `<h2>인챈트별 1시간에 더 버는 쿠키</h2><div class="scrollin"><table class="grid ench"><thead><tr><th></th>${ROMAN.map(r => `<th class="n">${r}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div><p class="muted">지금 설정에 그 인챈트 하나를 붙였을 때의 차이. 칸이 열려 있다고 치고 비교하며, 책과 합성 비용은 안 뺌.</p>`;
+  }
 
   function profitView() {
     const o = opts(), flea = s.priceMode === 'flea';
@@ -38,8 +70,9 @@
     rows.sort((a, b) => rank(b) - rank(a));
     const ready = rows.filter(x => x.r.hour != null), win = ready.filter(x => x.r.hour > 0).length;
     $('warn').textContent = job.warn && !ready.length ? job.warn : '';
-    $('profitTitle').textContent = ready.length ? `계산된 ${ready.length}종 중 ${win}종 흑자` : '재료값 넣으면 순수익 나옴';
-    $('profitNote').textContent = `${job.stand} ${standN()}대${+s.stands > 0 ? ' (직접 입력)' : ''}${flea ? `, 수수료 ${s.fee}% 뺌` : s.priceMode === 'base' ? ', 상점 기준가' : live[job.shopId] ? '' : ', 상점 시세 못 받음, 기준가로 계산'}${rows.some(x => x.r.cost && x.r.cost.from === '어림') ? ', 시세 없는 재료는 어림값' : ''}`;
+    $('profitTitle').textContent = ready.length ? `계산된 ${ready.length}종 중 ${win}종 흑자` : rows.some(x => x.r.spend != null) ? (flea ? '플리마켓은 아직 거래가 부족해 계산 못 함' : '이 기준으로 팔 수 있는 게 없음') : '재료값 넣으면 순수익 나옴';
+    $('profitNote').textContent = `${job.stand} ${standN()}대${+s.stands > 0 ? ' (직접 입력)' : ''}${starText()}${flea ? `, 수수료 ${s.fee}% 뺌` : s.priceMode === 'base' ? ', 상점 기준가' : live[job.shopId] ? '' : ', 상점 시세 못 받음, 기준가로 계산'}${rows.some(x => x.r.cost && x.r.cost.from === '어림') ? ', 시세 없는 재료는 어림값' : ''}`;
+    document.querySelectorAll('[data-want]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.want === s.want));
     const wins = k => rows.filter(x => x[k].hour > 0).length;
     document.querySelectorAll('[data-basis]').forEach(b => {
       const mk = b.dataset.basis === 'flea';
@@ -50,7 +83,7 @@
       rows.map(({ p, r, shop, mk }) => {
         const name = `<td><div class="name">${icon(p)}<button data-pick="${p.name}">${p.name}</button></div></td>`, on = p.name === s.pick ? ' on' : '';
         if (r.locked) return `<tr class="off${on}" data-pick="${p.name}">${name}<td colspan="8">숙련도 ${p.lv}부터</td></tr>`;
-        const cell = (x, none, main) => `<td class="n ${cls(x.hour)} ${main ? 'big' : ''}">${x.hour == null ? `<span class="muted">${x.revenue == null ? none : '재료값 필요'}</span>` : num(x.hour)}</td>`, day = market.sales[p.name];
+        const cell = (x, none, main) => `<td class="n ${cls(x.hour)} ${main ? 'big' : ''}">${x.hour == null ? `<span class="muted">${x.none ? '안 나옴' : x.revenue == null ? none : '재료값 필요'}</span>` : num(x.hour)}</td>`, day = market.sales[p.name];
         return `<tr class="${on}" data-pick="${p.name}">${name}${cell(shop, '안 삼', !flea)}${cell(mk, '거래 부족', flea)}<td class="n ${cls(r.per)}">${r.per == null ? '-' : one(r.per / r.out)}</td><td class="n opt">${r.revenue == null ? '-' : one(r.revenue / r.out)}</td><td class="n opt">${one(r.cost.value)}</td><td class="n opt">${one(r.maxCost)}</td><td class="n opt">${num(r.made * r.out)}${job.unit}</td><td class="n">${day ? num(day.day) + job.unit : '-'}</td></tr>`;
       }).join('') + '</tbody>';
     detailView();
@@ -90,13 +123,14 @@
     const from = costText(c);
     let h = `<div class="name">${icon(p)}${job.full(p)}</div>`;
     if (r.locked) h += `<p>숙련도 ${p.lv}부터 제작 가능</p>`;
-    else h += `<div class="sum ${cls(r.hour)}">${r.hour == null ? '-' : num(r.hour) + '쿠키'}</div><p class="muted">1시간 순수익 (${flea ? `플리마켓, 수수료 ${s.fee}% 뺌` : s.priceMode === 'base' ? '상점 기준가' : '상점'})</p>${flea && fleaSell ? `<p class="muted">서버 전체 하루 거래가 약 ${num(fleaSell.day)}${job.unit}. 1시간에 ${num(r.made * r.out)}${job.unit} 만드니까 ${r.made * r.out > fleaSell.day ? '다 팔리긴 어려움.' : `${one(fleaSell.day / (r.made * r.out))}시간이면 하루 거래량을 넘음.`}</p>` : ''}` + (r.hour == null ? '' : `<table><tbody><tr><td>판매금 (${num(r.made * r.out)}${job.unit})</td><td class="n">${num(r.revenue * r.made)}</td></tr><tr><td>재료비 (${num(r.made)}번)</td><td class="n">${num(-r.spend * r.made || 0)}</td></tr>${(r.revenue - r.spend - r.per) * r.made > .5 ? `<tr><td>마신 비약</td><td class="n">${num(-(r.revenue - r.spend - r.per) * r.made)}</td></tr>` : ''}</tbody></table>`);
+    else h += `<div class="sum ${cls(r.hour)}">${r.hour == null ? '-' : num(r.hour) + '쿠키'}</div><p class="muted">1시간 순수익 (${flea ? `플리마켓, 수수료 ${s.fee}% 뺌` : s.priceMode === 'base' ? '상점 기준가' : '상점'}${starText()})</p>${flea && fleaSell ? `<p class="muted">서버 전체 하루 거래가 약 ${num(fleaSell.day)}${job.unit}. 1시간에 ${num(r.made * r.out)}${job.unit} 만드니까 ${r.made * r.out > fleaSell.day ? '다 팔리긴 어려움.' : `${one(fleaSell.day / (r.made * r.out))}시간이면 하루 거래량을 넘음.`}</p>` : ''}` + (r.hour == null ? '' : `<table><tbody><tr><td>판매금 (${num(r.made * r.out)}${job.unit})</td><td class="n">${num(r.revenue * r.made)}</td></tr><tr><td>재료비 (${num(r.made)}번)</td><td class="n">${num(-r.spend * r.made || 0)}</td></tr>${(r.revenue - r.spend - r.per) * r.made > .5 ? `<tr><td>마신 비약</td><td class="n">${num(-(r.revenue - r.spend - r.per) * r.made)}</td></tr>` : ''}</tbody></table>`);
     // 재료값을 모르면 시간당 순수익 대신 손익분기 재료비를 보여 준다
     const known = c.value != null, show = e => { const x = job.calc.profit(p, opts(e)); return x.locked || x.revenue == null ? ['-', ''] : known ? [num(x.hour), cls(x.hour)] : [one(x.maxCost), '']; };
     const what = known ? '1시간 순수익' : '손익분기 재료비', ups = [...new Set([0, 5, 10, 15, 20, +s.plus])].sort((a, b) => a - b), lvs = [...new Set([1, 10, 20, 30, 40, 50, 60, s.lv])].sort((a, b) => a - b);
     h += `<h2>숙련도와 ${job.tool} 강화별 ${what}</h2><div class="scrollin"><table class="grid"><thead><tr><th></th>${ups.map(u => `<th class="n">${u}강</th>`).join('')}</tr></thead><tbody>` +
       lvs.map(lv => `<tr><td>${lv}</td>${ups.map(u => { const [t, k] = show({ lv, plus: u }); return `<td class="n ${k}${lv === s.lv && u === +s.plus ? ' now' : ''}">${t}</td>`; }).join('')}</tr>`).join('') + '</tbody></table></div>';
     h += `<h2>비약을 먹으면</h2><table><tbody>${job.potions.map(([n, e]) => { const [t, k] = show(e); return `<tr><td>${n}</td><td class="n ${k}">${t}</td></tr>`; }).join('')}</tbody></table>`;
+    if (!r.locked) h += enchTable(p);
     h += `<table><thead><tr><th></th>${job.grades.map(g => `<th class="n">${g}</th>`).join('')}</tr></thead><tbody>
       <tr><td>상점가</td>${job.grades.map((g, i) => `<td class="n">${i === 3 ? COOK.burntPrice : shopSell && shopSell[i] || '-'}</td>`).join('')}</tr>
       <tr><td>플리마켓 시세</td>${job.grades.map((g, i) => `<td class="n">${fleaSell && fleaSell.p[i] || '-'}</td>`).join('')}</tr>
@@ -208,6 +242,7 @@
     document.querySelectorAll('button[data-tab][data-kind]').forEach(b => { b.hidden = b.dataset.kind !== (job.gather ? 'gather' : 'craft'); });
     document.body.dataset.kind = job.gather ? 'gather' : 'craft'; document.body.dataset.tab = s.tab;
 
+    enchFill();
     if (!hub) views[s.tab]();
     subsView(); save(job.key, s);
     document.dispatchEvent(new Event('drawn'));
@@ -239,15 +274,17 @@
 
   function openJob(name, tab) {
     job = JOBS[name];
-    first = { tab: 'profit', count: 100, lv: 30, plus: 0, priceMode: 'live', fee: 3, pick: job.first, from: 0, to: 10, guard: 'auto', matPiece: '', matSoul: '', matEmerald: '', matStone: '', target: 40, expBonus: 0, stands: '' };
+    first = { tab: 'profit', count: 100, lv: 30, plus: 0, priceMode: 'live', fee: 3, want: -1, pick: job.first, from: 0, to: 10, guard: 'auto', matPiece: '', matSoul: '', matEmerald: '', matStone: '', target: 40, expBonus: 0, stands: '' };
     job.fields.forEach(f => { first[f.id] = f.init; });
     s = Object.assign({}, first, { prices: {} }, read(job.key), { tab: tab || 'profit' });
     if (job.gather ? !['gather', 'enhance'].includes(s.tab) : ['work', 'gather'].includes(s.tab) || s.tab === 'trend' && !job.shopId) s.tab = job.gather ? 'gather' : 'profit'; // 그 직업에 없는 화면이면 첫 화면으로
+    if (![-1, 0, 1, 2].includes(s.want)) s.want = -1;
+    s.ench = C.SLOT.map((_, i) => { const x = Array.isArray(s.ench) ? String(s.ench[i] || '') : '', [n, l] = x.split(':'), e = job.enchant && job.enchant[n]; return e && !!e.special === (i === 3) && +l >= 1 && +l <= 5 ? x : ''; });
     for (const k in s.prices) if (!(s.prices[k] >= 0 && s.prices[k] <= TOP)) delete s.prices[k]; // 전에 저장된 잘못된 값은 버린다
     job.fields.forEach(f => { if (f.was != null && +s[f.id] === f.was) s[f.id] = f.init; }); // 패치 전 기본값
     job.fields.forEach(f => { if (f.type !== 'check' && f.type !== 'select' && !(+s[f.id] >= 0 && +s[f.id] <= (f.max ?? TOP))) s[f.id] = f.init; });
     $('fields').innerHTML = job.fields.filter(f => !f.more).map(fieldHtml).join(''); $('moreFields').innerHTML = job.fields.filter(f => f.more).map(fieldHtml).join('');
-    job.fields.forEach(f => bind(f.id));
+    job.fields.forEach(f => bind(f.id)); enchBox();
     $('toolName').textContent = job.tool;
     $('lvNote').textContent = `숙련도 10 · 20 · 30에서 바로 승급, 축복이랑 ${job.twinWord}로 나온 ${job.thing}도 경험치 준다고 가정.`;
     document.querySelectorAll('.rail [data-job]').forEach(b => b.setAttribute('aria-pressed', b.dataset.job === name));
@@ -259,6 +296,11 @@
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { s.tab = b.dataset.tab; delete document.body.dataset.hub; document.dispatchEvent(new Event('hub')); });
   document.addEventListener('hub', () => draw());
   document.querySelectorAll('[data-basis]').forEach(b => { b.onclick = () => { s.priceMode = b.dataset.basis; fill(); draw(); }; });
+  document.querySelectorAll('[data-want]').forEach(b => { b.onclick = () => { s.want = +b.dataset.want; draw(); }; });
+  $('enchBox').addEventListener('change', e => {
+    const row = e.target.closest('.en'), [name, lv] = row.querySelectorAll('select');
+    s.ench = s.ench.map((x, i) => i === +row.dataset.slot ? (name.value ? `${name.value}:${lv.value}` : '') : x); draw();
+  });
   $('profitTable').onclick = e => { const t = e.target.closest('[data-pick]'); if (t) { s.pick = t.dataset.pick; draw(); } };
   $('subsBox').addEventListener('input', e => {
     if (!e.target.dataset.price) return;
@@ -281,7 +323,7 @@
     e.preventDefault(); e.target.blur();
     const next = $('detail').querySelectorAll('[data-price]')[i]; if (next) { next.focus(); next.select(); }
   });
-  $('reset').onclick = () => { s = Object.assign({}, first, { prices: s.prices, tab: s.tab }); fill(); draw(); };
+  $('reset').onclick = () => { s = Object.assign({}, first, { ench: ['', '', '', ''], prices: s.prices, tab: s.tab }); fill(); draw(); };
   document.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.replaceWith(document.createElement('i')); }, true);
 
   async function loadShop() {

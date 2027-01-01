@@ -74,3 +74,16 @@ test('제작대 수를 직접 넣으면 그 수로 1시간 값을 계산한다',
   near(four.made, auto.made / 2, 1e-9); near(four.hour, auto.hour / 2, 1e-6); // 30은 8대, 4대면 절반
   near(C.profit(p, { ...o, stands: '' }).hour, auto.hour, 1e-9); near(C.profit(p, { ...o, stands: 0 }).hour, auto.hour, 1e-9);
 });
+test('별 기준: 나온 비약이 모두 그 별이라고 치고 계산', () => {
+  const o = { lv: 30, plus: 10, twin: true }, mix = D.potions.find(p => !p.sure && p.price), sure = D.potions.find(p => p.sure && p.price);
+  mix.price.forEach((v, g) => { const r = C.profit(mix, { ...o, grade: g }); near(r.revenue, v * r.out, 1e-9); });
+  assert.equal(C.profit(sure, { ...o, grade: 0 }).none, true); near(C.profit(sure, { ...o, grade: 2 }).revenue, C.profit(sure, o).revenue, 1e-9);
+});
+test('막자 커스텀 인챈트: 손계산과 같음', () => {
+  const o = { lv: 30, plus: 20, twin: true }, mix = D.potions.find(p => !p.sure && p.price), at = (enchOn, x) => C.profit(mix, { ...o, enchOn, ...x }), b = at({});
+  near(at({ '지혜의 부름': 5 }).out, b.out + .11, 1e-9); near(at({ '고운 가루': 5 }).made, b.made / .888, 1e-6); near(at({ '쌍둥이 플라스크': 5 }).made, b.made * 1.14, 1e-6);
+  const g = at({ '영롱한 빛깔': 5 }); near(g.revenue, b.revenue + b.dist[2] * .12 * mix.price[2], 1e-6); near(g.exp, b.exp, 1e-9);
+  near(at({ '지혜의 선물': 1 }).sec, b.sec * .994, 1e-9); near(at({ '멈추지 않는 증류': 5 }).sec, b.sec * .875, 1e-9);
+  assert.equal(at({ '현자의 깨달음': 5 }).made, b.made); // 현자의 돌을 안 쓰면 효과가 없다
+  const s = at({}, { stone: true }), k = at({ '현자의 깨달음': 5 }, { stone: true }); assert.equal(s.made, b.made); assert.ok(k.made > s.made && k.dist[2] >= s.dist[2]);
+});

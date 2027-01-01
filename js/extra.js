@@ -24,6 +24,13 @@
     strip.innerHTML = `<span class="lab">${SHOP[id] ? '상점 희귀, 기준가 대비' : '거래소, 전날 대비'}</span><div class="belt"><div class="run" style="animation-duration:${rows.length * 3.2}s">${one}${one}</div></div>`;
   }
   strip.addEventListener('click', e => { const b = e.target.closest('[data-to]'); if (b) go(null, b.dataset.to); });
+  // 컴퓨터에서 애니메이션을 꺼 두면 띠가 미끄러지지 않으므로, 대신 4초마다 한 품목씩 넘긴다
+  setInterval(() => {
+    const belt = strip.querySelector('.belt'); if (!still.matches || !belt || strip.hidden || document.hidden || strip.matches(':hover')) return;
+    const all = [...belt.querySelectorAll('[data-to]')], x0 = all[0].offsetLeft, half = all[all.length / 2].offsetLeft - x0;
+    if (belt.scrollLeft >= half - 1) belt.scrollLeft -= half; // 같은 목록이 두 번 이어져 있어 티 나지 않게 되돌아간다
+    const next = all.find(b => b.offsetLeft - x0 > belt.scrollLeft + 1); if (next) belt.scrollLeft = next.offsetLeft - x0;
+  }, 4000);
 
   // ---------- 섬: 시세가 바뀌면 잠깐 펼쳐져 알려 준다 ----------
   const isle = $('isle'), bell = $('bell'); let seen = {}, hide = 0;

@@ -55,7 +55,7 @@
 <main>
   <section id="tab-profit" class="split">
     <div class="card">
-      <div class="head"><h2 id="profitTitle"></h2><div class="basis" role="group" aria-label="순수익 기준"><button data-basis="live"></button><button data-basis="flea"></button></div><span id="profitNote" class="muted"></span></div>
+      <div class="head"><h2 id="profitTitle"></h2><div class="basis" role="group" aria-label="순수익 기준"><button data-basis="live"></button><button data-basis="flea"></button></div><div class="basis" role="group" aria-label="완성품 별 기준"><button data-want="-1">전부</button><button data-want="0">무별</button><button data-want="1">은별</button><button data-want="2">금별</button></div><span id="profitNote" class="muted"></span></div>
       <p id="warn" class="warn"></p>
       <div class="scroll"><table id="profitTable"></table></div>
     </div>
@@ -223,6 +223,7 @@
   <label><span id="toolName"></span> <select id="plus"></select></label>
   <label><span id="standName">제작대 수</span><input id="stands" type="number" min="1" max="64" inputmode="numeric" title="비우면 숙련도 기준"></label>
   <div id="fields" class="fields"></div>
+  <details id="ench" open><summary>커스텀 인챈트</summary><div class="more" id="enchBox"></div></details>
   <details id="subs" open><summary id="subsTitle"></summary><div class="more" id="subsBox"></div></details>
   <details id="more"><summary>자세한 설정</summary><div class="more"><label><span>플리마켓 수수료 <span class="unit">%</span></span><input id="fee" type="number" min="0" max="3" step="0.5"></label><div id="moreFields" class="fields"></div><button id="reset" class="plain">처음 값으로</button></div></details>
 </aside>

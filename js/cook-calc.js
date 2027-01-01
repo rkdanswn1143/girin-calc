@@ -31,8 +31,10 @@
     if (o.lv < p.lv) return { locked: true };
     const sk = skill(o.lv), t = C.tier(o.lv), kn = D.knife[o.plus];
     const kinds = o.prep ? p.crops.length + (p.fish.length && rareFish(p, o) ? 1 : 0) : 0;
+    // enchOn을 주면 칸과 상관없이 그 인챈트가 붙은 것으로 본다 (비교표). 콤보는 늘 10으로 가득 찼다고 본다
+    const has = o.enchOn || C.enchant(o.ench, o.plus, D.enchant), en = C.rate(has, D.enchant), again = C.rate(has, { '물오른 손길': { more: D.enchant['물오른 손길'].more } }, 'more');
     const time = sk.time + (o.hearth ? .055 : 0);
-    const sec = Math.ceil(p.sec * (1 - time) * (1 - .05 * kinds) * (o.thirst ? .955 : 1) * (1 - (o.bookTime || 0) / 100) - 1e-9);
+    const sec = Math.max(5, Math.ceil(p.sec * (1 - time) * (1 - .05 * kinds) * (o.thirst ? .955 : 1) * (1 - (o.bookTime || 0) / 100) - 1e-9) * (1 - 10 * en('물오른 손길'))); // 초 단위 올림은 인챈트 전 시간에만
     const base = o.burnt && o.burnt[t] != null ? o.burnt[t] / 100 : D.grade.burnt;
     const burnt = base * (1 - .1 * kinds);
     let n, a, r;
@@ -43,22 +45,30 @@
       [n, a, r] = [n * (1 - u) * k, (a * (1 - u) + n * u) * k, (r + a * u) * k];
       const add = .05 * kinds, m = Math.max(0, (n + a - add) / (n + a)); n *= m; a *= m; r = 1 - burnt - n - a;
     }
+    // 장인의 손맛: 희귀가 아닌 요리가 희귀로. 희귀 등급이 없는 1단계 요리는 고급으로. 탄 요리는 그대로라고 본다
+    const fine = en('장인의 손맛');
+    if (fine) { if (p.kind === 's1') [n, a] = [n * (1 - fine), a + n * fine]; else [n, a, r] = [n * (1 - fine), a * (1 - fine), r + (n + a) * fine]; }
     // 축복으로 나온 요리는 타지 않고, 탄 요리는 2개가 되지 않는다
-    const twin = o.twin ? D.twin[t] : 0, bless = Math.min(1, kn[0] / 100 * (o.fever ? 1.2 : 1)), good = 1 - burnt;
-    const each = 1 + twin + bless / good;
+    const twin = o.twin ? D.twin[t] : 0, bless = (kn[0] / 100 + en('풍요의 부름')) * (o.fever ? 1.2 : 1), good = 1 - burnt;
+    const extra = again('물오른 손길'); // 콤보가 가득 찼을 때 재료를 한 번 더 써서 같은 등급을 하나 더. 축복과 경험치는 안 붙는다
+    const each = 1 + twin + bless / good + extra;
     const asked = o.sell ? o.sell(p.name) : null, sell = asked === false ? null : asked || p.price; // false: 그곳에서 팔 수 없음
-    const mean = sell && [n, a, r].every((x, i) => x < 1e-9 || sell[i] > 0) ? [n, a, r].reduce((s, v, i) => s + (v ? v * sell[i] : 0), 0) : null;
+    // grade를 주면 나온 것이 모두 그 등급이라고 치고 판다 (탄 요리도 없다고 본다). 나올 수 없는 등급이면 none
+    const g = o.grade ?? null, none = g != null && !([n, a, r][g] > 1e-9);
+    const mean = none || !sell ? null : g != null ? (sell[g] > 0 ? sell[g] : null) : [n, a, r].every((x, i) => x < 1e-9 || sell[i] > 0) ? [n, a, r].reduce((s, v, i) => s + (v ? v * sell[i] : 0), 0) : null;
     let save = Math.min(1, sk.save + (o.gourmet ? .16 : 0)), made = 3600 / sec * (+o.stands > 0 ? +o.stands : stands(o.lv)), use = 1 - save;
+    const plain = made, pot = en('두 개의 냄비'); made = plain * (1 + pot); // 대기열의 같은 요리 하나가 함께 완성
     if (o.skills && kn[1]) { // 두 기술을 같이 쓰고, 마나 자연 회복(분당 3)으로 되는 만큼만
-      const up = kn[3] / Math.max(kn[4], 2 * kn[7] / 3 * 60), fast = made * (1 + kn[5] / 100 * (kn[6] - 1)) / (1 - kn[1] / 100);
+      const up = kn[3] / Math.max(kn[4], 2 * kn[7] / 3 * 60), fast = plain * (1 + (kn[5] / 100 + en('풍요의 선물')) * (kn[6] - 1) + pot) / (1 - kn[1] / 100 - en('번개 조리'));
       const total = made * (1 - up) + fast * up;
       use = (made * (1 - up) * (1 - save) + fast * up * (1 - save) * (1 - kn[2] / 100)) / total; made = total;
     }
+    use += extra * good; // 하나 더 만든 요리의 재료. 손실 방지는 없다고 본다
     const c = cost(p, o), potion = (o.hearth ? 6 * o.hearthCost : 0) + (o.gourmet ? 6 * o.gourmetCost : 0);
-    const out = 1 + twin * good + bless;
-    const res = { sec, made, kinds, out, dist: [n, a, r, burnt], cost: c, spend: c.value == null ? null : c.value * use, exp: D.expPer[p.kind] * out };
+    const out = 1 + (twin + extra) * good + bless;
+    const res = { sec, made, kinds, out, none, dist: [n, a, r, burnt], cost: c, spend: c.value == null ? null : c.value * use, exp: D.expPer[p.kind] * (out - extra * good), handy: en('춤추는 칼날') };
     if (mean != null) {
-      res.revenue = mean * each + burnt * D.burntPrice;
+      res.revenue = g != null ? mean * out : mean * each + burnt * D.burntPrice;
       res.maxCost = (res.revenue - potion / made) / use;
       if (res.spend != null) { res.per = res.revenue - res.spend - potion / made; res.hour = res.per * made; }
     }

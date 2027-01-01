@@ -582,6 +582,10 @@ h2,.setup h2,.head h2{font-size:14px}th,td{height:34px}#trendTable td{height:42p
 .feed{flex-wrap:nowrap}.feed::before{position:static;margin:0;display:block}
 /* 희귀만 본다: 등급 고르기는 숨긴다 */
 .basis[aria-label="등급"]{display:none}
+#tab-profit .basis:has(+.basis){margin-right:0}
+/* 커스텀 인챈트 칸: 이름과 단계를 한 줄에 */
+.setup .en{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:4px 6px;font-size:13px;padding:4px 0}.setup .en>span{grid-column:1/-1;color:var(--muted)}.setup .en select{width:100%;min-width:0}.setup .en select:disabled{opacity:.45}#enchNote:empty{display:none}
+.grid.ench td{height:auto;padding-top:5px;padding-bottom:5px}.grid.ench td .muted{font-size:11px;white-space:normal}
 .tile .one{display:flex;align-items:baseline;gap:4px}.tile .one em{font-style:normal;font-size:20px;font-weight:600;letter-spacing:-.02em}.tile .one small{margin:0;font-size:11px;color:var(--muted)}.tile .one .tag{margin-left:auto;align-self:center}
 .tile .meter{display:block;height:4px;border-radius:99px;background:color-mix(in srgb,var(--text) 8%,transparent);overflow:hidden;margin-top:4px}.tile .meter s{display:block;height:100%;border-radius:99px;background:var(--ink)}
 :root[data-theme=dark] .tile .meter s{background:var(--accent)}
@@ -656,7 +660,7 @@ kbd{padding:1px 6px;border:1px solid var(--line);border-radius:5px;background:va
 @keyframes cmdDim{from{opacity:0}}
 @keyframes cmdIn{from{opacity:0;transform:translateY(-10px) scale(.96)}}
 @media(max-width:800px){.tools .find kbd{display:none}.tick .lab{display:none}.isle{top:8px;font-size:12px}}
-@media(prefers-reduced-motion:reduce){.tick .run{animation:none}.tick .belt{overflow-x:auto}.isle,.isle span,.cmd,.cmd-box,.rail #bell svg{transition:none;animation:none}}
+@media(prefers-reduced-motion:reduce){.tick .run{animation:none}.tick .belt{overflow-x:auto;scrollbar-width:none}.isle,.isle span,.cmd,.cmd-box,.rail #bell svg{transition:none;animation:none}}
 
 /* 밝게 · 어둡게 단추는 오른쪽 위 */
 .tools #theme{display:grid;place-items:center;flex:none;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:var(--card);box-shadow:var(--shadow);color:var(--text);cursor:pointer;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
@@ -723,7 +727,7 @@ th,td{height:29px}#trendTable td{height:30px}
   .app{height:100dvh;padding-top:10px;padding-bottom:10px}
   .rail{height:100%}
   .stage{display:flex;flex-direction:column;height:100%;min-height:0}
-  .top{position:static;margin:0;padding:0;flex:none}.title,.stage>.tick{flex:none}
+  .top{position:static;margin:0;padding:0;flex:none}.top::before{display:none}.title,.stage>.tick{flex:none}
   .page{flex:1;min-height:0;align-items:stretch;gap:12px}
   .page>main,.page>aside.setup{min-height:0;height:100%}
   .page>aside.setup{position:static;overflow:hidden auto;max-height:none}
@@ -800,7 +804,7 @@ td.win{font-weight:700;color:var(--ink)}td.g0,td.g1,td.g2{color:var(--muted)}td.
 <main>
   <section id="tab-profit" class="split">
     <div class="card">
-      <div class="head"><h2 id="profitTitle"></h2><div class="basis" role="group" aria-label="순수익 기준"><button data-basis="live"></button><button data-basis="flea"></button></div><span id="profitNote" class="muted"></span></div>
+      <div class="head"><h2 id="profitTitle"></h2><div class="basis" role="group" aria-label="순수익 기준"><button data-basis="live"></button><button data-basis="flea"></button></div><div class="basis" role="group" aria-label="완성품 별 기준"><button data-want="-1">전부</button><button data-want="0">무별</button><button data-want="1">은별</button><button data-want="2">금별</button></div><span id="profitNote" class="muted"></span></div>
       <p id="warn" class="warn"></p>
       <div class="scroll"><table id="profitTable"></table></div>
     </div>
@@ -968,6 +972,7 @@ td.win{font-weight:700;color:var(--ink)}td.g0,td.g1,td.g2{color:var(--muted)}td.
   <label><span id="toolName"></span> <select id="plus"></select></label>
   <label><span id="standName">제작대 수</span><input id="stands" type="number" min="1" max="64" inputmode="numeric" title="비우면 숙련도 기준"></label>
   <div id="fields" class="fields"></div>
+  <details id="ench" open><summary>커스텀 인챈트</summary><div class="more" id="enchBox"></div></details>
   <details id="subs" open><summary id="subsTitle"></summary><div class="more" id="subsBox"></div></details>
   <details id="more"><summary>자세한 설정</summary><div class="more"><label><span>플리마켓 수수료 <span class="unit">%</span></span><input id="fee" type="number" min="0" max="3" step="0.5"></label><div id="moreFields" class="fields"></div><button id="reset" class="plain">처음 값으로</button></div></details>
 </aside>
@@ -1032,6 +1037,13 @@ td.win{font-weight:700;color:var(--ink)}td.g0,td.g1,td.g2{color:var(--muted)}td.
     expPer: { vanilla: 193, normal: 540 },
     stands: [[30, 8], [20, 4], [10, 3], [5, 2], [1, 1]],
     twin: [0, .065, .065, .065, .135],
+    // 막자 커스텀 인챈트: 이름 → [설명, I~V 수치 %]. special은 특수 칸(+18) 전용, skill은 기술을 쓰는 동안만
+    enchant: {
+      '지혜의 부름': { text: '토트의 축복 확률', v: [.6, 1.6, 3.1, 5.9, 11] }, '지혜의 선물': { text: '제조 시간 감소', v: [.6, 1.7, 3.4, 6.3, 11.2] },
+      '멈추지 않는 증류': { text: '콤보마다 제조 시간 감소', v: [.07, .19, .38, .69, 1.25] }, '고운 가루': { text: '즉시 완성 확률', v: [.6, 1.7, 3.4, 6.3, 11.2] },
+      '영롱한 빛깔': { text: '희귀 비약 1개 더', v: [1, 2.7, 5.2, 8.8, 12] }, '현자의 깨달음': { text: '현자의 돌 쓰는 동안 시간 감소', v: [3, 8.5, 16, 30, 45], skill: 'stone' },
+      '쌍둥이 플라스크': { text: '같은 비약 1병 함께 완성', v: [.4, 1.1, 3, 6.5, 14], special: true },
+    },
     // 등급 확률은 비공개라 이미지 4종(이슬 · 산들바람 · 볼칸 · 제련)에서 추정. 위키의 "Lv60 · 20강 희귀 32.6%"와 일치
     grade: { high: .27339, rare: .0803, toRare: [0, .13225, .0842, .09322, .23902] },
     thothRare: .455, thothCost: 166,
@@ -1052,6 +1064,16 @@ td.win{font-weight:700;color:var(--ink)}td.g0,td.g1,td.g2{color:var(--muted)}td.
   const D = root.ALCH;
   const tier = lv => lv >= 30 ? 4 : lv >= 20 ? 3 : lv >= 10 ? 2 : 1;
   const stands = lv => D.stands.find(s => lv >= s[0])[1];
+
+  // 커스텀 인챈트. list: 칸마다 '이름:단계'(빈 칸은 ''). 칸은 도구 강화 +5 · +10 · +15, 특수 칸은 +18에서 열린다
+  // 같은 효과는 한 도구에 하나만 붙는다. 돌려주는 값은 {이름: 단계}
+  const SLOT = [5, 10, 15, 18];
+  function enchant(list, plus, table) {
+    const on = {};
+    (list || []).forEach((x, i) => { const [n, l] = String(x).split(':'), e = table[n]; if (e && plus >= SLOT[i] && !!e.special === (i === 3) && +l >= 1 && +l <= 5 && !on[n]) on[n] = +l; });
+    return on;
+  }
+  const rate = (on, table, k = 'v') => n => on[n] ? table[n][k][on[n] - 1] / 100 : 0;
 
   // 숙련도 효과: 위키의 "한 레벨마다 붙는 값" 표를 누적
   function skill(lv) {
@@ -1105,21 +1127,29 @@ td.win{font-weight:700;color:var(--ink)}td.g0,td.g1,td.g2{color:var(--muted)}td.
     if (o.powder && p.wood && p.name !== '활력') kinds++;
     if (o.powder && p.ore && oreMode(p, o) === '순수한') kinds++;
     const thoth = !!o.thoth && !sure;
-    const sec = Math.ceil(D.seconds[p.kind] * (1 - sk.time) * (1 - .05 * kinds) * (o.thirst ? .955 : 1) * (1 - (o.bookTime || 0) / 100) - 1e-9);
-    const made = 3600 / sec * (+o.stands > 0 ? +o.stands : stands(o.lv)); // 제작대 수를 직접 넣었으면 그 수로
+    // enchOn을 주면 칸과 상관없이 그 인챈트가 붙은 것으로 본다 (비교표). 콤보는 늘 10으로 가득 찼다고 본다
+    const en = rate(o.enchOn || enchant(o.ench, o.plus, D.enchant), D.enchant);
+    // 초 단위 올림은 인챈트 전 시간에만 한다. 인챈트까지 올림하면 낮은 단계의 효과가 0으로 사라진다
+    const long = Math.ceil(D.seconds[p.kind] * (1 - sk.time) * (1 - .05 * kinds) * (o.thirst ? .955 : 1) * (1 - (o.bookTime || 0) / 100) - 1e-9) * (1 - en('지혜의 선물')) * (1 - 10 * en('멈추지 않는 증류'));
+    const sec = Math.max(5, long), up = o.stone && pe[3] ? pe[4] / Math.max(pe[5], pe[7] / 3 * 60) : 0; // up: 현자의 돌이 켜져 있는 시간 비율. 마나 자연 회복(분당 3)으로 쓸 수 있는 만큼만
+    const fast = Math.max(5, long * (1 - en('현자의 깨달음'))), calm = (1 - up) / sec, quick = up / fast;
+    // 바로 완성된 비약은 시간이 안 들고, 쌍둥이 플라스크는 대기열의 한 병을 함께 끝낸다
+    const made = 3600 * (calm + quick) / (1 - en('고운 가루')) * (1 + en('쌍둥이 플라스크')) * (+o.stands > 0 ? +o.stands : stands(o.lv)); // 제작대 수를 직접 넣었으면 그 수로
     const add = .05 * kinds + (thoth ? D.thothRare : 0);
     let dist = grades(p, o, sk, add, 0);
-    if (o.stone && pe[3] && !sure) { // 마나 자연 회복(분당 3)으로 쓸 수 있는 만큼만
-      const up = pe[4] / Math.max(pe[5], pe[7] / 3 * 60), on = grades(p, o, sk, add, pe[3] / 100);
-      dist = dist.map((x, i) => x * (1 - up) + on[i] * up);
+    if (up && !sure) {
+      const on = grades(p, o, sk, add, pe[3] / 100), part = quick / (calm + quick); // 만든 것 중 현자의 돌이 켜져 있을 때 만든 비율
+      dist = dist.map((x, i) => x * (1 - part) + on[i] * part);
     }
-    const twin = o.twin ? D.twin[t] : 0, bless = Math.min(1, pe[1] / 100 * (o.fever ? 1.2 : 1));
-    const out = 1 + twin + bless;
+    const twin = o.twin ? D.twin[t] : 0, bless = (pe[1] / 100 + en('지혜의 부름')) * (o.fever ? 1.2 : 1);
+    const glow = dist[2] * en('영롱한 빛깔'), out = 1 + twin + bless + glow; // glow: 희귀가 나올 때 하나 더
     const asked = o.sell ? o.sell(p.name) : null, sell = asked === false ? null : asked || p.price; // false: 그곳에서 팔 수 없음
     const c = cost(p, o), save = Math.min(1, sk.save + (o.bookSave || 0) / 100);
-    const avg = sell && dist.every((x, i) => x < 1e-9 || sell[i] > 0) ? sell.reduce((s, v, i) => s + v * dist[i], 0) : null;
+    // grade(0 일반, 1 고급, 2 희귀)를 주면 나온 것이 모두 그 등급이라고 치고 판다. 나올 수 없는 등급이면 none
+    const g = o.grade ?? null, none = g != null && !(dist[g] > 1e-9);
+    const avg = none || !sell ? null : g != null ? (sell[g] > 0 ? sell[g] : null) : dist.every((x, i) => x < 1e-9 || sell[i] > 0) ? (sell.reduce((s, v, i) => s + v * dist[i], 0) * (1 + twin + bless) + (glow && sell[2] * glow)) / out : null;
     const thothHour = thoth ? 6 * (o.thothCost == null ? D.thothCost : o.thothCost) : 0;
-    const res = { sec, made, kinds, out, dist, avg, cost: c, spend: c.value == null ? null : c.value * (1 - save), sure, thoth, thothHour,
+    const res = { sec, made, kinds, out, dist, none, avg, cost: c, spend: c.value == null ? null : c.value * (1 - save), sure, thoth, thothHour,
       exp: D.expPer[p.kind] * (1 + twin + bless) };
     if (avg != null) {
       res.revenue = avg * out;
@@ -1214,11 +1244,11 @@ td.win{font-weight:700;color:var(--ink)}td.g0,td.g1,td.g2{color:var(--muted)}td.
   const SLOTS = [[60, 9], [55, 8], [50, 7], [40, 6], [30, 5], [20, 4], [5, 3], [1, 2]], PER_JOB = [0, 1, 3, 4, 6];
   const PREP = [0, [1.5, 1], [1.38, 2], [1.16, 3], [.75, 4]]; // 차수별 손질 · 분쇄: [한 개 초, 한 번에 개수]
   function timing(r, lv, stands, count) {
-    const each = 3600 * stands / r.made, slots = SLOTS.find(x => lv >= x[0])[1] * PER_JOB[tier(lv)], [sec, batch] = PREP[tier(lv)], pieces = count * (r.kinds || 0);
+    const each = 3600 * stands / r.made, slots = SLOTS.find(x => lv >= x[0])[1] * PER_JOB[tier(lv)], [slow, batch] = PREP[tier(lv)], sec = slow * (1 - (r.handy || 0)), pieces = count * (r.kinds || 0);
     return { each, total: Math.ceil(count / stands) * each, full: slots * stands, fullSec: slots * each, hour: Math.floor(3600 / each) * stands,
       pieces, prepMin: Math.ceil(pieces / batch) * sec, prepMax: pieces * sec };
   }
-  root.Calc = { timing, tier, stands, skill, cost, oreMode, profit, enhanceStep, enhanceCost, enhanceGuard, enhanceGuardPlan, enhanceLuck, ESSENCE, levelPlan };
+  root.Calc = { SLOT, enchant, rate, timing, tier, stands, skill, cost, oreMode, profit, enhanceStep, enhanceCost, enhanceGuard, enhanceGuardPlan, enhanceLuck, ESSENCE, levelPlan };
 })(typeof window === 'undefined' ? globalThis : window);
 </script>
 <script>
@@ -1259,6 +1289,13 @@ td.win{font-weight:700;color:var(--ink)}td.g0,td.g1,td.g2{color:var(--muted)}td.
     exp: [1021, 1032, 1058, 1104, 1178, 1285, 1431, 1622, 1865, 28201, 32942, 38592, 45231, 52938, 59330, 66494, 74523, 83521, 93605, 364195, 396763, 431966, 469976, 510967, 555120, 605746, 660458, 719499, 783109, 2302140, 2532009, 2777405, 3038863, 3316921, 3612121, 3925007, 4256126, 4606028, 4975264, 5364391, 5796482, 6253193, 6735402, 7244002, 7779908, 8344051, 8937385, 9560884, 10215543, 10902378, 11622428, 12376754, 13166442, 13992601, 14856365, 15758895, 16701377, 17685024, 18711077],
     expPer: { vanilla: 74, s1: 210, s2: 420, s3: 420, drink: 210 },
     stands: [[30, 7], [20, 4], [10, 3], [5, 2], [1, 1]],
+    // 식칼 커스텀 인챈트: 이름 → [설명, I~V 수치 %]. more는 콤보가 가득 찼을 때 1개 더 만들 확률
+    enchant: {
+      '풍요의 부름': { text: '데메테르의 축복 확률', v: [.45, 1.3, 2.7, 5.5, 9.5] }, '풍요의 선물': { text: '연회 준비 중 함께 완성', v: [1.5, 4.1, 9, 19, 32], skill: 'skills' },
+      '물오른 손길': { text: '콤보마다 시간 감소, 가득 차면 1개 더', v: [.05, .13, .27, .48, .9], more: [2, 7, 12, 25, 48] }, '장인의 손맛': { text: '희귀로 완성될 확률', v: [4.6, 13, 20.5, 40, 89] },
+      '번개 조리': { text: '즉시 완성 중 바로 완성', v: [2.6, 7, 11.5, 18, 28.5], skill: 'skills' }, '춤추는 칼날': { text: '손질 시간 감소', v: [2, 4, 7, 10, 14], hand: true },
+      '두 개의 냄비': { text: '같은 요리 1개 함께 완성', v: [.4, 1.1, 3, 6.5, 14], special: true },
+    },
     twin: [0, .076, .141, .141, .141],
     grade: { normal: .60, high: .25, rare: .05, burnt: .10 }, burntPrice: 2,
     // 재료값을 넣지 않았을 때 쓰는 하한값: 어부 · 농부가 자기 상점에 팔 때 받는 값
@@ -1302,8 +1339,10 @@ td.win{font-weight:700;color:var(--ink)}td.g0,td.g1,td.g2{color:var(--muted)}td.
     if (o.lv < p.lv) return { locked: true };
     const sk = skill(o.lv), t = C.tier(o.lv), kn = D.knife[o.plus];
     const kinds = o.prep ? p.crops.length + (p.fish.length && rareFish(p, o) ? 1 : 0) : 0;
+    // enchOn을 주면 칸과 상관없이 그 인챈트가 붙은 것으로 본다 (비교표). 콤보는 늘 10으로 가득 찼다고 본다
+    const has = o.enchOn || C.enchant(o.ench, o.plus, D.enchant), en = C.rate(has, D.enchant), again = C.rate(has, { '물오른 손길': { more: D.enchant['물오른 손길'].more } }, 'more');
     const time = sk.time + (o.hearth ? .055 : 0);
-    const sec = Math.ceil(p.sec * (1 - time) * (1 - .05 * kinds) * (o.thirst ? .955 : 1) * (1 - (o.bookTime || 0) / 100) - 1e-9);
+    const sec = Math.max(5, Math.ceil(p.sec * (1 - time) * (1 - .05 * kinds) * (o.thirst ? .955 : 1) * (1 - (o.bookTime || 0) / 100) - 1e-9) * (1 - 10 * en('물오른 손길'))); // 초 단위 올림은 인챈트 전 시간에만
     const base = o.burnt && o.burnt[t] != null ? o.burnt[t] / 100 : D.grade.burnt;
     const burnt = base * (1 - .1 * kinds);
     let n, a, r;
@@ -1314,22 +1353,30 @@ td.win{font-weight:700;color:var(--ink)}td.g0,td.g1,td.g2{color:var(--muted)}td.
       [n, a, r] = [n * (1 - u) * k, (a * (1 - u) + n * u) * k, (r + a * u) * k];
       const add = .05 * kinds, m = Math.max(0, (n + a - add) / (n + a)); n *= m; a *= m; r = 1 - burnt - n - a;
     }
+    // 장인의 손맛: 희귀가 아닌 요리가 희귀로. 희귀 등급이 없는 1단계 요리는 고급으로. 탄 요리는 그대로라고 본다
+    const fine = en('장인의 손맛');
+    if (fine) { if (p.kind === 's1') [n, a] = [n * (1 - fine), a + n * fine]; else [n, a, r] = [n * (1 - fine), a * (1 - fine), r + (n + a) * fine]; }
     // 축복으로 나온 요리는 타지 않고, 탄 요리는 2개가 되지 않는다
-    const twin = o.twin ? D.twin[t] : 0, bless = Math.min(1, kn[0] / 100 * (o.fever ? 1.2 : 1)), good = 1 - burnt;
-    const each = 1 + twin + bless / good;
+    const twin = o.twin ? D.twin[t] : 0, bless = (kn[0] / 100 + en('풍요의 부름')) * (o.fever ? 1.2 : 1), good = 1 - burnt;
+    const extra = again('물오른 손길'); // 콤보가 가득 찼을 때 재료를 한 번 더 써서 같은 등급을 하나 더. 축복과 경험치는 안 붙는다
+    const each = 1 + twin + bless / good + extra;
     const asked = o.sell ? o.sell(p.name) : null, sell = asked === false ? null : asked || p.price; // false: 그곳에서 팔 수 없음
-    const mean = sell && [n, a, r].every((x, i) => x < 1e-9 || sell[i] > 0) ? [n, a, r].reduce((s, v, i) => s + (v ? v * sell[i] : 0), 0) : null;
+    // grade를 주면 나온 것이 모두 그 등급이라고 치고 판다 (탄 요리도 없다고 본다). 나올 수 없는 등급이면 none
+    const g = o.grade ?? null, none = g != null && !([n, a, r][g] > 1e-9);
+    const mean = none || !sell ? null : g != null ? (sell[g] > 0 ? sell[g] : null) : [n, a, r].every((x, i) => x < 1e-9 || sell[i] > 0) ? [n, a, r].reduce((s, v, i) => s + (v ? v * sell[i] : 0), 0) : null;
     let save = Math.min(1, sk.save + (o.gourmet ? .16 : 0)), made = 3600 / sec * (+o.stands > 0 ? +o.stands : stands(o.lv)), use = 1 - save;
+    const plain = made, pot = en('두 개의 냄비'); made = plain * (1 + pot); // 대기열의 같은 요리 하나가 함께 완성
     if (o.skills && kn[1]) { // 두 기술을 같이 쓰고, 마나 자연 회복(분당 3)으로 되는 만큼만
-      const up = kn[3] / Math.max(kn[4], 2 * kn[7] / 3 * 60), fast = made * (1 + kn[5] / 100 * (kn[6] - 1)) / (1 - kn[1] / 100);
+      const up = kn[3] / Math.max(kn[4], 2 * kn[7] / 3 * 60), fast = plain * (1 + (kn[5] / 100 + en('풍요의 선물')) * (kn[6] - 1) + pot) / (1 - kn[1] / 100 - en('번개 조리'));
       const total = made * (1 - up) + fast * up;
       use = (made * (1 - up) * (1 - save) + fast * up * (1 - save) * (1 - kn[2] / 100)) / total; made = total;
     }
+    use += extra * good; // 하나 더 만든 요리의 재료. 손실 방지는 없다고 본다
     const c = cost(p, o), potion = (o.hearth ? 6 * o.hearthCost : 0) + (o.gourmet ? 6 * o.gourmetCost : 0);
-    const out = 1 + twin * good + bless;
-    const res = { sec, made, kinds, out, dist: [n, a, r, burnt], cost: c, spend: c.value == null ? null : c.value * use, exp: D.expPer[p.kind] * out };
+    const out = 1 + (twin + extra) * good + bless;
+    const res = { sec, made, kinds, out, none, dist: [n, a, r, burnt], cost: c, spend: c.value == null ? null : c.value * use, exp: D.expPer[p.kind] * (out - extra * good), handy: en('춤추는 칼날') };
     if (mean != null) {
-      res.revenue = mean * each + burnt * D.burntPrice;
+      res.revenue = g != null ? mean * out : mean * each + burnt * D.burntPrice;
       res.maxCost = (res.revenue - potion / made) / use;
       if (res.spend != null) { res.per = res.revenue - res.spend - potion / made; res.hour = res.per * made; }
     }
@@ -1440,7 +1487,7 @@ window.ICONS = {
     alchemist: {
       name: '연금술사', key: 'girin-alchemist', shopId: 'ALCHEMIST_SHOP', subs: D.vanilla, items: D.potions, first: '산들바람',
       prepWord: '분쇄', piece: '원소의 조각', soul: '토트의 영혼석', tool: '막자', thing: '비약', unit: '병', stand: '연금대', icon: 'gf_elixir_', full: p => p.name + '의 비약', live: n => n.replace('의 비약', ''),
-      calc: Calc, exp: D.exp, grades: ['일반', '고급', '희귀'], gradeNote: r => r.sure ? '' : ' (추정)',
+      calc: Calc, enchant: D.enchant, exp: D.exp, grades: ['일반', '고급', '희귀'], gradeNote: r => r.sure ? '' : ' (추정)',
       fields: [chk('powder', '가루 사용'), chk('thoth', '희귀 토트의 비약'), chk('stone', '현자의 돌', true),
         chk('twin', '확률로 2병 (12/28 추가)', true, true), chk('thirst', '갈증 100% (시간 -4.5%)', true), chk('fever', '피버 타임 20~23시 (축복 1.2배)', true),
         pick('ore', '광물 등급', ['순수한', '연금된', '강화된'], true),
@@ -1455,7 +1502,9 @@ window.ICONS = {
       recipeHead: ['재료 (모두 물병 1 추가)', '희귀 확정', '효과'],
       recipe: p => [[p.wood && `${p.wood} 심재 ${p.woodN}`, p.ore && `순수한 ${p.ore} ${p.oreN}` + (p.pureOnly ? '' : ` (연금된 ${p.oreN * 3}${p.midOnly ? '' : `, 강화된 ${p.oreN * 6}`})`), sum(p.extra)].filter(Boolean).join(', '), p.sure ? '순수한 광물' : '-', p.effect],
       trade: { name: '약초', rare: '3,213쿠키이고 종류마다 2상자', rows: [['2종, 일반 3 · 고급 1상자', 4200], ['4종, 일반 6 · 고급 1상자', 13440], ['6종, 일반 7 · 고급 1상자', 22680], ['7종, 일반 12 · 고급 3상자', 52920]] },
-      rules: ['한 병 시간은 초 단위 올림. 연금대를 안 쉬고 돌렸을 때 기준.',
+      rules: ['별 기준: 전부는 나올 확률대로 섞은 평균. 무별, 은별, 금별은 나온 것이 모두 그 별이라고 치고 판 값이라 실제로는 이보다 섞여서 나옴.',
+        '커스텀 인챈트: 콤보는 늘 10으로 가득 찼다고 봄. 줄어든 시간은 초 단위로 올림하지 않음. 피버 타임 1.2배는 지혜의 부름까지 더한 축복 확률에 곱함. 지혜의 선물과 콤보는 다른 시간 감소와 곱하고, 함께 완성된 비약에도 2병과 축복이 붙는다고 가정.',
+        '한 병 시간은 초 단위 올림. 연금대를 안 쉬고 돌렸을 때 기준.',
         '순수한 광물만 넣으면 희귀 확정인 비약이 9종. 이건 토트의 비약 안 쓰는 걸로 계산.',
         '나머지 비약 등급 확률은 비공개라 12/26 수익표에서 역산. 풍요 · 화덕 · 활력도 같은 확률로 가정.',
         '재료비는 거래소 평균. 뼛가루 · 물병 같은 부재료는 0쿠키. 1월 1일 시세 초기화 뒤 아직 시세가 없는 심재 · 광물은 상점가의 1.5배로 어림.',
@@ -1469,7 +1518,7 @@ window.ICONS = {
     cook: {
       name: '요리사', key: 'girin-cook', shopId: 'COOK_SHOP', subs: uniq(K.dishes.flatMap(d => d.vanilla.map(x => x[0]))), items: K.dishes, first: '쑤기미 매운탕',
       prepWord: '손질', piece: '미식의 조각', soul: '데메테르의 영혼석', tool: '식칼', thing: '요리', unit: '개', stand: '조리대', icon: 'gf_dish_', full: p => p.name, live: n => n,
-      calc: CookCalc, exp: K.exp, grades: ['일반', '고급', '희귀', '탄 요리'], gradeNote: () => '',
+      calc: CookCalc, enchant: K.enchant, exp: K.exp, grades: ['일반', '고급', '희귀', '탄 요리'], gradeNote: () => '',
       fields: [chk('prep', '재료 손질'), chk('hearth', '화덕의 비약'), chk('gourmet', '미식의 비약'), avg('fishAvg', '희귀 물고기 1개 값'), avg('cropAvg', '희귀 작물 1개 값'), chk('skills', '즉시 완성 + 연회 준비', true), pick('fish1', '1단계 물고기', ['희귀', '고급'], true),
         chk('twin', '확률로 2개 (12/28 추가)', true, true), chk('thirst', '갈증 100% (시간 -4.5%)', true), chk('fever', '피버 타임 20~23시 (축복 1.2배)', true),
         was(84, val('hearthCost', '화덕의 비약 값', 113, null, '쿠키')),
@@ -1497,13 +1546,15 @@ window.ICONS = {
       recipeHead: ['물고기', '농부 작물', '바닐라 작물', '재료 계절'],
       recipe: p => [sum(p.fish) || '-', sum(p.crops) || '-', sum(p.vanilla), p.season],
       trade: { name: '향신료', rare: '2,289쿠키이고 종류마다 4상자', rows: [['1종, 일반 7 · 고급 2상자', 4290], ['2종, 일반 16 · 고급 4상자', 18720], ['3종, 일반 16 · 고급 4상자', 28080], ['4종, 일반 21 · 고급 5상자', 48360]] },
-      rules: ['한 개 시간은 초 단위 올림. 조리대를 안 쉬고 돌렸을 때 기준.',
+      rules: ['별 기준: 전부는 나올 확률대로 섞은 평균. 무별, 은별, 금별은 나온 것이 모두 그 별이라고 치고 판 값이라 실제로는 이보다 섞여서 나옴.',
+        '커스텀 인챈트: 콤보는 늘 10으로 가득 찼다고 봄. 줄어든 시간은 초 단위로 올림하지 않음. 물오른 손길로 1개 더 만들면 재료도 한 번 더 들고 축복, 경험치, 재료 손실 방지는 안 붙음. 장인의 손맛은 탄 요리를 못 살린다고 가정. 피버 타임 1.2배는 풍요의 부름까지 더한 축복 확률에 곱함.',
+        '한 개 시간은 초 단위 올림. 조리대를 안 쉬고 돌렸을 때 기준.',
         '등급 확률은 위키 값 (처음 일반 60 · 고급 25 · 희귀 5 · 탄 요리 10%).',
         '재료값은 거래소 평균. 1월 1일 시세 초기화 뒤 아직 시세가 없으면 희귀 작물 16, 희귀 물고기 33쿠키로 어림 (초기화 직전 평균).',
         '차수가 오르면 탄 요리가 준다는데 수치가 비공개라 전부 10%로 계산. 직접 세어 본 값이 있으면 "자세한 설정"에서 변경.',
         '손질은 희귀 물고기, 작물만 가능. 종류마다 희귀 +5%p, 시간 -5%, 탄 요리 10% 감소.',
         '1단계 요리는 희귀 물고기 넣으면 고급, 고급 물고기 넣으면 일반.',
-        '즉시 완성, 연회 준비는 마나 자연 회복(분당 3)으로 같이 쓸 수 있는 만큼만 반영. 연회 준비는 최대 개수가 다 끝난다고 가정.',
+        '즉시 완성, 연회 준비는 마나 자연 회복(분당 3)으로 같이 쓸 수 있는 만큼만 반영. 연회 준비는 방금 끝난 요리까지 세어 최대 개수가 다 끝난다고 가정.',
         '도감, 갈증이 숙련도 효과랑 어떻게 합쳐지는지 비공개라 시간은 곱하고 등급 상승은 더함.'],
       costs: [['조리대 1대 (전직 때 1대 지급)', '10,000'], ['손질대 (전직 때 지급)', '30,000'], ['요리용 식칼 (전직 때 지급)', '2,000'], ['가공대 (최대 1대)', '10,000'], ...shared],
       quest: quest([100, 700, 1800, 4700], [600, 6900, 18000, 47100], [1900, 20900, 54000, 141300], [200, 2100, 5400, 14100]),
@@ -1596,7 +1647,7 @@ window.ICONS = {
       ['어부', '더블 캐치 상한이 50%에서 70%로. 기본 확률과 떡밥 몫은 상한에 안 들어감'],
       ['모든 직업', '커스텀 인챈트 추가. 도구는 +5 · +10 · +15에 일반 칸, +18에 특수 칸이 열림'],
       ['거래소', '심재 · 광물 · 비약 · 작물 · 물고기 시세가 초기화됨. 5건 거래되기 전에는 상점가의 1.5배까지만 올릴 수 있음'],
-    ], note: '커스텀 인챈트 효과는 계산에 들어 있지 않음.' },
+    ], note: '요리사와 연금술사의 커스텀 인챈트 효과는 한눈에 보기에서 골라 계산할 수 있음.' },
     { when: '2026.12.28 17:45', title: '위키에 단계별 표 공개', src: [['도구별 강화 효과', 'https://giraffemc.com/wiki/life/enhance/tool-effects']], rows: [
       ['모든 직업', '강화 1~20강의 피해, 우클릭 시간, 희귀 확률, 기술 지속 시간이 단계마다 공개됨'],
       ['목수', '고다마의 축복 확률이 나무 종류와 강화 단계마다 공개됨'],
@@ -2522,7 +2573,39 @@ window.NEWS = {
   const sellAtShop = n => live[job.shopId] && live[job.shopId][n] || null;
   const sellAtFlea = n => market.sales[n] ? market.sales[n].p.map(v => v && v * (1 - s.fee / 100)) : false;
   const sellers = { live: sellAtShop, flea: sellAtFlea, base: () => null };
-  const opts = extra => Object.assign({}, s, { sell: sellers[s.priceMode] || sellAtShop, market: priceMap() }, job.prepare ? job.prepare(s) : null, extra);
+  const opts = extra => Object.assign({}, s, { sell: sellers[s.priceMode] || sellAtShop, market: priceMap(), grade: s.tab === 'profit' && s.want >= 0 ? s.want : null }, job.prepare ? job.prepare(s) : null, extra);
+
+  const STAR = ['무별', '은별', '금별'], starText = () => s.want >= 0 ? `, 전부 ${STAR[s.want]}로 나왔을 때` : ''; // 완성품 등급 기준
+  // 커스텀 인챈트 칸. 직업을 열 때 한 번 그리고, 그 뒤로는 값과 잠김만 바꾼다 (고르는 중에 초점을 잃지 않게)
+  const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
+  function enchBox() {
+    if (!job.enchant) return;
+    $('enchBox').innerHTML = C.SLOT.map((need, i) => {
+      const names = Object.keys(job.enchant).filter(n => !!job.enchant[n].special === (i === 3)), what = `${i === 3 ? '특수 칸' : `일반 ${i + 1}칸`}`;
+      return `<div class="en" data-slot="${i}"><span>${what} <span class="unit"></span></span><select aria-label="${what} 인챈트"><option value="">없음</option>${names.map(n => `<option value="${n}">${n}</option>`).join('')}</select><select aria-label="${what} 단계">${ROMAN.map((r, k) => `<option value="${k + 1}">${r}</option>`).join('')}</select></div>`;
+    }).join('') + '<p class="muted" id="enchNote"></p>';
+  }
+  function enchFill() {
+    if (!job.enchant) return;
+    const used = s.ench.map(x => x.split(':')[0]), on = C.enchant(s.ench, +s.plus, job.enchant);
+    document.querySelectorAll('#enchBox .en').forEach((row, i) => {
+      const [name, lv] = row.querySelectorAll('select'), [n, l] = s.ench[i].split(':'), lock = +s.plus < C.SLOT[i];
+      name.value = n; if (l) lv.value = l; name.disabled = lock; lv.disabled = lock || !n; row.querySelector('.unit').textContent = lock ? `+${C.SLOT[i]}부터` : '';
+      [...name.options].forEach(o => { o.disabled = !!o.value && o.value !== n && used.includes(o.value); }); // 같은 효과는 하나만 붙는다
+    });
+    const idle = Object.keys(on).filter(n => job.enchant[n].skill && !s[job.enchant[n].skill]);
+    $('enchNote').textContent = idle.length ? `${idle.join(', ')}: 자세한 설정에서 "${job.fields.find(f => f.id === job.enchant[idle[0]].skill).label}"을 켜야 효과가 나옴` : '';
+  }
+  // 인챈트 하나를 더 붙였을 때 1시간 순수익이 얼마나 달라지는지. 칸이 열려 있다고 치고 비교한다
+  function enchTable(p) {
+    const on = C.enchant(s.ench, +s.plus, job.enchant), rest = n => Object.fromEntries(Object.entries(on).filter(x => x[0] !== n)), at = e => job.calc.profit(p, opts({ enchOn: e })).hour;
+    const rows = Object.entries(job.enchant).map(([n, e]) => {
+      const base = at(rest(n)), off = e.skill && (!s[e.skill] || +s.plus < 5);
+      return `<tr><td>${n}${e.special ? ' (특수)' : ''}<div class="muted">${e.text}</div></td>` + (e.hand ? '<td colspan="5" class="muted">손질하는 시간만 줄어듦</td>' : off ? `<td colspan="5" class="muted">${+s.plus < 5 ? `${job.tool} +5부터` : '자세한 설정에서 기술을 켜면 나옴'}</td>` : base == null ? '<td colspan="5" class="muted">-</td>'
+        : ROMAN.map((_, k) => { const d = Math.round(at(Object.assign(rest(n), { [n]: k + 1 })) - base); return `<td class="n ${d ? cls(d) : ''}${on[n] === k + 1 ? ' now' : ''}">${d > 0 ? '+' : ''}${num(d)}</td>`; }).join('')) + '</tr>';
+    }).join('');
+    return `<h2>인챈트별 1시간에 더 버는 쿠키</h2><div class="scrollin"><table class="grid ench"><thead><tr><th></th>${ROMAN.map(r => `<th class="n">${r}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div><p class="muted">지금 설정에 그 인챈트 하나를 붙였을 때의 차이. 칸이 열려 있다고 치고 비교하며, 책과 합성 비용은 안 뺌.</p>`;
+  }
 
   function profitView() {
     const o = opts(), flea = s.priceMode === 'flea';
@@ -2531,8 +2614,9 @@ window.NEWS = {
     rows.sort((a, b) => rank(b) - rank(a));
     const ready = rows.filter(x => x.r.hour != null), win = ready.filter(x => x.r.hour > 0).length;
     $('warn').textContent = job.warn && !ready.length ? job.warn : '';
-    $('profitTitle').textContent = ready.length ? `계산된 ${ready.length}종 중 ${win}종 흑자` : '재료값 넣으면 순수익 나옴';
-    $('profitNote').textContent = `${job.stand} ${standN()}대${+s.stands > 0 ? ' (직접 입력)' : ''}${flea ? `, 수수료 ${s.fee}% 뺌` : s.priceMode === 'base' ? ', 상점 기준가' : live[job.shopId] ? '' : ', 상점 시세 못 받음, 기준가로 계산'}${rows.some(x => x.r.cost && x.r.cost.from === '어림') ? ', 시세 없는 재료는 어림값' : ''}`;
+    $('profitTitle').textContent = ready.length ? `계산된 ${ready.length}종 중 ${win}종 흑자` : rows.some(x => x.r.spend != null) ? (flea ? '플리마켓은 아직 거래가 부족해 계산 못 함' : '이 기준으로 팔 수 있는 게 없음') : '재료값 넣으면 순수익 나옴';
+    $('profitNote').textContent = `${job.stand} ${standN()}대${+s.stands > 0 ? ' (직접 입력)' : ''}${starText()}${flea ? `, 수수료 ${s.fee}% 뺌` : s.priceMode === 'base' ? ', 상점 기준가' : live[job.shopId] ? '' : ', 상점 시세 못 받음, 기준가로 계산'}${rows.some(x => x.r.cost && x.r.cost.from === '어림') ? ', 시세 없는 재료는 어림값' : ''}`;
+    document.querySelectorAll('[data-want]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.want === s.want));
     const wins = k => rows.filter(x => x[k].hour > 0).length;
     document.querySelectorAll('[data-basis]').forEach(b => {
       const mk = b.dataset.basis === 'flea';
@@ -2543,7 +2627,7 @@ window.NEWS = {
       rows.map(({ p, r, shop, mk }) => {
         const name = `<td><div class="name">${icon(p)}<button data-pick="${p.name}">${p.name}</button></div></td>`, on = p.name === s.pick ? ' on' : '';
         if (r.locked) return `<tr class="off${on}" data-pick="${p.name}">${name}<td colspan="8">숙련도 ${p.lv}부터</td></tr>`;
-        const cell = (x, none, main) => `<td class="n ${cls(x.hour)} ${main ? 'big' : ''}">${x.hour == null ? `<span class="muted">${x.revenue == null ? none : '재료값 필요'}</span>` : num(x.hour)}</td>`, day = market.sales[p.name];
+        const cell = (x, none, main) => `<td class="n ${cls(x.hour)} ${main ? 'big' : ''}">${x.hour == null ? `<span class="muted">${x.none ? '안 나옴' : x.revenue == null ? none : '재료값 필요'}</span>` : num(x.hour)}</td>`, day = market.sales[p.name];
         return `<tr class="${on}" data-pick="${p.name}">${name}${cell(shop, '안 삼', !flea)}${cell(mk, '거래 부족', flea)}<td class="n ${cls(r.per)}">${r.per == null ? '-' : one(r.per / r.out)}</td><td class="n opt">${r.revenue == null ? '-' : one(r.revenue / r.out)}</td><td class="n opt">${one(r.cost.value)}</td><td class="n opt">${one(r.maxCost)}</td><td class="n opt">${num(r.made * r.out)}${job.unit}</td><td class="n">${day ? num(day.day) + job.unit : '-'}</td></tr>`;
       }).join('') + '</tbody>';
     detailView();
@@ -2583,13 +2667,14 @@ window.NEWS = {
     const from = costText(c);
     let h = `<div class="name">${icon(p)}${job.full(p)}</div>`;
     if (r.locked) h += `<p>숙련도 ${p.lv}부터 제작 가능</p>`;
-    else h += `<div class="sum ${cls(r.hour)}">${r.hour == null ? '-' : num(r.hour) + '쿠키'}</div><p class="muted">1시간 순수익 (${flea ? `플리마켓, 수수료 ${s.fee}% 뺌` : s.priceMode === 'base' ? '상점 기준가' : '상점'})</p>${flea && fleaSell ? `<p class="muted">서버 전체 하루 거래가 약 ${num(fleaSell.day)}${job.unit}. 1시간에 ${num(r.made * r.out)}${job.unit} 만드니까 ${r.made * r.out > fleaSell.day ? '다 팔리긴 어려움.' : `${one(fleaSell.day / (r.made * r.out))}시간이면 하루 거래량을 넘음.`}</p>` : ''}` + (r.hour == null ? '' : `<table><tbody><tr><td>판매금 (${num(r.made * r.out)}${job.unit})</td><td class="n">${num(r.revenue * r.made)}</td></tr><tr><td>재료비 (${num(r.made)}번)</td><td class="n">${num(-r.spend * r.made || 0)}</td></tr>${(r.revenue - r.spend - r.per) * r.made > .5 ? `<tr><td>마신 비약</td><td class="n">${num(-(r.revenue - r.spend - r.per) * r.made)}</td></tr>` : ''}</tbody></table>`);
+    else h += `<div class="sum ${cls(r.hour)}">${r.hour == null ? '-' : num(r.hour) + '쿠키'}</div><p class="muted">1시간 순수익 (${flea ? `플리마켓, 수수료 ${s.fee}% 뺌` : s.priceMode === 'base' ? '상점 기준가' : '상점'}${starText()})</p>${flea && fleaSell ? `<p class="muted">서버 전체 하루 거래가 약 ${num(fleaSell.day)}${job.unit}. 1시간에 ${num(r.made * r.out)}${job.unit} 만드니까 ${r.made * r.out > fleaSell.day ? '다 팔리긴 어려움.' : `${one(fleaSell.day / (r.made * r.out))}시간이면 하루 거래량을 넘음.`}</p>` : ''}` + (r.hour == null ? '' : `<table><tbody><tr><td>판매금 (${num(r.made * r.out)}${job.unit})</td><td class="n">${num(r.revenue * r.made)}</td></tr><tr><td>재료비 (${num(r.made)}번)</td><td class="n">${num(-r.spend * r.made || 0)}</td></tr>${(r.revenue - r.spend - r.per) * r.made > .5 ? `<tr><td>마신 비약</td><td class="n">${num(-(r.revenue - r.spend - r.per) * r.made)}</td></tr>` : ''}</tbody></table>`);
     // 재료값을 모르면 시간당 순수익 대신 손익분기 재료비를 보여 준다
     const known = c.value != null, show = e => { const x = job.calc.profit(p, opts(e)); return x.locked || x.revenue == null ? ['-', ''] : known ? [num(x.hour), cls(x.hour)] : [one(x.maxCost), '']; };
     const what = known ? '1시간 순수익' : '손익분기 재료비', ups = [...new Set([0, 5, 10, 15, 20, +s.plus])].sort((a, b) => a - b), lvs = [...new Set([1, 10, 20, 30, 40, 50, 60, s.lv])].sort((a, b) => a - b);
     h += `<h2>숙련도와 ${job.tool} 강화별 ${what}</h2><div class="scrollin"><table class="grid"><thead><tr><th></th>${ups.map(u => `<th class="n">${u}강</th>`).join('')}</tr></thead><tbody>` +
       lvs.map(lv => `<tr><td>${lv}</td>${ups.map(u => { const [t, k] = show({ lv, plus: u }); return `<td class="n ${k}${lv === s.lv && u === +s.plus ? ' now' : ''}">${t}</td>`; }).join('')}</tr>`).join('') + '</tbody></table></div>';
     h += `<h2>비약을 먹으면</h2><table><tbody>${job.potions.map(([n, e]) => { const [t, k] = show(e); return `<tr><td>${n}</td><td class="n ${k}">${t}</td></tr>`; }).join('')}</tbody></table>`;
+    if (!r.locked) h += enchTable(p);
     h += `<table><thead><tr><th></th>${job.grades.map(g => `<th class="n">${g}</th>`).join('')}</tr></thead><tbody>
       <tr><td>상점가</td>${job.grades.map((g, i) => `<td class="n">${i === 3 ? COOK.burntPrice : shopSell && shopSell[i] || '-'}</td>`).join('')}</tr>
       <tr><td>플리마켓 시세</td>${job.grades.map((g, i) => `<td class="n">${fleaSell && fleaSell.p[i] || '-'}</td>`).join('')}</tr>
@@ -2701,6 +2786,7 @@ window.NEWS = {
     document.querySelectorAll('button[data-tab][data-kind]').forEach(b => { b.hidden = b.dataset.kind !== (job.gather ? 'gather' : 'craft'); });
     document.body.dataset.kind = job.gather ? 'gather' : 'craft'; document.body.dataset.tab = s.tab;
 
+    enchFill();
     if (!hub) views[s.tab]();
     subsView(); save(job.key, s);
     document.dispatchEvent(new Event('drawn'));
@@ -2732,15 +2818,17 @@ window.NEWS = {
 
   function openJob(name, tab) {
     job = JOBS[name];
-    first = { tab: 'profit', count: 100, lv: 30, plus: 0, priceMode: 'live', fee: 3, pick: job.first, from: 0, to: 10, guard: 'auto', matPiece: '', matSoul: '', matEmerald: '', matStone: '', target: 40, expBonus: 0, stands: '' };
+    first = { tab: 'profit', count: 100, lv: 30, plus: 0, priceMode: 'live', fee: 3, want: -1, pick: job.first, from: 0, to: 10, guard: 'auto', matPiece: '', matSoul: '', matEmerald: '', matStone: '', target: 40, expBonus: 0, stands: '' };
     job.fields.forEach(f => { first[f.id] = f.init; });
     s = Object.assign({}, first, { prices: {} }, read(job.key), { tab: tab || 'profit' });
     if (job.gather ? !['gather', 'enhance'].includes(s.tab) : ['work', 'gather'].includes(s.tab) || s.tab === 'trend' && !job.shopId) s.tab = job.gather ? 'gather' : 'profit'; // 그 직업에 없는 화면이면 첫 화면으로
+    if (![-1, 0, 1, 2].includes(s.want)) s.want = -1;
+    s.ench = C.SLOT.map((_, i) => { const x = Array.isArray(s.ench) ? String(s.ench[i] || '') : '', [n, l] = x.split(':'), e = job.enchant && job.enchant[n]; return e && !!e.special === (i === 3) && +l >= 1 && +l <= 5 ? x : ''; });
     for (const k in s.prices) if (!(s.prices[k] >= 0 && s.prices[k] <= TOP)) delete s.prices[k]; // 전에 저장된 잘못된 값은 버린다
     job.fields.forEach(f => { if (f.was != null && +s[f.id] === f.was) s[f.id] = f.init; }); // 패치 전 기본값
     job.fields.forEach(f => { if (f.type !== 'check' && f.type !== 'select' && !(+s[f.id] >= 0 && +s[f.id] <= (f.max ?? TOP))) s[f.id] = f.init; });
     $('fields').innerHTML = job.fields.filter(f => !f.more).map(fieldHtml).join(''); $('moreFields').innerHTML = job.fields.filter(f => f.more).map(fieldHtml).join('');
-    job.fields.forEach(f => bind(f.id));
+    job.fields.forEach(f => bind(f.id)); enchBox();
     $('toolName').textContent = job.tool;
     $('lvNote').textContent = `숙련도 10 · 20 · 30에서 바로 승급, 축복이랑 ${job.twinWord}로 나온 ${job.thing}도 경험치 준다고 가정.`;
     document.querySelectorAll('.rail [data-job]').forEach(b => b.setAttribute('aria-pressed', b.dataset.job === name));
@@ -2752,6 +2840,11 @@ window.NEWS = {
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { s.tab = b.dataset.tab; delete document.body.dataset.hub; document.dispatchEvent(new Event('hub')); });
   document.addEventListener('hub', () => draw());
   document.querySelectorAll('[data-basis]').forEach(b => { b.onclick = () => { s.priceMode = b.dataset.basis; fill(); draw(); }; });
+  document.querySelectorAll('[data-want]').forEach(b => { b.onclick = () => { s.want = +b.dataset.want; draw(); }; });
+  $('enchBox').addEventListener('change', e => {
+    const row = e.target.closest('.en'), [name, lv] = row.querySelectorAll('select');
+    s.ench = s.ench.map((x, i) => i === +row.dataset.slot ? (name.value ? `${name.value}:${lv.value}` : '') : x); draw();
+  });
   $('profitTable').onclick = e => { const t = e.target.closest('[data-pick]'); if (t) { s.pick = t.dataset.pick; draw(); } };
   $('subsBox').addEventListener('input', e => {
     if (!e.target.dataset.price) return;
@@ -2774,7 +2867,7 @@ window.NEWS = {
     e.preventDefault(); e.target.blur();
     const next = $('detail').querySelectorAll('[data-price]')[i]; if (next) { next.focus(); next.select(); }
   });
-  $('reset').onclick = () => { s = Object.assign({}, first, { prices: s.prices, tab: s.tab }); fill(); draw(); };
+  $('reset').onclick = () => { s = Object.assign({}, first, { ench: ['', '', '', ''], prices: s.prices, tab: s.tab }); fill(); draw(); };
   document.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.replaceWith(document.createElement('i')); }, true);
 
   async function loadShop() {
@@ -3001,6 +3094,13 @@ window.NEWS = {
     strip.innerHTML = `<span class="lab">${SHOP[id] ? '상점 희귀, 기준가 대비' : '거래소, 전날 대비'}</span><div class="belt"><div class="run" style="animation-duration:${rows.length * 3.2}s">${one}${one}</div></div>`;
   }
   strip.addEventListener('click', e => { const b = e.target.closest('[data-to]'); if (b) go(null, b.dataset.to); });
+  // 컴퓨터에서 애니메이션을 꺼 두면 띠가 미끄러지지 않으므로, 대신 4초마다 한 품목씩 넘긴다
+  setInterval(() => {
+    const belt = strip.querySelector('.belt'); if (!still.matches || !belt || strip.hidden || document.hidden || strip.matches(':hover')) return;
+    const all = [...belt.querySelectorAll('[data-to]')], x0 = all[0].offsetLeft, half = all[all.length / 2].offsetLeft - x0;
+    if (belt.scrollLeft >= half - 1) belt.scrollLeft -= half; // 같은 목록이 두 번 이어져 있어 티 나지 않게 되돌아간다
+    const next = all.find(b => b.offsetLeft - x0 > belt.scrollLeft + 1); if (next) belt.scrollLeft = next.offsetLeft - x0;
+  }, 4000);
 
   // ---------- 섬: 시세가 바뀌면 잠깐 펼쳐져 알려 준다 ----------
   const isle = $('isle'), bell = $('bell'); let seen = {}, hide = 0;

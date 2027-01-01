@@ -4,6 +4,16 @@
   const tier = lv => lv >= 30 ? 4 : lv >= 20 ? 3 : lv >= 10 ? 2 : 1;
   const stands = lv => D.stands.find(s => lv >= s[0])[1];
 
+  // 커스텀 인챈트. list: 칸마다 '이름:단계'(빈 칸은 ''). 칸은 도구 강화 +5 · +10 · +15, 특수 칸은 +18에서 열린다
+  // 같은 효과는 한 도구에 하나만 붙는다. 돌려주는 값은 {이름: 단계}
+  const SLOT = [5, 10, 15, 18];
+  function enchant(list, plus, table) {
+    const on = {};
+    (list || []).forEach((x, i) => { const [n, l] = String(x).split(':'), e = table[n]; if (e && plus >= SLOT[i] && !!e.special === (i === 3) && +l >= 1 && +l <= 5 && !on[n]) on[n] = +l; });
+    return on;
+  }
+  const rate = (on, table, k = 'v') => n => on[n] ? table[n][k][on[n] - 1] / 100 : 0;
+
   // 숙련도 효과: 위키의 "한 레벨마다 붙는 값" 표를 누적
   function skill(lv) {
     let time = 0, up = 0, save = 0;
@@ -56,21 +66,29 @@
     if (o.powder && p.wood && p.name !== '활력') kinds++;
     if (o.powder && p.ore && oreMode(p, o) === '순수한') kinds++;
     const thoth = !!o.thoth && !sure;
-    const sec = Math.ceil(D.seconds[p.kind] * (1 - sk.time) * (1 - .05 * kinds) * (o.thirst ? .955 : 1) * (1 - (o.bookTime || 0) / 100) - 1e-9);
-    const made = 3600 / sec * (+o.stands > 0 ? +o.stands : stands(o.lv)); // 제작대 수를 직접 넣었으면 그 수로
+    // enchOn을 주면 칸과 상관없이 그 인챈트가 붙은 것으로 본다 (비교표). 콤보는 늘 10으로 가득 찼다고 본다
+    const en = rate(o.enchOn || enchant(o.ench, o.plus, D.enchant), D.enchant);
+    // 초 단위 올림은 인챈트 전 시간에만 한다. 인챈트까지 올림하면 낮은 단계의 효과가 0으로 사라진다
+    const long = Math.ceil(D.seconds[p.kind] * (1 - sk.time) * (1 - .05 * kinds) * (o.thirst ? .955 : 1) * (1 - (o.bookTime || 0) / 100) - 1e-9) * (1 - en('지혜의 선물')) * (1 - 10 * en('멈추지 않는 증류'));
+    const sec = Math.max(5, long), up = o.stone && pe[3] ? pe[4] / Math.max(pe[5], pe[7] / 3 * 60) : 0; // up: 현자의 돌이 켜져 있는 시간 비율. 마나 자연 회복(분당 3)으로 쓸 수 있는 만큼만
+    const fast = Math.max(5, long * (1 - en('현자의 깨달음'))), calm = (1 - up) / sec, quick = up / fast;
+    // 바로 완성된 비약은 시간이 안 들고, 쌍둥이 플라스크는 대기열의 한 병을 함께 끝낸다
+    const made = 3600 * (calm + quick) / (1 - en('고운 가루')) * (1 + en('쌍둥이 플라스크')) * (+o.stands > 0 ? +o.stands : stands(o.lv)); // 제작대 수를 직접 넣었으면 그 수로
     const add = .05 * kinds + (thoth ? D.thothRare : 0);
     let dist = grades(p, o, sk, add, 0);
-    if (o.stone && pe[3] && !sure) { // 마나 자연 회복(분당 3)으로 쓸 수 있는 만큼만
-      const up = pe[4] / Math.max(pe[5], pe[7] / 3 * 60), on = grades(p, o, sk, add, pe[3] / 100);
-      dist = dist.map((x, i) => x * (1 - up) + on[i] * up);
+    if (up && !sure) {
+      const on = grades(p, o, sk, add, pe[3] / 100), part = quick / (calm + quick); // 만든 것 중 현자의 돌이 켜져 있을 때 만든 비율
+      dist = dist.map((x, i) => x * (1 - part) + on[i] * part);
     }
-    const twin = o.twin ? D.twin[t] : 0, bless = Math.min(1, pe[1] / 100 * (o.fever ? 1.2 : 1));
-    const out = 1 + twin + bless;
+    const twin = o.twin ? D.twin[t] : 0, bless = (pe[1] / 100 + en('지혜의 부름')) * (o.fever ? 1.2 : 1);
+    const glow = dist[2] * en('영롱한 빛깔'), out = 1 + twin + bless + glow; // glow: 희귀가 나올 때 하나 더
     const asked = o.sell ? o.sell(p.name) : null, sell = asked === false ? null : asked || p.price; // false: 그곳에서 팔 수 없음
     const c = cost(p, o), save = Math.min(1, sk.save + (o.bookSave || 0) / 100);
-    const avg = sell && dist.every((x, i) => x < 1e-9 || sell[i] > 0) ? sell.reduce((s, v, i) => s + v * dist[i], 0) : null;
+    // grade(0 일반, 1 고급, 2 희귀)를 주면 나온 것이 모두 그 등급이라고 치고 판다. 나올 수 없는 등급이면 none
+    const g = o.grade ?? null, none = g != null && !(dist[g] > 1e-9);
+    const avg = none || !sell ? null : g != null ? (sell[g] > 0 ? sell[g] : null) : dist.every((x, i) => x < 1e-9 || sell[i] > 0) ? (sell.reduce((s, v, i) => s + v * dist[i], 0) * (1 + twin + bless) + (glow && sell[2] * glow)) / out : null;
     const thothHour = thoth ? 6 * (o.thothCost == null ? D.thothCost : o.thothCost) : 0;
-    const res = { sec, made, kinds, out, dist, avg, cost: c, spend: c.value == null ? null : c.value * (1 - save), sure, thoth, thothHour,
+    const res = { sec, made, kinds, out, dist, none, avg, cost: c, spend: c.value == null ? null : c.value * (1 - save), sure, thoth, thothHour,
       exp: D.expPer[p.kind] * (1 + twin + bless) };
     if (avg != null) {
       res.revenue = avg * out;
@@ -165,9 +183,9 @@
   const SLOTS = [[60, 9], [55, 8], [50, 7], [40, 6], [30, 5], [20, 4], [5, 3], [1, 2]], PER_JOB = [0, 1, 3, 4, 6];
   const PREP = [0, [1.5, 1], [1.38, 2], [1.16, 3], [.75, 4]]; // 차수별 손질 · 분쇄: [한 개 초, 한 번에 개수]
   function timing(r, lv, stands, count) {
-    const each = 3600 * stands / r.made, slots = SLOTS.find(x => lv >= x[0])[1] * PER_JOB[tier(lv)], [sec, batch] = PREP[tier(lv)], pieces = count * (r.kinds || 0);
+    const each = 3600 * stands / r.made, slots = SLOTS.find(x => lv >= x[0])[1] * PER_JOB[tier(lv)], [slow, batch] = PREP[tier(lv)], sec = slow * (1 - (r.handy || 0)), pieces = count * (r.kinds || 0);
     return { each, total: Math.ceil(count / stands) * each, full: slots * stands, fullSec: slots * each, hour: Math.floor(3600 / each) * stands,
       pieces, prepMin: Math.ceil(pieces / batch) * sec, prepMax: pieces * sec };
   }
-  root.Calc = { timing, tier, stands, skill, cost, oreMode, profit, enhanceStep, enhanceCost, enhanceGuard, enhanceGuardPlan, enhanceLuck, ESSENCE, levelPlan };
+  root.Calc = { SLOT, enchant, rate, timing, tier, stands, skill, cost, oreMode, profit, enhanceStep, enhanceCost, enhanceGuard, enhanceGuardPlan, enhanceLuck, ESSENCE, levelPlan };
 })(typeof window === 'undefined' ? globalThis : window);

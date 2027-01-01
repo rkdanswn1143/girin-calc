@@ -60,3 +60,26 @@ test('만드는 시간: 작업대마다 나눠 만들고 가장 늦은 작업대
   assert.equal(t.full, 210); assert.equal(t.fullSec, 30 * 43); assert.equal(t.pieces, 300); near(t.prepMin, 56.25, 1e-9); near(t.prepMax, 225, 1e-9);
   assert.equal(C.timing(K.profit(p, { lv: 20, plus: 0 }), 20, 4, 1).full, 64);
 });
+test('별 기준: 나온 요리가 모두 그 별이라고 치고 계산', () => {
+  const o = { lv: 30, plus: 0, twin: true }, at = (n, grade) => K.profit(get(n), { ...o, grade }), all = at('옥수수전', null);
+  [318, 330, 352].forEach((v, g) => { const r = at('옥수수전', g); near(r.revenue, v * all.out, 1e-9); assert.deepEqual(r.dist, all.dist); near(r.per, r.revenue - r.spend, 1e-9); });
+  const s1 = at('무조림', 2); assert.equal(s1.none, true); assert.equal(s1.hour, undefined); assert.equal(at('무조림', 1).none, false);
+  const sell = () => [null, null, 400]; near(K.profit(get('옥수수전'), { ...o, grade: 2, sell }).revenue, 400 * all.out, 1e-9); // 다른 등급 시세가 없어도 계산된다
+});
+test('커스텀 인챈트: 칸은 식칼 +5 · +10 · +15 · +18에서 열리고 같은 효과는 하나만', () => {
+  const e = (l, p) => C.enchant(l, p, D.enchant), four = ['풍요의 부름:5', '장인의 손맛:2', '물오른 손길:3', '두 개의 냄비:4'];
+  assert.deepEqual(e(four, 4), {}); assert.deepEqual(e(four, 10), { '풍요의 부름': 5, '장인의 손맛': 2 }); assert.equal(Object.keys(e(four, 18)).length, 4);
+  assert.deepEqual(e(['풍요의 부름:1', '풍요의 부름:5', '두 개의 냄비:5', '장인의 손맛:5'], 20), { '풍요의 부름': 1 });
+});
+test('커스텀 인챈트: 손계산과 같음', () => {
+  const o = { lv: 30, plus: 15, twin: true }, p = get('옥수수전'), at = (enchOn, x) => K.profit(p, { ...o, enchOn, ...x }), b = at({});
+  near(at({ '풍요의 부름': 5 }).out, b.out + .095, 1e-9); near(at({ '풍요의 부름': 5 }, { fever: true }).out, 1 + .141 * .9 + (.15 + .095) * 1.2, 1e-9);
+  const f = at({ '장인의 손맛': 5 }); near(f.dist[2], b.dist[2] + (b.dist[0] + b.dist[1]) * .89, 1e-9); near(f.dist[3], .1, 1e-9);
+  const w = at({ '물오른 손길': 5 }); near(w.sec, 51 * .91, 1e-9); near(w.out, b.out + .48 * .9, 1e-9); near(w.spend, b.spend + b.cost.value * .48 * .9, 1e-6); near(w.exp, b.exp, 1e-9);
+  near(at({ '두 개의 냄비': 5 }).made, b.made * 1.14, 1e-6); near(at({ '두 개의 냄비': 5 }).spend, b.spend, 1e-9);
+  assert.equal(at({ '번개 조리': 5, '풍요의 선물': 5 }).made, b.made); // 기술을 안 쓰면 효과가 없다
+  const k = D.knife[15], up = k[3] / Math.max(k[4], 2 * k[7] / 3 * 60), s = at({ '번개 조리': 5 }, { skills: true });
+  near(s.made, b.made * (1 - up) + b.made * up * (1 + k[5] / 100 * (k[6] - 1)) / (1 - k[1] / 100 - .285), 1e-6);
+  const one = K.profit(get('무조림'), { ...o, fish1: '고급', enchOn: { '장인의 손맛': 5 } }); near(one.dist[1], .9 * .89, 1e-9); assert.equal(one.dist[2], 0);
+  const t = C.timing(at({ '춤추는 칼날': 5 }, { prep: true }), 30, 7, 100), t0 = C.timing(at({}, { prep: true }), 30, 7, 100); near(t.prepMax, t0.prepMax * .86, 1e-9);
+});
