@@ -25,8 +25,11 @@
       else if (/_heartwood_gold_star$/.test(id) || /^nx:gf_mineral_(pure|alchemized|hardened)_/.test(id) || /^nx:gf_(piece|soul)_|^nx:gf_protect_stone$|^nx:custom_enchant_|^nx:gf_spell_ink_|^nx:oam_/.test(id) || !id.includes(':')) key = i.name;
       if (key) { prices[key] = i.avgPrice; low[key] = i.minPrice > 0 ? i.minPrice : i.avgPrice; high[key] = i.maxPrice > 0 ? i.maxPrice : i.avgPrice; }
     }
+    // 공식 시세가 없는 재료는 눈으로 확인해 둔 플리마켓 거래가로 채운다 (js/seen-data.js)
+    const seen = {}, S = root.SEEN ? root.SEEN.prices : {};
+    for (const k in S) if (!(prices[k] > 0)) seen[k] = prices[k] = low[k] = high[k] = S[k];
     const t = new Date(new Date(j.updatedAt).getTime() + 9 * 36e5).toISOString(); // 한국 시각
-    return { prices, low, high, sales, raw: j.items, at: j.updatedAt, when: `${+t.slice(5, 7)}/${+t.slice(8, 10)} ${t.slice(11, 16)}` };
+    return { prices, low, high, seen, sales, raw: j.items, at: j.updatedAt, when: `${+t.slice(5, 7)}/${+t.slice(8, 10)} ${t.slice(11, 16)}` };
   }
   // 많이 팔리는 것: 같은 품목의 무별 · 은별 · 금별을 한 줄로 묶는다. 거래량은 최근 3일 합계라 3으로 나눠 하루 평균으로 쓴다
   // own: 거래가 없어도 넣을 [{kind, name}]. cash: 시세가 있는 등급만 센 하루 거래액

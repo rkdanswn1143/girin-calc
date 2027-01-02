@@ -1471,6 +1471,23 @@ td.win{font-weight:700;color:var(--ink)}td.g0,td.g1,td.g2{color:var(--muted)}td.
 })(typeof window === 'undefined' ? globalThis : window);
 </script>
 <script>
+/* 공식 시세에 값이 없는(거래 부족) 재료의 플리마켓 실제 거래가. 거래소 시세 화면의 '최근 거래'를 눈으로 확인해 적은 것이라 저절로 바뀌지 않는다.
+   최근 거래를 개수로 따진 가운데 값. 공식 시세가 생기면 그쪽을 쓴다 (js/market.js의 parse) */
+(function (root) {
+  root.SEEN = {
+    at: '1/2',
+    prices: {
+      물병: 7, 설탕: 2, '꿀이 든 병': 30, 뼛가루: 9, '발광 열매': 16, 감자: 4, 당근: 4, 호박: 2, 밀: 2, 사탕수수: 4, 비트: 4, '달콤한 열매': 3,
+      '정글나무 심재': 18, '순수한 철': 36, '순수한 다이아몬드': 132, '순수한 레드스톤': 60,
+      '연금된 구리': 5, '연금된 레드스톤': 13, '연금된 다이아몬드': 26, '연금된 청금석': 15, '연금된 석탄': 5,
+      '강화된 다이아몬드': 14, '강화된 구리': 4, '강화된 청금석': 7, '강화된 레드스톤': 6, '강화된 석탄': 5,
+      '고급 송어': 10, '고급 고등어': 10, '고급 우렁이': 10, '네뷸라이트 원석': 1500,
+    },
+    potions: { 토트: 200, 화덕: 204, 미식: 235 }, // 마시는 희귀 비약
+  };
+})(typeof window === 'undefined' ? globalThis : window);
+</script>
+<script>
 /* 거래소 시세 JSON → 재료값. 안내: giraffemc.com/market-prices (CORS 허용, 1분에 60번까지) */
 (function (root) {
   // 거래가 부족한 품목은 값이 0으로 오므로 뺀다
@@ -1498,8 +1515,11 @@ td.win{font-weight:700;color:var(--ink)}td.g0,td.g1,td.g2{color:var(--muted)}td.
       else if (/_heartwood_gold_star$/.test(id) || /^nx:gf_mineral_(pure|alchemized|hardened)_/.test(id) || /^nx:gf_(piece|soul)_|^nx:gf_protect_stone$|^nx:custom_enchant_|^nx:gf_spell_ink_|^nx:oam_/.test(id) || !id.includes(':')) key = i.name;
       if (key) { prices[key] = i.avgPrice; low[key] = i.minPrice > 0 ? i.minPrice : i.avgPrice; high[key] = i.maxPrice > 0 ? i.maxPrice : i.avgPrice; }
     }
+    // 공식 시세가 없는 재료는 눈으로 확인해 둔 플리마켓 거래가로 채운다 (js/seen-data.js)
+    const seen = {}, S = root.SEEN ? root.SEEN.prices : {};
+    for (const k in S) if (!(prices[k] > 0)) seen[k] = prices[k] = low[k] = high[k] = S[k];
     const t = new Date(new Date(j.updatedAt).getTime() + 9 * 36e5).toISOString(); // 한국 시각
-    return { prices, low, high, sales, raw: j.items, at: j.updatedAt, when: `${+t.slice(5, 7)}/${+t.slice(8, 10)} ${t.slice(11, 16)}` };
+    return { prices, low, high, seen, sales, raw: j.items, at: j.updatedAt, when: `${+t.slice(5, 7)}/${+t.slice(8, 10)} ${t.slice(11, 16)}` };
   }
   // 많이 팔리는 것: 같은 품목의 무별 · 은별 · 금별을 한 줄로 묶는다. 거래량은 최근 3일 합계라 3으로 나눠 하루 평균으로 쓴다
   // own: 거래가 없어도 넣을 [{kind, name}]. cash: 시세가 있는 등급만 센 하루 거래액
@@ -1585,7 +1605,8 @@ window.ICONS = {
   const D = ALCH, K = COOK;
   const chk = (id, label, more, init = false) => ({ id, label, more, type: 'check', init });
   const val = (id, label, init, max, unit, step = 1, min = 0) => ({ id, label, more: true, type: 'number', init, max, unit, step, min });
-  const was = (old, f) => Object.assign(f, { was: old }); // 패치 전 기본값이 저장돼 있으면 새 기본값으로 바꾼다
+  // 마시는 비약 값. 비워 두면 플리마켓 시세를 따라간다. 예전 기본값(was)이 저장돼 있으면 비운다
+  const drink = (name, shop, was, f) => Object.assign(f, { drink: name, shop, was });
   const pick = (id, label, options, more) => ({ id, label, more, type: 'select', options, init: options[0] });
   const sum = list => list.map(([n, c]) => `${n} ${c}`).join(', ');
   const uniq = list => [...new Set(list)];
@@ -1609,13 +1630,13 @@ window.ICONS = {
         chk('twin', '확률로 2병 (12/28 추가)', true, true), chk('thirst', '갈증 100% (시간 -4.5%)', true), chk('fever', '피버 타임 20~23시 (축복 1.2배)', true),
         pick('ore', '광물 등급', ['순수한', '연금된', '강화된'], true),
         val('bookTime', '도감 시간 감소', 0, 10, '%', .01), val('bookUp', '도감 등급 상승', 0, 15, '%'), val('bookSave', '도감 손실 방지', 0, 7.5, '%', .5),
-        was(147.5, val('thothCost', '희귀 토트 값', D.thothCost, null, '쿠키', .1))],
+        drink('토트', D.thothCost, [147.5, D.thothCost], val('thothCost', '희귀 토트 값', '', null, '쿠키', .1))],
       potions: [['비약 없음', { thoth: false }], ['희귀 토트의 비약', { thoth: true }]],
       costFrom: { 입력: '입력한 재료값', 없음: '거래소 시세를 받거나 재료값을 다 넣으면 계산됨' },
       extra: p => `효과(일반 / 고급 / 희귀): ${p.effect}`,
       twinWord: '2병',
       priceGroups: () => [['희귀 심재', D.woods.map(w => [w, w + ' 심재'])], ...['순수한', '연금된', '강화된'].map(g => [`${g} 광물`, D.ores.map(o => [o, `${g} ${o}`])]), ['부재료', D.vanilla.map(v => [v, v])]],
-      priceNote: '비워 두면 플리마켓 값(흐린 숫자). 부재료는 플리마켓 거래가 부족하면 0쿠키.',
+      priceNote: '비워 두면 플리마켓 값(흐린 숫자). 공식 시세가 없는 재료는 플리마켓에서 확인한 거래가.',
       recipeHead: ['재료 (모두 물병 1 추가)', '희귀 확정', '효과'],
       recipe: p => [[p.wood && `${p.wood} 심재 ${p.woodN}`, p.ore && `순수한 ${p.ore} ${p.oreN}` + (p.pureOnly ? '' : ` (연금된 ${p.oreN * 3}${p.midOnly ? '' : `, 강화된 ${p.oreN * 6}`})`), sum(p.extra)].filter(Boolean).join(', '), p.sure ? '순수한 광물' : '-', p.effect],
       trade: { name: '약초', rare: '3,213쿠키이고 종류마다 2상자', rows: [['2종, 일반 3 · 고급 1상자', 4200], ['4종, 일반 6 · 고급 1상자', 13440], ['6종, 일반 7 · 고급 1상자', 22680], ['7종, 일반 12 · 고급 3상자', 52920]] },
@@ -1624,7 +1645,7 @@ window.ICONS = {
         '한 병 시간은 초 단위 올림. 연금대를 안 쉬고 돌렸을 때 기준.',
         '순수한 광물만 넣으면 희귀 확정인 비약이 9종. 이건 토트의 비약 안 쓰는 걸로 계산.',
         '나머지 비약 등급 확률은 비공개라 12/26 수익표에서 역산. 풍요 · 화덕 · 활력도 같은 확률로 가정.',
-        '재료비는 플리마켓 시세(최저가, 최고가로 바꿀 수 있음). 뼛가루 · 물병 같은 부재료는 거래가 부족하면 0쿠키. 아직 시세가 없는 심재 · 광물은 시세가 있는 다른 심재 · 광물의 플리마켓 값에 맞춰 어림.',
+        '재료비는 플리마켓 시세(최저가, 최고가로 바꿀 수 있음). 거래가 모자라 공식 시세가 없는 재료(뼛가루 · 물병 · 일부 심재와 광물)는 ' + SEEN.at + '에 플리마켓에서 확인한 거래가를 쓰고, 그것도 없는 부재료(수박 조각 · 말린 켈프 · 코코아 콩)는 0쿠키로 침.',
         '현자의 돌은 마나 자연 회복(분당 3)으로 쓸 수 있는 만큼만 반영.',
         '도감 효과랑 숙련도 효과가 어떻게 합쳐지는지 비공개라 시간은 곱하고 나머지는 더함.'],
       costs: [['연금대 1대 (전직 때 1대 지급)', '10,000'], ['막자 (전직 때 지급)', '2,000'], ['가공대 1대 (최대 2대)', '10,000'], ...shared],
@@ -1638,8 +1659,8 @@ window.ICONS = {
       calc: CookCalc, enchant: K.enchant, exp: K.exp, grades: ['일반', '고급', '희귀', '탄 요리'], gradeNote: () => '',
       fields: [chk('prep', '재료 손질'), chk('hearth', '화덕의 비약'), chk('gourmet', '미식의 비약'), avg('fishAvg', '희귀 물고기 1개 값'), avg('cropAvg', '희귀 작물 1개 값'), chk('skills', '즉시 완성 + 연회 준비', true), pick('fish1', '1단계 물고기', ['희귀', '고급'], true),
         chk('twin', '확률로 2개 (12/28 추가)', true, true), chk('thirst', '갈증 100% (시간 -4.5%)', true), chk('fever', '피버 타임 20~23시 (축복 1.2배)', true),
-        was(84, val('hearthCost', '화덕의 비약 값', 113, null, '쿠키')),
-        was(170, val('gourmetCost', '미식의 비약 값', 174, null, '쿠키')),
+        drink('화덕', 113, [84, 113], val('hearthCost', '화덕의 비약 값', '', null, '쿠키')),
+        drink('미식', 174, [170, 174], val('gourmetCost', '미식의 비약 값', '', null, '쿠키')),
         val('burntRate', '손질 전 탄 확률', 10, 10, '%', .1), val('bookTime', '도감 시간 감소', 0, 12.9, '%', .01), val('bookUp', '도감 등급 상승', 0, 26, '%', .01)],
       avgOf: (key, s) => s[kindOf[key]] ?? '',
       prepare: s => {
@@ -1667,7 +1688,7 @@ window.ICONS = {
         '커스텀 인챈트: 콤보는 늘 10으로 가득 찼다고 봄. 줄어든 시간은 초 단위로 올림하지 않음. 물오른 손길로 1개 더 만들면 재료도 한 번 더 들고 축복, 경험치, 재료 손실 방지는 안 붙음. 장인의 손맛은 탄 요리를 못 살린다고 가정. 피버 타임 1.2배는 풍요의 부름까지 더한 축복 확률에 곱함.',
         '한 개 시간은 초 단위 올림. 조리대를 안 쉬고 돌렸을 때 기준.',
         '등급 확률은 위키 값 (처음 일반 60 · 고급 25 · 희귀 5 · 탄 요리 10%).',
-        '재료값은 플리마켓 시세(최저가, 최고가로 바꿀 수 있음). 1월 1일 시세 초기화 뒤 아직 시세가 없으면 희귀 작물 16, 희귀 물고기 33쿠키로 어림 (초기화 직전 평균).',
+        '재료값은 플리마켓 시세(최저가, 최고가로 바꿀 수 있음). 공식 시세가 없는 재료(감자 · 사탕수수 같은 부재료, 고급 물고기)는 ' + SEEN.at + '에 플리마켓에서 확인한 거래가를 씀.',
         '차수가 오르면 탄 요리가 준다는데 수치가 비공개라 전부 10%로 계산. 직접 세어 본 값이 있으면 "자세한 설정"에서 변경.',
         '손질은 희귀 물고기, 작물만 가능. 종류마다 희귀 +5%p, 시간 -5%, 탄 요리 10% 감소.',
         '1단계 요리는 희귀 물고기 넣으면 고급, 고급 물고기 넣으면 일반.',
@@ -2894,7 +2915,7 @@ window.NEWS = {
   const D = ALCH, C = Calc, $ = id => document.getElementById(id);
   const common = ['lv', 'plus', 'priceMode', 'matPrice', 'fee', 'from', 'to', 'guard', 'matPiece', 'matSoul', 'matEmerald', 'matStone', 'target', 'expBonus', 'count', 'stands'];
   const standN = () => +s.stands > 0 ? +s.stands : job.calc.stands(s.lv); // 직접 넣은 제작대 수, 비우면 숙련도 기준
-  let job, first, s, live = {}, market = { prices: {}, low: {}, high: {}, sales: {}, when: '' }, sellAt = '', nextAt = '', checked = '', feedText = '시세 받는 중';
+  let job, first, s, live = {}, market = { prices: {}, low: {}, high: {}, seen: {}, sales: {}, when: '' }, sellAt = '', nextAt = '', checked = '', feedText = '시세 받는 중';
 
   function read(key) { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; } }
   function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* 저장이 막혀도 계산은 된다 */ } }
@@ -2926,7 +2947,9 @@ window.NEWS = {
   const opts = extra => { const o = base(extra); if (s.priceMode === 'best' && !(extra && extra.sell)) o.sell = n => { const b = bestOf(item(n), o).map(x => x.price); return b.some(v => v) && b; }; return o; };
   // 비싼 쪽에 팔 때의 등급별 값. 몇 개가 나오는지는 파는 값과 상관없어 먼저 센다
   const bestOf = (p, o) => { const r = job.calc.profit(p, Object.assign({}, o, { sell: () => null })), m = market.sales[p.name], n = r.locked ? 0 : r.made * r.out; return Market.best(sellAtShop(p.name) || p.price, sellAtFlea(p.name), m && m.d.map(v => s.tab === 'level' ? v / 24 : v), [0, 1, 2].map(i => r.locked ? 0 : o.grade != null ? (i === o.grade ? n : 0) : n * r.dist[i])); };
-  const base = extra => Object.assign({}, s, { sell: sellers[s.priceMode] || sellAtShop, market: priceMap(), grade: s.tab === 'profit' && s.want >= 0 ? s.want : null }, job.prepare ? job.prepare(s) : null, extra);
+  const base = extra => Object.assign({}, s, { sell: sellers[s.priceMode] || sellAtShop, market: priceMap(), grade: s.tab === 'profit' && s.want >= 0 ? s.want : null }, job.prepare ? job.prepare(s) : null, Object.fromEntries(drinks().filter(f => s[f.id] === '').map(f => [f.id, drinkPrice(f)])), extra);
+  // 마시는 비약 값: 비워 두면 희귀 비약의 플리마켓 시세 > 확인해 둔 거래가 > 상점가
+  const drinks = () => job.fields.filter(f => f.drink), drinkPrice = f => { const m = market.sales[f.drink]; return m && m.p[2] || SEEN.potions[f.drink] || f.shop; };
 
   const STAR = ['무별', '은별', '금별'], starText = () => s.want >= 0 ? `, 전부 ${STAR[s.want]}로 나왔을 때` : ''; // 완성품 등급 기준
   // 커스텀 인챈트 칸. 직업을 열 때 한 번 그리고, 그 뒤로는 값과 잠김만 바꾼다 (고르는 중에 초점을 잃지 않게)
@@ -2995,7 +3018,8 @@ window.NEWS = {
     const mine = c.parts.filter(x => x.typed).map(x => `${x.label} ${x.price.toLocaleString('ko-KR')}`);
     const zero = c.value == null ? [] : c.parts.filter(x => noSub(x.key)).map(x => x.label);
     const est = c.parts.filter(x => x.est).map(x => `${x.label} ${x.price.toLocaleString('ko-KR')}`);
-    return (c.from === '시세' || c.from === '어림' ? `플리마켓 ${MAT[s.matPrice][1]} (${market.when}). ${mine.length ? `직접 넣은 값: ${mine.join(', ')}.` : ''}${est.length ? ` 아직 시세가 없어 어림한 값: ${est.join(', ')}.` : ''}` : job.costFrom[c.from]) + (zero.length ? ` 부재료(${zero.join(', ')})는 플리마켓 거래가 부족해 0쿠키로 침.` : '');
+    const seen = c.parts.filter(x => !x.typed && market.seen[x.key]).map(x => x.label);
+    return (c.from === '시세' || c.from === '어림' ? `플리마켓 ${MAT[s.matPrice][1]} (${market.when}). ${mine.length ? `직접 넣은 값: ${mine.join(', ')}.` : ''}${est.length ? ` 아직 시세가 없어 어림한 값: ${est.join(', ')}.` : ''}${seen.length ? ` 공식 시세가 없어 ${SEEN.at} 플리마켓 거래가로 넣은 값: ${seen.join(', ')}.` : ''}` : job.costFrom[c.from]) + (zero.length ? ` 부재료(${zero.join(', ')})는 플리마켓 거래가 부족해 0쿠키로 침.` : '');
   };
 
   const clock = sec => { const t = Math.round(sec), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), x = t % 60; return [h && h + '시간', m && m + '분', (x || !t) && !h && x + '초'].filter(Boolean).join(' '); };
@@ -3037,7 +3061,7 @@ window.NEWS = {
     else h += `<div class="sum ${cls(r.hour)}">${r.hour == null ? '-' : num(r.hour) + '쿠키'}</div><p class="muted">1시간 순수익 (${flea ? `플리마켓, 수수료 ${s.fee}% 뺌` : s.priceMode === 'best' ? '상점과 플리마켓 중 비싼 쪽' : s.priceMode === 'base' ? '상점 기준가' : '상점'}${starText()})</p>${flea && fleaSell ? `<p class="muted">서버 전체 하루 거래가 약 ${num(fleaSell.day)}${job.unit}. 1시간에 ${num(r.made * r.out)}${job.unit} 만드니까 ${r.made * r.out > fleaSell.day ? '다 팔리긴 어려움.' : `${one(fleaSell.day / (r.made * r.out))}시간이면 하루 거래량을 넘음.`}</p>` : ''}` + (r.hour == null ? '' : `<table><tbody><tr><td>판매금 (${num(r.made * r.out)}${job.unit})</td><td class="n">${num(r.revenue * r.made)}</td></tr><tr><td>재료비 (${num(r.made)}번)</td><td class="n">${num(-r.spend * r.made || 0)}</td></tr>${(r.revenue - r.spend - r.per) * r.made > .5 ? `<tr><td>마신 비약</td><td class="n">${num(-(r.revenue - r.spend - r.per) * r.made)}</td></tr>` : ''}</tbody></table>`);
     // 원가: 재료마다 개수 × 1개 값. 값은 거래소에서 30초마다 새로 받는다
     h += `<h2>원가 <span class="muted">${market.when ? `플리마켓 ${MAT[s.matPrice][1]}, ${market.when}` : ''}</span></h2><table class="cost"><thead><tr><th>재료</th><th class="n">개수</th><th class="n">1개 값</th><th class="n">합계</th></tr></thead><tbody>` +
-      c.parts.map(x => { const v = x.price ?? (c.value == null ? null : x.floor); return `<tr><td>${x.label} <span class="muted">${x.typed ? '직접 입력' : x.est ? '거래 부족, 어림' : noSub(x.key) ? '거래 부족, 0으로 침' : x.price == null ? '' : '플리마켓'}</span></td><td class="n">${x.n}</td><td class="n">${priceInput(x.key, x.label, x.est ? x.price : null)}</td><td class="n">${one(v == null ? null : v * x.n)}</td></tr>`; }).join('') +
+      c.parts.map(x => { const v = x.price ?? (c.value == null ? null : x.floor); return `<tr><td>${x.label} <span class="muted">${x.typed ? '직접 입력' : x.est ? '거래 부족, 어림' : noSub(x.key) ? '거래 부족, 0으로 침' : x.price == null ? '' : market.seen[x.key] ? `플리마켓 ${SEEN.at} 거래가` : '플리마켓'}</span></td><td class="n">${x.n}</td><td class="n">${priceInput(x.key, x.label, x.est ? x.price : null)}</td><td class="n">${one(v == null ? null : v * x.n)}</td></tr>`; }).join('') +
       `<tr><td>1번 만드는 재료비</td><td></td><td></td><td class="n" id="costNow">${one(c.value)}</td></tr>${r.unit == null ? '' : `<tr><td><b>1${job.unit} 원가</b><div class="muted">재료 미소모, 덤으로 나온 것, 마신 비약까지 넣은 값</div></td><td></td><td></td><td class="n"><b>${one(r.unit)}</b></td></tr>`}</tbody></table><p class="muted" id="costFrom">${from}</p>`;
     // 재료값을 모르면 시간당 순수익 대신 손익분기 재료비를 보여 준다
     const known = c.value != null, show = e => { const x = job.calc.profit(p, opts(e)); return x.locked || x.revenue == null ? ['-', ''] : known ? [num(x.hour), cls(x.hour)] : [one(x.maxCost), '']; };
@@ -3139,6 +3163,7 @@ window.NEWS = {
 
   const views = { profit: profitView, enhance: enhanceView, level: levelView, price: priceView, data: dataView, gather: () => Gather.draw(job, market), work: () => Gather.work(job, market), trend: () => Trend.draw(job, market) };
   function draw() {
+    drinks().forEach(f => { $(f.id).placeholder = drinkPrice(f); });
     $('tier').textContent = C.tier(s.lv) + '차'; $('stands').parentNode.hidden = !job.stand; if (job.stand) { $('standName').textContent = job.stand + ' 수'; $('stands').placeholder = `자동 ${job.calc.stands(s.lv)}`; } $('feed').textContent = feedText;
     const hub = document.body.dataset.hub; // 할 일 · 차익 같은 공통 화면이 열려 있으면 직업 화면은 숨긴다
     document.querySelectorAll('[data-tab]').forEach(b => { b.setAttribute('aria-selected', !hub && b.dataset.tab === s.tab); $('tab-' + b.dataset.tab).hidden = !!hub || b.dataset.tab !== s.tab; });
@@ -3174,7 +3199,7 @@ window.NEWS = {
   const fieldHtml = f => f.type === 'check' ? `<label class="chk"><input type="checkbox" id="${f.id}"> ${f.label}</label>`
     : f.type === 'avg' ? `<label>${f.label} <input type="number" id="${f.id}" min="0" max="${TOP}" step="0.1" placeholder="시세"></label>`
     : f.type === 'select' ? `<label>${f.label} <select id="${f.id}">${f.options.map(x => `<option>${x}</option>`).join('')}</select></label>`
-    : `<label><span>${f.label} <span class="unit">${f.unit}</span></span><input type="number" id="${f.id}" min="${f.min}"max="${f.max ?? TOP}" step="${f.step}"></label>`;
+    : `<label><span>${f.label} <span class="unit">${f.unit}</span></span><input type="number" id="${f.id}" min="${f.min}" max="${f.max ?? TOP}" step="${f.step}"></label>`;
 
   function openJob(name, tab) {
     job = JOBS[name];
@@ -3186,7 +3211,7 @@ window.NEWS = {
     if (![-1, 0, 1, 2].includes(s.want)) s.want = -1;
     s.ench = C.SLOT.map((_, i) => { const x = Array.isArray(s.ench) ? String(s.ench[i] || '') : '', [n, l] = x.split(':'), e = job.enchant && job.enchant[n]; return e && !!e.special === (i === 3) && +l >= 1 && +l <= 5 ? x : ''; });
     for (const k in s.prices) if (!(s.prices[k] >= 0 && s.prices[k] <= TOP)) delete s.prices[k]; // 전에 저장된 잘못된 값은 버린다
-    job.fields.forEach(f => { if (f.was != null && +s[f.id] === f.was) s[f.id] = f.init; }); // 패치 전 기본값
+    job.fields.forEach(f => { if (f.was != null && [].concat(f.was).includes(+s[f.id])) s[f.id] = f.init; }); // 패치 전 기본값
     job.fields.forEach(f => { if (f.type !== 'check' && f.type !== 'select' && !(+s[f.id] >= 0 && +s[f.id] <= (f.max ?? TOP))) s[f.id] = f.init; });
     $('fields').innerHTML = job.fields.filter(f => !f.more).map(fieldHtml).join(''); $('moreFields').innerHTML = job.fields.filter(f => f.more).map(fieldHtml).join('');
     job.fields.forEach(f => bind(f.id)); enchBox();
