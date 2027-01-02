@@ -26,3 +26,11 @@ test('오늘 게임을 안 켰으면 어제 기록은 어제로 들어간다', a
   const t = Date.now() - 864e5, d = new Money.Diary(folder({ 'latest.log': { b: line('500 쿠키 (이)가 입금되었습니다. 잔액 1,500'), t } })); await d.tick();
   assert.deepEqual(sum(d.book), [0, 0, 1500]); assert.equal(d.days.get(Money.dayOf(t)).got, 500);
 });
+test('위쪽 폴더를 골라도 기린월드에 쓰는 프로필의 logs를 찾는다', async () => {
+  const miss = async () => { throw Object.assign(new Error(), { name: 'NotFoundError' }); };
+  const dir = (name, o) => ({ kind: 'directory', name, async *entries() { for (const n in o) yield [n, typeof o[n] === 'number' ? { kind: 'file' } : dir(n, o[n])]; }, getDirectoryHandle: n => o[n] && typeof o[n] === 'object' ? Promise.resolve(dir(name + '/' + n, o[n])) : miss(), getFileHandle: n => typeof o[n] === 'number' ? Promise.resolve({ getFile: async () => ({ lastModified: o[n] }) }) : miss() });
+  const inst = { 딴서버: { logs: { 'latest.log': 9 } }, 옛것: { logs: { 'latest.log': 1, giraffe: {} } }, 기린: { mods: {}, logs: { 'latest.log': 5, giraffe: {} } } };
+  const name = async o => { const d = await Money.find(dir('', o)); return d && d.name; };
+  assert.match(await name(inst), /기린\/logs$/); assert.match(await name({ minecraft: { Install: { logs: { 'latest.log': 99 } }, Instances: inst } }), /logs$/);
+  assert.equal((await Money.find(dir('x', inst.기린.logs))).name, 'x'); assert.equal(await name({ 사진: { a: 1 } }), null);
+});

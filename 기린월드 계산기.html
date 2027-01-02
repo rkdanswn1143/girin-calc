@@ -778,6 +778,7 @@ td.win{font-weight:700;color:var(--ink)}td.g0,td.g1,td.g2{color:var(--muted)}td.
 /* 내 돈 */
 #mnBox{margin-top:10px}#mnBox dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:8px 0 12px;align-items:baseline}#mnBox dt{color:var(--muted)}#mnBox dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}#mnMsg:empty{display:none}#mnDrop.over{outline:2px dashed var(--focus);outline-offset:-6px}
 #mnDays tr:first-child td{font-weight:600}#hub-money th.n{text-align:right}.mnPop{margin:0;padding:10px 14px;background:var(--bg);overflow:auto}
+#mnIntro h3{margin:14px 0 4px}#mnIntro ol{list-style:decimal;padding-left:20px}#mnIntro li{margin:6px 0}#mnCopied:empty{display:none}
 </style>
 <script>try { document.documentElement.dataset.theme = localStorage.getItem('girin-theme') || 'light'; } catch { /* 처음 값 */ }</script>
 </head>
@@ -889,7 +890,7 @@ td.win{font-weight:700;color:var(--ink)}td.g0,td.g1,td.g2{color:var(--muted)}td.
   <section id="hub-money" class="wk trend" hidden>
     <div class="card" id="mnDrop">
       <div class="head"><h2>번 돈과 쓴 돈</h2><span id="mnState" class="muted">연동 안 됨</span></div>
-      <div id="mnIntro"><p>마인크래프트의 logs 폴더를 한 번 고르면 게임 채팅 기록에서 쿠키가 들어오고 나간 것을 셉니다. 모드는 필요 없고, 기록은 내 컴퓨터 밖으로 나가지 않습니다.</p></div>
+      <div id="mnIntro"><p>게임 채팅 기록에서 쿠키가 들어오고 나간 것을 셉니다. 처음 한 번만 연동하면 되고, 모드는 필요 없습니다. 기록은 내 컴퓨터 밖으로 나가지 않습니다.</p><h3>커스포지를 쓰면</h3><ol class="rules"><li><button class="plain" data-path="%USERPROFILE%\curseforge\minecraft\Instances">주소 복사</button></li><li><b>마크 연동</b>을 누르고, 뜨는 창의 아래 폴더 칸에 붙여넣은 뒤 폴더 선택</li></ol><h3>기본 마인크래프트를 쓰면</h3><ol class="rules"><li><button class="plain" data-path="%APPDATA%\.minecraft">주소 복사</button></li><li>키보드 윈도우 키 + R을 누르고 붙여넣은 뒤 엔터</li><li>열린 창의 logs 폴더를 이 화면으로 끌어다 놓기</li></ol><p id="mnCopied" role="status"></p></div>
       <div class="inline"><button class="plain" id="mnPick">마크 연동</button><button class="plain" id="mnAgain" hidden>지난번에 이어서</button><button class="plain" id="mnPip" hidden>작은 창으로 띄우기</button></div>
       <p id="mnMsg" role="status"></p>
       <div id="mnHome"><div id="mnBox" hidden>
@@ -900,7 +901,7 @@ td.win{font-weight:700;color:var(--ink)}td.g0,td.g1,td.g2{color:var(--muted)}td.
     </div>
     <aside class="follow" aria-label="연동 안내">
       <div class="card" id="mnPast" hidden><h2>날짜별</h2><table><thead><tr><th>날짜</th><th class="n">번 돈</th><th class="n">쓴 돈</th><th class="n">남긴 돈</th></tr></thead><tbody id="mnDays"></tbody></table></div>
-      <div class="card"><h2>연동하는 법</h2><ul class="rules"><li>컴퓨터의 크롬이나 엣지에서만 됩니다.</li><li>커스포지: 프로필의 ⋮ 메뉴에서 폴더를 열면 그 안에 logs가 있습니다.</li><li>기본 마인크래프트 폴더(AppData)는 고르기가 막힐 수 있습니다. 그때는 윈도우 탐색기에서 logs 폴더를 이 화면으로 끌어다 놓으세요.</li><li>탭을 열어 두면 다른 창을 봐도 계속 셉니다. 탭을 닫으면 멈추지만, 다시 열면 그동안의 기록까지 합쳐집니다.</li><li>개인 거래처럼 채팅에 잔액이 안 뜨는 돈은 다음에 잔액이 뜰 때 '그 밖'으로 들어갑니다.</li></ul></div>
+      <div class="card"><h2>알아둘 것</h2><ul class="rules"><li>컴퓨터의 크롬이나 엣지에서만 됩니다.</li><li>프로필이 여러 개여도 기린월드에 쓰는 것을 알아서 찾습니다.</li><li>기본 마인크래프트 폴더는 브라우저가 고르지 못하게 막아서 끌어다 놓아야 하고, 다시 열 때도 한 번 더 놓아야 할 수 있습니다.</li><li>탭을 열어 두면 다른 창을 봐도 계속 셉니다. 탭을 닫으면 멈추지만, 다시 열면 그동안의 기록까지 합쳐집니다.</li><li>개인 거래처럼 채팅에 잔액이 안 뜨는 돈은 다음에 잔액이 뜰 때 '그 밖'으로 들어갑니다.</li></ul></div>
     </aside>
   </section>
   <section id="hub-week" class="wk trend" hidden>
@@ -2249,7 +2250,22 @@ window.ICONS = {
       if (f.size > this.pos) await this.more(f, this.book);
     }
   }
-  root.Money = { Book, Diary, dayOf };
+  // 고른 폴더 아래에서 마인크래프트 logs 폴더를 찾는다. 여러 개면 기린월드 필수 모드의 giraffe 폴더가 있는 것, 그중 가장 최근에 켠 것
+  const SKIP = /^(install|assets|libraries|versions|mods|config|saves|resourcepacks|shaderpacks|screenshots|runtime|crash-reports|node_modules|windows|program files.*)$/i;
+  async function find(dir) {
+    const sub = (d, n) => d.getDirectoryHandle(n).catch(() => null), found = []; let left = 400; // 엉뚱하게 큰 폴더를 골라도 오래 걸리지 않게
+    async function look(d, logs) {
+      const h = logs && await logs.getFileHandle('latest.log').catch(() => null); if (!h) return false;
+      found.push({ dir: logs, girin: !!await sub(logs, 'giraffe'), at: (await h.getFile()).lastModified }); return true;
+    }
+    async function walk(d, deep) {
+      if (left-- < 1 || await look(d, d) || await look(d, await sub(d, 'logs')) || !deep) return;
+      const next = []; try { for await (const [n, h] of d.entries()) if (h.kind === 'directory' && !SKIP.test(n)) next.push(h); } catch { return; }
+      for (const h of next) await walk(h, deep - 1);
+    }
+    await walk(dir, 4); found.sort((a, b) => b.girin - a.girin || b.at - a.at); return found.length ? found[0].dir : null;
+  }
+  root.Money = { Book, Diary, dayOf, find };
 })(typeof window === 'undefined' ? globalThis : window);
 </script>
 <script>
@@ -3366,10 +3382,10 @@ window.NEWS = {
 <script>
 /* 내 돈 화면: 고른 logs 폴더를 2초마다 읽는다. 탭이 뒤에 있어도 세고, 폴더는 이 브라우저에만 기억한다 */
 (() => {
-  const $ = id => document.getElementById(id), el = Object.fromEntries(['Drop', 'State', 'Intro', 'Pick', 'Again', 'Pip', 'Msg', 'Home', 'Box', 'Name', 'Mode', 'Got', 'Paid', 'Net', 'Left', 'Rows', 'Past', 'Days'].map(k => [k, $('mn' + k)])); // 작은 창으로 옮겨도 쓰게 미리 잡아 둔다
+  const $ = id => document.getElementById(id), el = Object.fromEntries(['Drop', 'State', 'Intro', 'Pick', 'Again', 'Pip', 'Msg', 'Copied', 'Home', 'Box', 'Name', 'Mode', 'Got', 'Paid', 'Net', 'Left', 'Rows', 'Past', 'Days'].map(k => [k, $('mn' + k)])); // 작은 창으로 옮겨도 쓰게 미리 잡아 둔다
   const won = v => Math.round(v).toLocaleString('ko-KR'), sign = v => (v > 0 ? '+' : '') + won(v), say = t => { el.Msg.textContent = t; };
-  const NONE = '이 폴더에 latest.log가 없습니다. 마인크래프트의 logs 폴더를 골라 주세요.';
-  let data = null, base = null, busy = false, timer = null;
+  const NONE = '이 폴더 안에서 마인크래프트 기록을 찾지 못했습니다. 게임을 깐 폴더를 골라 주세요.';
+  let data = null, base = null, busy = false, timer = null, lost = false;
   const row = (cells, tone) => { const tr = document.createElement('tr'); cells.forEach((v, i) => { const td = document.createElement('td'); td.textContent = v; if (i && i >= cells.length - (cells.length > 3 ? 3 : 1)) td.className = 'n' + (i === cells.length - 1 && tone ? ' ' + tone : ''); tr.append(td); }); return tr; };
   function draw() {
     if (!data || !data.book) return;
@@ -3383,14 +3399,14 @@ window.NEWS = {
   }
   async function loop() {
     if (!data || busy) return; busy = true;
-    try { await data.tick(); draw(); el.State.textContent = '연동됨, 2초마다 확인'; say(''); }
-    catch (e) { el.State.textContent = '읽지 못함'; say(e.name === 'NotAllowedError' ? '폴더를 읽을 권한이 풀렸습니다. 다시 연동해 주세요.' : '기록을 잠깐 읽지 못했습니다. 곧 다시 읽습니다.'); }
+    try { await data.tick(); draw(); el.State.textContent = '연동됨, 2초마다 확인'; if (lost) say(''); lost = false; } // 다른 안내 문구는 지우지 않는다
+    catch (e) { lost = true; el.State.textContent = '읽지 못함'; say(e.name === 'NotAllowedError' ? '폴더를 읽을 권한이 풀렸습니다. 다시 연동해 주세요.' : '기록을 잠깐 읽지 못했습니다. 곧 다시 읽습니다.'); }
     busy = false;
   }
-  // 프로필 폴더를 골랐으면 그 안의 logs를 쓴다
+  // 위쪽 폴더를 골라도 그 안에서 logs를 찾는다. 고른 폴더를 기억해서 프로필을 바꿔도 다시 찾는다
   async function open(dir) {
-    try { await dir.getFileHandle('latest.log'); } catch (e) { if (e.name !== 'NotFoundError') throw e; try { dir = await dir.getDirectoryHandle('logs'); await dir.getFileHandle('latest.log'); } catch { say(NONE); return null; } }
-    const d = new Money.Diary(dir); await d.tick(); data = d; base = null;
+    say('마인크래프트 기록을 찾는 중'); const logs = await Money.find(dir); if (!logs) { say(NONE); return null; }
+    const d = new Money.Diary(logs); await d.tick(); data = d; base = null;
     el.Intro.hidden = el.Again.hidden = true; el.Box.hidden = false; el.Pick.textContent = '다른 폴더'; el.Pip.hidden = !window.documentPictureInPicture; el.State.textContent = '연동됨, 2초마다 확인'; say(''); draw();
     if (!timer) { timer = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),2000)']))); timer.onmessage = loop; } // 일반 타이머는 탭이 뒤에 있으면 1분에 한 번으로 느려진다
     return dir;
@@ -3400,12 +3416,13 @@ window.NEWS = {
   el.Pick.onclick = async () => {
     if (!window.showDirectoryPicker) return say('컴퓨터의 크롬이나 엣지에서 열어 주세요. 이 브라우저에서는 안 됩니다.');
     try { keep(await open(await showDirectoryPicker({ id: 'girin-money' }))); }
-    catch (e) { say(e.name === 'AbortError' ? '폴더를 고르지 않았습니다. 막혔다면 logs 폴더를 이 화면으로 끌어다 놓으세요.' : '폴더를 열지 못했습니다. logs 폴더를 이 화면으로 끌어다 놓아 보세요.'); }
+    catch (e) { say(e.name === 'AbortError' ? '폴더를 고르지 않았습니다. 막혔다면 아래 기본 마인크래프트 방법을 써 보세요.' : '폴더를 열지 못했습니다. 폴더를 이 화면으로 끌어다 놓아 보세요.'); }
   };
   // 끌어다 놓은 폴더. 고르기가 막히는 AppData 안의 폴더도 읽을 수 있는 방식이지만 다음에 열 때는 기억하지 못한다
   const miss = () => Object.assign(new Error('없음'), { name: 'NotFoundError' }), ask = f => new Promise((ok, no) => f(ok, no));
   const dropped = e => ({
-    async *entries() { const r = e.createReader(); for (;;) { const a = await ask((ok, no) => r.readEntries(ok, no)); if (!a.length) return; for (const x of a) yield [x.name, { getFile: () => ask((ok, no) => x.file(ok, no)) }]; } },
+    kind: 'directory',
+    async *entries() { const r = e.createReader(); for (;;) { const a = await ask((ok, no) => r.readEntries(ok, no)); if (!a.length) return; for (const x of a) yield [x.name, x.isDirectory ? dropped(x) : { kind: 'file', getFile: () => ask((ok, no) => x.file(ok, no)) }]; } },
     async getFileHandle(n) { const x = await ask((ok, no) => e.getFile(n, {}, ok, no)).catch(() => { throw miss(); }); return { getFile: () => ask((ok, no) => x.file(ok, no)) }; },
     async getDirectoryHandle(n) { return dropped(await ask((ok, no) => e.getDirectory(n, {}, ok, no)).catch(() => { throw miss(); })); },
   });
@@ -3413,10 +3430,11 @@ window.NEWS = {
   el.Drop.ondragover = over(true); el.Drop.ondragleave = over(false);
   el.Drop.ondrop = async e => {
     over(false)(e); const it = e.dataTransfer.items[0], entry = it && it.webkitGetAsEntry && it.webkitGetAsEntry(), ask2 = it && it.getAsFileSystemHandle ? it.getAsFileSystemHandle().catch(() => null) : null;
-    if (!entry || !entry.isDirectory) return say('파일이 아니라 logs 폴더를 끌어다 놓아 주세요.');
+    if (!entry || !entry.isDirectory) return say('파일이 아니라 폴더를 끌어다 놓아 주세요.');
     try { const h = await ask2; if (h && h.kind === 'directory') { const d = await open(h); if (d) keep(d); return; } } catch { /* 막힌 폴더면 아래 방식으로 */ }
     try { await open(dropped(entry)); } catch { say('폴더를 읽지 못했습니다.'); }
   };
+  document.querySelectorAll('#hub-money [data-path]').forEach(b => { b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.path); el.Copied.textContent = '복사했습니다.'; } catch { el.Copied.textContent = b.dataset.path; } }; });
   el.Mode.onclick = () => { base = base ? null : { day: data.day, got: data.book.got, paid: data.book.paid, n: data.book.rows.length }; draw(); };
   el.Pip.onclick = async () => {
     try {

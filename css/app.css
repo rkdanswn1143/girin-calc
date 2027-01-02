@@ -770,3 +770,4 @@ td.win{font-weight:700;color:var(--ink)}td.g0,td.g1,td.g2{color:var(--muted)}td.
 /* 내 돈 */
 #mnBox{margin-top:10px}#mnBox dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:8px 0 12px;align-items:baseline}#mnBox dt{color:var(--muted)}#mnBox dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}#mnMsg:empty{display:none}#mnDrop.over{outline:2px dashed var(--focus);outline-offset:-6px}
 #mnDays tr:first-child td{font-weight:600}#hub-money th.n{text-align:right}.mnPop{margin:0;padding:10px 14px;background:var(--bg);overflow:auto}
+#mnIntro h3{margin:14px 0 4px}#mnIntro ol{list-style:decimal;padding-left:20px}#mnIntro li{margin:6px 0}#mnCopied:empty{display:none}

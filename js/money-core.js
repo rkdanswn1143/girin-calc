@@ -42,5 +42,20 @@
       if (f.size > this.pos) await this.more(f, this.book);
     }
   }
-  root.Money = { Book, Diary, dayOf };
+  // 고른 폴더 아래에서 마인크래프트 logs 폴더를 찾는다. 여러 개면 기린월드 필수 모드의 giraffe 폴더가 있는 것, 그중 가장 최근에 켠 것
+  const SKIP = /^(install|assets|libraries|versions|mods|config|saves|resourcepacks|shaderpacks|screenshots|runtime|crash-reports|node_modules|windows|program files.*)$/i;
+  async function find(dir) {
+    const sub = (d, n) => d.getDirectoryHandle(n).catch(() => null), found = []; let left = 400; // 엉뚱하게 큰 폴더를 골라도 오래 걸리지 않게
+    async function look(d, logs) {
+      const h = logs && await logs.getFileHandle('latest.log').catch(() => null); if (!h) return false;
+      found.push({ dir: logs, girin: !!await sub(logs, 'giraffe'), at: (await h.getFile()).lastModified }); return true;
+    }
+    async function walk(d, deep) {
+      if (left-- < 1 || await look(d, d) || await look(d, await sub(d, 'logs')) || !deep) return;
+      const next = []; try { for await (const [n, h] of d.entries()) if (h.kind === 'directory' && !SKIP.test(n)) next.push(h); } catch { return; }
+      for (const h of next) await walk(h, deep - 1);
+    }
+    await walk(dir, 4); found.sort((a, b) => b.girin - a.girin || b.at - a.at); return found.length ? found[0].dir : null;
+  }
+  root.Money = { Book, Diary, dayOf, find };
 })(typeof window === 'undefined' ? globalThis : window);
