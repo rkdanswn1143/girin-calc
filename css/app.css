@@ -767,3 +767,6 @@ td.win{font-weight:700;color:var(--ink)}td.g0,td.g1,td.g2{color:var(--muted)}td.
 @container (max-width:700px){#enTable thead{display:none}#enTable,#enTable tbody{display:block}#enTable tr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px 0;border-bottom:1px solid var(--line)}#enTable td,#enTable th{border:0;padding:2px 4px}#enTable td:first-child,#enTable .part th{grid-column:1/-1}#enTable td[data-lv]{text-align:center;white-space:normal;word-break:keep-all;font-size:12.5px}#enTable td[data-lv]::before{content:attr(data-lv);display:block;color:var(--muted);font-size:11px}#enTable .odds{display:none}}
 @container (max-width:640px){#hub-enchant .encost td small,#hub-enchant .encost :is(th,td):nth-child(6){display:none}#hub-enchant .encost :is(th,td){padding-left:4px;padding-right:4px}}
 #hub-enchant th.n{text-align:right}
+/* 내 돈 */
+#mnBox{margin-top:10px}#mnBox dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:8px 0 12px;align-items:baseline}#mnBox dt{color:var(--muted)}#mnBox dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}#mnMsg:empty{display:none}#mnDrop.over{outline:2px dashed var(--focus);outline-offset:-6px}
+#mnDays tr:first-child td{font-weight:600}#hub-money th.n{text-align:right}.mnPop{margin:0;padding:10px 14px;background:var(--bg);overflow:auto}

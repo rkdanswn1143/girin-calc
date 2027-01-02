@@ -13,9 +13,10 @@
   // 품목마다 [{d, v}]와 거래량. 상점은 그날 받은 값들의 평균을 하루 값으로 친다
   // 2027-01-01에 시세가 초기화된 품목은 그 전날까지의 기록을 쓰지 않는다
   const reset = k => /\((희귀|고급)\)$|^(최상급|신선한|순수한|연금된|강화된) /.test(k);
+  const again = k => /( 심재|의 비약) \(|^(순수한|연금된|강화된) /.test(k) && !k.startsWith('활력'); // 2027-01-02에 한 번 더 초기화된 품목
   function series() {
     const out = {};
-    if (src === 'market') for (const s of log) for (const k in s.v) if (s.d >= HUB.RESET.slice(0, 10) || !reset(k)) { const x = out[k] = out[k] || { pts: [], vol: 0 }; x.pts.push({ d: s.d, v: s.v[k][0] }); x.vol = s.v[k][1]; }
+    if (src === 'market') for (const s of log) for (const k in s.v) if (s.d >= (again(k) ? HUB.RESET2 : HUB.RESET.slice(0, 10)) || !reset(k)) { const x = out[k] = out[k] || { pts: [], vol: 0 }; x.pts.push({ d: s.d, v: s.v[k][0] }); x.vol = s.v[k][1]; }
     else { const day = {}; for (const s of window.Trend ? Trend.log() : []) for (const k in s.v) { const [shop, name, g] = k.split('|'), n = `${name} (${['일반', '고급', '희귀'][g]})`, d = s.at.slice(0, 10), x = (day[n] = day[n] || {})[d] = (day[n][d] || [0, 0]); x[0] += s.v[k]; x[1]++; }
       for (const n in day) out[n] = { pts: Object.keys(day[n]).sort().map(d => ({ d, v: day[n][d][0] / day[n][d][1] })), vol: 0 }; }
     return out;

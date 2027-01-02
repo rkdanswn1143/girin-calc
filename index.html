@@ -39,6 +39,7 @@
     <button role="tab" data-hub="todo">할 일</button>
     <button role="tab" data-hub="sell">많이 팔리는 것</button>
     <button role="tab" data-hub="enchant">인챈트</button>
+    <button role="tab" data-hub="money">내 돈</button>
     <button role="tab" data-hub="week">요일 시세</button>
     <button role="tab" data-hub="news">소식</button>
   </nav>
@@ -110,6 +111,23 @@
       <div class="card"><h2>꼭 알아둘 것</h2><ul class="rules"><li>효과가 있는 칸에 새로 붙이면 전 효과는 사라짐. 먼저 추출하기.</li><li>II~IV 합성은 실패하면 책 1권이 사라짐. V는 2권 모두 남음.</li><li>같은 효과는 한 장비에 하나만 붙음.</li><li>붙인 장비는 내 것으로 귀속됨.</li><li>도구를 다음 차수로 올려도 인챈트는 그대로.</li><li>강화가 떨어져 칸이 잠기면 효과만 멈추고, 다시 열리면 돌아옴.</li><li>던전과 미니게임에서는 효과가 꺼짐.</li></ul></div>
       <details class="fold"><summary>분해하면 나오는 책 조각</summary><div class="card"><table class="wrap"><tbody><tr><td>효율 I~II, 보호 I~II, 내구성 I 등</td><td class="n">1개</td></tr><tr><td>효율 III, 보호 III, 행운 I 등</td><td class="n">2개</td></tr><tr><td>효율 IV, 보호 IV, 행운 II, 섬세한 손길 등</td><td class="n">4개</td></tr><tr><td>효율 V, 행운 III, 물갈퀴 III, 날카로움 V</td><td class="n">8개</td></tr><tr><td>수선</td><td class="n">100개</td></tr><tr><td>커스텀 인챈트 책 I~V</td><td class="n">4, 8, 16, 70, 350개</td></tr></tbody></table></div></details>
       <p class="muted">자료: <a href="https://giraffemc.com/wiki/enchant" target="_blank" rel="noopener">기린월드 위키</a></p>
+    </aside>
+  </section>
+  <section id="hub-money" class="wk trend" hidden>
+    <div class="card" id="mnDrop">
+      <div class="head"><h2>번 돈과 쓴 돈</h2><span id="mnState" class="muted">연동 안 됨</span></div>
+      <div id="mnIntro"><p>마인크래프트의 logs 폴더를 한 번 고르면 게임 채팅 기록에서 쿠키가 들어오고 나간 것을 셉니다. 모드는 필요 없고, 기록은 내 컴퓨터 밖으로 나가지 않습니다.</p></div>
+      <div class="inline"><button class="plain" id="mnPick">마크 연동</button><button class="plain" id="mnAgain" hidden>지난번에 이어서</button><button class="plain" id="mnPip" hidden>작은 창으로 띄우기</button></div>
+      <p id="mnMsg" role="status"></p>
+      <div id="mnHome"><div id="mnBox" hidden>
+        <div class="head"><h3 id="mnName">오늘</h3><button class="plain" id="mnMode">지금부터 세기</button></div>
+        <dl><dt>번 돈</dt><dd id="mnGot" class="up"></dd><dt>쓴 돈</dt><dd id="mnPaid" class="down"></dd><dt>남긴 돈</dt><dd id="mnNet" class="sum"></dd><dt>잔액</dt><dd id="mnLeft"></dd></dl>
+        <table><tbody id="mnRows"></tbody></table>
+      </div></div>
+    </div>
+    <aside class="follow" aria-label="연동 안내">
+      <div class="card" id="mnPast" hidden><h2>날짜별</h2><table><thead><tr><th>날짜</th><th class="n">번 돈</th><th class="n">쓴 돈</th><th class="n">남긴 돈</th></tr></thead><tbody id="mnDays"></tbody></table></div>
+      <div class="card"><h2>연동하는 법</h2><ul class="rules"><li>컴퓨터의 크롬이나 엣지에서만 됩니다.</li><li>커스포지: 프로필의 ⋮ 메뉴에서 폴더를 열면 그 안에 logs가 있습니다.</li><li>기본 마인크래프트 폴더(AppData)는 고르기가 막힐 수 있습니다. 그때는 윈도우 탐색기에서 logs 폴더를 이 화면으로 끌어다 놓으세요.</li><li>탭을 열어 두면 다른 창을 봐도 계속 셉니다. 탭을 닫으면 멈추지만, 다시 열면 그동안의 기록까지 합쳐집니다.</li><li>개인 거래처럼 채팅에 잔액이 안 뜨는 돈은 다음에 잔액이 뜰 때 '그 밖'으로 들어갑니다.</li></ul></div>
     </aside>
   </section>
   <section id="hub-week" class="wk trend" hidden>
@@ -276,6 +294,7 @@
 <script src="js/hub-data.js"></script>
 <script src="js/hub-core.js"></script>
 <script src="js/enchant-data.js"></script>
+<script src="js/money-core.js"></script>
 <script src="js/news.js"></script>
 <script src="js/price-log.js"></script>
 <script src="js/trend.js"></script>
@@ -284,6 +303,7 @@
 <script src="js/week.js"></script>
 <script src="js/sell.js"></script>
 <script src="js/enchant.js"></script>
+<script src="js/money.js"></script>
 <script src="js/hub.js"></script>
 <script src="js/extra.js"></script>
 <script src="js/pet.js"></script>

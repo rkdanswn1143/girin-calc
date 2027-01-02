@@ -34,7 +34,7 @@
     // enchOn을 주면 칸과 상관없이 그 인챈트가 붙은 것으로 본다 (비교표). 콤보는 늘 10으로 가득 찼다고 본다
     const has = o.enchOn || C.enchant(o.ench, o.plus, D.enchant), en = C.rate(has, D.enchant), again = C.rate(has, { '물오른 손길': { more: D.enchant['물오른 손길'].more } }, 'more');
     const time = sk.time + (o.hearth ? .055 : 0);
-    const sec = Math.max(5, Math.ceil(p.sec * (1 - time) * (1 - .05 * kinds) * (o.thirst ? .955 : 1) * (1 - (o.bookTime || 0) / 100) - 1e-9) * (1 - 10 * en('물오른 손길'))); // 초 단위 올림은 인챈트 전 시간에만
+    const sec = Math.max(5, Math.ceil(p.sec * (1 - time) * (1 - .05 * kinds) * (o.thirst ? .955 : 1) * (1 - (o.bookTime || 0) / 100) - 1e-9) * (1 - 10 * en('물오른 손길')) * (1 - C.rate(has, D.enchant, 'time')('춤추는 칼날'))); // 초 단위 올림은 인챈트 전 시간에만
     const base = o.burnt && o.burnt[t] != null ? o.burnt[t] / 100 : D.grade.burnt;
     const burnt = base * (1 - .1 * kinds);
     let n, a, r;

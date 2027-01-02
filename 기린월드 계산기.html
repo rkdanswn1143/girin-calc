@@ -775,6 +775,9 @@ td.win{font-weight:700;color:var(--ink)}td.g0,td.g1,td.g2{color:var(--muted)}td.
 @container (max-width:700px){#enTable thead{display:none}#enTable,#enTable tbody{display:block}#enTable tr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px 0;border-bottom:1px solid var(--line)}#enTable td,#enTable th{border:0;padding:2px 4px}#enTable td:first-child,#enTable .part th{grid-column:1/-1}#enTable td[data-lv]{text-align:center;white-space:normal;word-break:keep-all;font-size:12.5px}#enTable td[data-lv]::before{content:attr(data-lv);display:block;color:var(--muted);font-size:11px}#enTable .odds{display:none}}
 @container (max-width:640px){#hub-enchant .encost td small,#hub-enchant .encost :is(th,td):nth-child(6){display:none}#hub-enchant .encost :is(th,td){padding-left:4px;padding-right:4px}}
 #hub-enchant th.n{text-align:right}
+/* 내 돈 */
+#mnBox{margin-top:10px}#mnBox dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:8px 0 12px;align-items:baseline}#mnBox dt{color:var(--muted)}#mnBox dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}#mnMsg:empty{display:none}#mnDrop.over{outline:2px dashed var(--focus);outline-offset:-6px}
+#mnDays tr:first-child td{font-weight:600}#hub-money th.n{text-align:right}.mnPop{margin:0;padding:10px 14px;background:var(--bg);overflow:auto}
 </style>
 <script>try { document.documentElement.dataset.theme = localStorage.getItem('girin-theme') || 'light'; } catch { /* 처음 값 */ }</script>
 </head>
@@ -809,6 +812,7 @@ td.win{font-weight:700;color:var(--ink)}td.g0,td.g1,td.g2{color:var(--muted)}td.
     <button role="tab" data-hub="todo">할 일</button>
     <button role="tab" data-hub="sell">많이 팔리는 것</button>
     <button role="tab" data-hub="enchant">인챈트</button>
+    <button role="tab" data-hub="money">내 돈</button>
     <button role="tab" data-hub="week">요일 시세</button>
     <button role="tab" data-hub="news">소식</button>
   </nav>
@@ -880,6 +884,23 @@ td.win{font-weight:700;color:var(--ink)}td.g0,td.g1,td.g2{color:var(--muted)}td.
       <div class="card"><h2>꼭 알아둘 것</h2><ul class="rules"><li>효과가 있는 칸에 새로 붙이면 전 효과는 사라짐. 먼저 추출하기.</li><li>II~IV 합성은 실패하면 책 1권이 사라짐. V는 2권 모두 남음.</li><li>같은 효과는 한 장비에 하나만 붙음.</li><li>붙인 장비는 내 것으로 귀속됨.</li><li>도구를 다음 차수로 올려도 인챈트는 그대로.</li><li>강화가 떨어져 칸이 잠기면 효과만 멈추고, 다시 열리면 돌아옴.</li><li>던전과 미니게임에서는 효과가 꺼짐.</li></ul></div>
       <details class="fold"><summary>분해하면 나오는 책 조각</summary><div class="card"><table class="wrap"><tbody><tr><td>효율 I~II, 보호 I~II, 내구성 I 등</td><td class="n">1개</td></tr><tr><td>효율 III, 보호 III, 행운 I 등</td><td class="n">2개</td></tr><tr><td>효율 IV, 보호 IV, 행운 II, 섬세한 손길 등</td><td class="n">4개</td></tr><tr><td>효율 V, 행운 III, 물갈퀴 III, 날카로움 V</td><td class="n">8개</td></tr><tr><td>수선</td><td class="n">100개</td></tr><tr><td>커스텀 인챈트 책 I~V</td><td class="n">4, 8, 16, 70, 350개</td></tr></tbody></table></div></details>
       <p class="muted">자료: <a href="https://giraffemc.com/wiki/enchant" target="_blank" rel="noopener">기린월드 위키</a></p>
+    </aside>
+  </section>
+  <section id="hub-money" class="wk trend" hidden>
+    <div class="card" id="mnDrop">
+      <div class="head"><h2>번 돈과 쓴 돈</h2><span id="mnState" class="muted">연동 안 됨</span></div>
+      <div id="mnIntro"><p>마인크래프트의 logs 폴더를 한 번 고르면 게임 채팅 기록에서 쿠키가 들어오고 나간 것을 셉니다. 모드는 필요 없고, 기록은 내 컴퓨터 밖으로 나가지 않습니다.</p></div>
+      <div class="inline"><button class="plain" id="mnPick">마크 연동</button><button class="plain" id="mnAgain" hidden>지난번에 이어서</button><button class="plain" id="mnPip" hidden>작은 창으로 띄우기</button></div>
+      <p id="mnMsg" role="status"></p>
+      <div id="mnHome"><div id="mnBox" hidden>
+        <div class="head"><h3 id="mnName">오늘</h3><button class="plain" id="mnMode">지금부터 세기</button></div>
+        <dl><dt>번 돈</dt><dd id="mnGot" class="up"></dd><dt>쓴 돈</dt><dd id="mnPaid" class="down"></dd><dt>남긴 돈</dt><dd id="mnNet" class="sum"></dd><dt>잔액</dt><dd id="mnLeft"></dd></dl>
+        <table><tbody id="mnRows"></tbody></table>
+      </div></div>
+    </div>
+    <aside class="follow" aria-label="연동 안내">
+      <div class="card" id="mnPast" hidden><h2>날짜별</h2><table><thead><tr><th>날짜</th><th class="n">번 돈</th><th class="n">쓴 돈</th><th class="n">남긴 돈</th></tr></thead><tbody id="mnDays"></tbody></table></div>
+      <div class="card"><h2>연동하는 법</h2><ul class="rules"><li>컴퓨터의 크롬이나 엣지에서만 됩니다.</li><li>커스포지: 프로필의 ⋮ 메뉴에서 폴더를 열면 그 안에 logs가 있습니다.</li><li>기본 마인크래프트 폴더(AppData)는 고르기가 막힐 수 있습니다. 그때는 윈도우 탐색기에서 logs 폴더를 이 화면으로 끌어다 놓으세요.</li><li>탭을 열어 두면 다른 창을 봐도 계속 셉니다. 탭을 닫으면 멈추지만, 다시 열면 그동안의 기록까지 합쳐집니다.</li><li>개인 거래처럼 채팅에 잔액이 안 뜨는 돈은 다음에 잔액이 뜰 때 '그 밖'으로 들어갑니다.</li></ul></div>
     </aside>
   </section>
   <section id="hub-week" class="wk trend" hidden>
@@ -1093,14 +1114,14 @@ td.win{font-weight:700;color:var(--ink)}td.g0,td.g1,td.g2{color:var(--muted)}td.
     // 막자 커스텀 인챈트: 이름 → [설명, I~V 수치 %]. special은 특수 칸(+18) 전용, skill은 기술을 쓰는 동안만
     enchant: {
       '지혜의 부름': { text: '토트의 축복 확률', v: [.6, 1.6, 3.1, 5.9, 11] }, '지혜의 선물': { text: '제조 시간 감소', v: [.6, 1.7, 3.4, 6.3, 11.2] },
-      '멈추지 않는 증류': { text: '콤보마다 제조 시간 감소', v: [.07, .19, .38, .69, 1.25] }, '고운 가루': { text: '즉시 완성 확률', v: [.6, 1.7, 3.4, 6.3, 11.2] },
-      '영롱한 빛깔': { text: '희귀 비약 1개 더', v: [1, 2.7, 5.2, 8.8, 12] }, '현자의 깨달음': { text: '현자의 돌 쓰는 동안 시간 감소', v: [3, 8.5, 16, 30, 45], skill: 'stone' },
+      '멈추지 않는 증류': { text: '콤보마다 제조 시간 감소', v: [.07, .19, .38, .69, 1.25] }, '고운 가루': { text: '즉시 완성 확률', v: [.6, 1.7, 3.4, 7.5, 14.5] },
+      '영롱한 빛깔': { text: '희귀 비약 1개 더', v: [1, 2.7, 5.2, 10.5, 18] }, '현자의 깨달음': { text: '현자의 돌 쓰는 동안 시간 감소', v: [3, 8.5, 16, 30, 45], skill: 'stone' },
       '쌍둥이 플라스크': { text: '같은 비약 1병 함께 완성', v: [.4, 1.1, 3, 6.5, 14], special: true },
     },
     // 등급 확률은 비공개라 이미지 4종(이슬 · 산들바람 · 볼칸 · 제련)에서 추정. 위키의 "Lv60 · 20강 희귀 32.6%"와 일치
     grade: { high: .27339, rare: .0803, toRare: [0, .13225, .0842, .09322, .23902] },
     thothRare: .455, thothCost: 166,
-    // 거래소 시세가 아직 없을 때 쓰는 어림값: 시세가 쌓이기 전 거래소 최고가인 상점가의 1.5배 (2027-01-01 15:00 시세 초기화)
+    // 거래소 시세가 아직 없을 때 쓰는 어림값: 시세가 쌓이기 전 거래소 최고가인 상점가의 1.5배 (심재 · 광물은 2027-01-02 08:00에 다시 초기화, 01-05 08:00까지 이 값이 최고가)
     guess: { 심재: 18, 순수한: { 다이아몬드: 132, 청금석: 90, 레드스톤: 63, 구리: 27, 석탄: 48, 철: 36 }, 연금된: { 다이아몬드: 33, 청금석: 22.5, 레드스톤: 15, 구리: 6, 석탄: 12, 철: 9 }, 강화된: { 다이아몬드: 16.5, 청금석: 10.5, 레드스톤: 7.5, 구리: 3, 석탄: 6, 철: 4.5 } },
     image: { // 이미지 원본 수치(검산용)
       // 그때의 값: 이름 → [기준가, 병당 재료비(역산)]. 강화 이미지의 토트의 축복은 15강 16.6%, 20강 28.5%
@@ -1314,7 +1335,7 @@ td.win{font-weight:700;color:var(--ink)}td.g0,td.g1,td.g2{color:var(--muted)}td.
 })(typeof window === 'undefined' ? globalThis : window);
 </script>
 <script>
-/* 기린월드 요리사 데이터. 출처: giraffemc.com/wiki (2027-01-01 R 1.1.0 기준) */
+/* 기린월드 요리사 데이터. 출처: giraffemc.com/wiki (2027-01-01 R 1.1.0, 인챈트는 2027-01-02 R 1.1.1 기준) */
 (function (root) {
   root.COOK = {
     // price: 판매 기준가 [일반, 고급, 희귀]. fish · crops는 희귀만 사용(1단계 물고기는 고급도 가능)
@@ -1351,11 +1372,11 @@ td.win{font-weight:700;color:var(--ink)}td.g0,td.g1,td.g2{color:var(--muted)}td.
     exp: [1021, 1032, 1058, 1104, 1178, 1285, 1431, 1622, 1865, 28201, 32942, 38592, 45231, 52938, 59330, 66494, 74523, 83521, 93605, 364195, 396763, 431966, 469976, 510967, 555120, 605746, 660458, 719499, 783109, 2302140, 2532009, 2777405, 3038863, 3316921, 3612121, 3925007, 4256126, 4606028, 4975264, 5364391, 5796482, 6253193, 6735402, 7244002, 7779908, 8344051, 8937385, 9560884, 10215543, 10902378, 11622428, 12376754, 13166442, 13992601, 14856365, 15758895, 16701377, 17685024, 18711077],
     expPer: { vanilla: 74, s1: 210, s2: 420, s3: 420, drink: 210 },
     stands: [[30, 7], [20, 4], [10, 3], [5, 2], [1, 1]],
-    // 식칼 커스텀 인챈트: 이름 → [설명, I~V 수치 %]. more는 콤보가 가득 찼을 때 1개 더 만들 확률
+    // 식칼 커스텀 인챈트: 이름 → [설명, I~V 수치 %]. more는 콤보가 가득 찼을 때 1개 더 만들 확률, time은 요리 시간 감소
     enchant: {
-      '풍요의 부름': { text: '데메테르의 축복 확률', v: [.45, 1.3, 2.7, 5.5, 9.5] }, '풍요의 선물': { text: '연회 준비 중 함께 완성', v: [1.5, 4.1, 9, 19, 32], skill: 'skills' },
-      '물오른 손길': { text: '콤보마다 시간 감소, 가득 차면 1개 더', v: [.05, .13, .27, .48, .9], more: [2, 7, 12, 25, 48] }, '장인의 손맛': { text: '희귀로 완성될 확률', v: [4.6, 13, 20.5, 40, 89] },
-      '번개 조리': { text: '즉시 완성 중 바로 완성', v: [2.6, 7, 11.5, 18, 28.5], skill: 'skills' }, '춤추는 칼날': { text: '손질 시간 감소', v: [2, 4, 7, 10, 14], hand: true },
+      '풍요의 부름': { text: '데메테르의 축복 확률', v: [.45, 1.3, 2.7, 5.5, 8] }, '풍요의 선물': { text: '연회 준비 중 함께 완성', v: [1.5, 4.1, 9, 13.5, 23], skill: 'skills' },
+      '물오른 손길': { text: '콤보마다 시간 감소, 가득 차면 1개 더', v: [.05, .13, .27, .8, 1.55], more: [2, 7, 12, 13, 14] }, '장인의 손맛': { text: '희귀로 완성될 확률', v: [4.6, 13, 20.5, 40, 89] },
+      '번개 조리': { text: '즉시 완성 중 바로 완성', v: [2.6, 7, 11.5, 15, 22], skill: 'skills' }, '춤추는 칼날': { text: '손질 시간과 요리 시간 감소', v: [2, 4, 7, 10, 14], time: [.3, .8, 1.5, 2.6, 4.7] },
       '두 개의 냄비': { text: '같은 요리 1개 함께 완성', v: [.4, 1.1, 3, 6.5, 14], special: true },
     },
     twin: [0, .076, .141, .141, .141],
@@ -1404,7 +1425,7 @@ td.win{font-weight:700;color:var(--ink)}td.g0,td.g1,td.g2{color:var(--muted)}td.
     // enchOn을 주면 칸과 상관없이 그 인챈트가 붙은 것으로 본다 (비교표). 콤보는 늘 10으로 가득 찼다고 본다
     const has = o.enchOn || C.enchant(o.ench, o.plus, D.enchant), en = C.rate(has, D.enchant), again = C.rate(has, { '물오른 손길': { more: D.enchant['물오른 손길'].more } }, 'more');
     const time = sk.time + (o.hearth ? .055 : 0);
-    const sec = Math.max(5, Math.ceil(p.sec * (1 - time) * (1 - .05 * kinds) * (o.thirst ? .955 : 1) * (1 - (o.bookTime || 0) / 100) - 1e-9) * (1 - 10 * en('물오른 손길'))); // 초 단위 올림은 인챈트 전 시간에만
+    const sec = Math.max(5, Math.ceil(p.sec * (1 - time) * (1 - .05 * kinds) * (o.thirst ? .955 : 1) * (1 - (o.bookTime || 0) / 100) - 1e-9) * (1 - 10 * en('물오른 손길')) * (1 - C.rate(has, D.enchant, 'time')('춤추는 칼날'))); // 초 단위 올림은 인챈트 전 시간에만
     const base = o.burnt && o.burnt[t] != null ? o.burnt[t] / 100 : D.grade.burnt;
     const burnt = base * (1 - .1 * kinds);
     let n, a, r;
@@ -1452,16 +1473,23 @@ td.win{font-weight:700;color:var(--ink)}td.g0,td.g1,td.g2{color:var(--muted)}td.
 /* 거래소 시세 JSON → 재료값. 안내: giraffemc.com/market-prices (CORS 허용, 1분에 60번까지) */
 (function (root) {
   // 거래가 부족한 품목은 값이 0으로 오므로 뺀다
+  // 거래가 모자라면 심재 · 광물 · 비약은 상점가가 시세로 온다. 실제로 거래된 값이 아니므로 시세가 없는 것으로 본다
+  function filler(i) {
+    if (!(i.avgPrice > 0) || i.minPrice !== i.avgPrice || i.maxPrice !== i.avgPrice) return false;
+    const id = i.namespace, g = /_gold(en)?_star$/.test(id) ? 2 : /_silver_star$/.test(id) ? 1 : 0, G = root.HUB && root.HUB.GATHER, ore = /^nx:gf_mineral_(hardened|alchemized|pure)_/.exec(id);
+    const shop = /^nx:gf_elixir_/.test(id) ? root.ALCH && (root.ALCH.potions.find(p => i.name === p.name + '의 비약') || {}).price : G && (ore ? G.miner.shop[i.name.replace(/^\S+ /, '')] : /_heartwood(_|$)/.test(id) ? G.carpenter.shop[i.name] : null);
+    return !!shop && shop[ore ? { hardened: 0, alchemized: 1, pure: 2 }[ore[1]] : g] === i.avgPrice;
+  }
   function parse(j) {
     const prices = {}, low = {}, high = {}, sales = {}; // sales: 완성품 이름 → {p: [일반, 고급, 희귀] 시세, day: 서버 하루 거래량}
     for (const i of j.items) {
       if (/^nx:gf_(elixir|dish)_/.test(i.namespace) && i.currencyId === 'cookie') {
         const n = i.name.replace('의 비약', ''), x = sales[n] = sales[n] || { p: [null, null, null], d: [0, 0, 0], day: 0 };
         const g = /_gold(en)?_star$/.test(i.namespace) ? 2 : /_silver_star$/.test(i.namespace) ? 1 : 0;
-        x.p[g] = i.avgPrice > 0 ? i.avgPrice : null; x.d[g] += (i.volume || 0) / 3;
+        x.p[g] = i.avgPrice > 0 && !filler(i) ? i.avgPrice : null; x.d[g] += (i.volume || 0) / 3;
         x.day += (i.volume || 0) / 3; // 시세는 최근 3일 거래로 계산된다
       }
-      if (!(i.avgPrice > 0) || i.currencyId !== 'cookie') continue;
+      if (!(i.avgPrice > 0) || i.currencyId !== 'cookie' || filler(i)) continue;
       const id = i.namespace, gold = /_gold(en)?_star$/.test(id), silver = /_silver_star$/.test(id), fish = i.name.replace(/^(최상급|신선한) /, '');
       let key = null;
       if (/^nx:crop_/.test(id)) key = gold ? '희귀 ' + i.name : null;
@@ -1659,7 +1687,7 @@ window.ICONS = {
 })();
 </script>
 <script>
-/* 여섯 직업이 함께 쓰는 자료. 출처: 기린월드 위키와 공지 (2027-01-01 R 1.1.0 확인) */
+/* 여섯 직업이 함께 쓰는 자료. 출처: 기린월드 위키와 공지 (2027-01-02 R 1.1.1 확인) */
 (function (root) {
   // 무역 일일 납품. day: 차수마다 [종류 수, 종류별 일반 상자, 종류별 고급 상자, 하루 최대 쿠키], rare: 변동 납품 [상자 값, 서버 전체, 한 사람]
   const TRADE = {
@@ -1715,8 +1743,22 @@ window.ICONS = {
   const INGOT = { 비리듐: 1 / 9, 세룰듐: 1 / 9, 네뷸라이트: 4 / 9, 루미나이트: 1 / 9 };
   // 심재 · 광물 · 비약 · 작물 · 물고기 시세가 초기화되고 요리 · 비약 상점가가 바뀐 때. 그 전 기록은 지금 값과 견줄 수 없다
   const RESET = '2027-01-01 15:00';
+  // 심재 · 광물 · 비약(활력 제외)은 거래소 시세만 한 번 더 초기화됐다. 상점가는 그대로
+  const RESET2 = '2027-01-02';
   // 직접 읽고 줄인 주요 변경. 패치노트 본문은 디스코드 로그인이 필요해서 자동으로 받지 못한다
   const CHANGES = [
+    { when: '2027.01.02 08:00', title: 'R 1.1.1 밸런스 조정', src: [['패치노트', 'https://giraffemc.com/patch/25'], ['커스텀 인챈트 위키', 'https://giraffemc.com/wiki/enchant/tool-effects']], rows: [
+      ['목수', '폴버니언 · 되심기가 길어짐. 5강 12.9 → 18.4초, 14강 27.4 → 32초, 15강 27.8 → 33.4초, 20강 29.8 → 44.1초. 재사용도 그만큼 늘어남'],
+      ['목수', '폴버니언으로 벤 원목의 고다마의 축복이 절반으로 (5분의 1 → 10분의 1). 20강도 심재 1개씩. 직접 벨 때는 그대로'],
+      ['거래소 · 플리마켓', '1월 5일 08:00까지 심재 · 광물 · 비약은 상점가의 1.5배가 최고가. 10쿠키보다 낮으면 10쿠키까지. 심재는 일반 10, 고급 10, 희귀 18. 활력의 비약은 제외'],
+      ['거래소 · 플리마켓', '심재 · 광물 · 비약 시세가 다시 초기화됨. 구매자 10명과 판매자 5명이 모이기 전에는 상점가가 시세로 표시됨'],
+      ['목수 · 광부 · 연금술사', '커스텀 인챈트 IV · V가 오름. 천년목 V 10 → 18%p, 무르익은 나뭇결 V 25.7 → 41%, 숲의 선물 V 43 → 86%, 메아리 곡괭이 V 100 → 145초, 영롱한 빛깔 V 12 → 18%'],
+      ['농부 · 어부', '황금 이삭, 넉넉한 바구니, 바다의 선물, 달콤한 유혹의 V가 내려감. IV까지는 그대로'],
+      ['요리사', '풍요의 부름 V, 풍요의 선물 · 번개 조리 IV · V가 내려감. 물오른 손길 IV · V는 시간이 더 줄고 1개 더 나올 확률은 내려감. 춤추는 칼날에 요리 시간 감소(0.3~4.7%)가 붙음'],
+      ['모든 직업', '인챈트 추출 비용이 III 20만 → 10만, IV 60만 → 20만쿠키로 내려감. 돌아오는 봄의 지속 시간이 30~300초로 늘어남'],
+      ['요리사 · 연금술사', '가공대에 손질한 재료와 분쇄한 재료도 넣을 수 있음. 재료 회수는 Shift + 우클릭. 한 상자를 종류가 다른 제작대에 함께 지정할 수 있음'],
+      ['목수', '숲의 기록서 Lv.5를 달성할 수 있게 고쳐짐. 필요한 포인트 630 · 1,575 · 2,835 · 4,410 · 6,300'],
+    ], note: '인챈트 I~III은 내려간 것이 없음.' },
     { when: '2027.01.01', title: 'R 1.1.0-A 핫픽스', src: [['패치노트', 'https://giraffemc.com/patch/24'], ['요리사 위키', 'https://giraffemc.com/wiki/life/proficiency/cook']], rows: [
       ['요리사', '2 · 3차도 요리가 2개 나올 확률이 7.6%에서 14.1%로 오름 (4차와 같음)'],
       ['요리사 · 연금술사 · 광부', '제작 시작만 눌러도 마지막 레시피의 재료를 재료 상자에서 가득 채움. 채널을 옮기거나 서버가 재시작되면 초기화'],
@@ -1777,7 +1819,8 @@ window.ICONS = {
       '심재가 희귀일 확률: 16%, 20%, 24%, 4차는 숙련도 31에서 36%, 40에서 38%',
       '고다마의 축복은 20강 기준 가문비 · 정글 24%, 짙은 · 창백한 참나무 40%, 자작 · 참나무 46%, 벚나무 48%',
       '원목 32개 → 같은 나무 심재 1개 교환 가능. 직접 놓은 원목은 심재 안 나옴',
-      '폴버니언은 초당 80칸. 심재 기본 확률 1.25배, 고다마의 축복은 5분의 1 (숲의 비약으로 오른 몫은 그대로)'] },
+      '폴버니언은 초당 80칸. 심재 기본 확률 1.25배, 고다마의 축복은 10분의 1에 심재 1개씩 (숲의 비약으로 오른 몫은 그대로)',
+      '폴버니언 지속: 5강 18.4초, 10강 25.9초, 14강 32초, 15강 33.4초, 20강 44.1초. 끝나고 300초 뒤 다시 사용'] },
     miner: { kind: 'ore', thing: '광물', grades: ['강화된', '연금된', '순수한'], shop: { 석탄: [4, 8, 32], 다이아몬드: [11, 22, 88], 레드스톤: [5, 10, 42], 구리: [2, 4, 18], 철: [3, 6, 24], 청금석: [7, 15, 60] }, wiki: 'https://giraffemc.com/wiki/life/proficiency/miner', facts: [
       '광물을 블록으로 묶어 광부 화로에 구우면 강화된 · 연금된 · 순수한 광물이 나옴',
       '4차: 굽는 시간 -30%, 한 번에 6개',
@@ -1808,7 +1851,7 @@ window.ICONS = {
       bake: [[1, 46.7, 48.1, 5.2], [5, 42.5, 49.1, 8.4], [9, 38.3, 49.5, 12.2], [10, 26.4, 46.9, 26.6], [15, 21.8, 45.3, 32.9], [19, 18, 43.3, 38.6], [20, 12.9, 46.7, 40.4], [25, 10.8, 44, 45.2], [29, 9.1, 41.7, 49.2], [30, 7.2, 42.5, 50.3], [40, 6.5, 41.1, 52.4], [50, 5.8, 39.7, 54.5], [60, 5.1, 38.3, 56.6]],
       up: [[1, 0, 0], [10, 0.36, 0.28], [20, 2.02, 1.61], [30, 5.58, 4.43], [40, 11.45, 9.09], [50, 20.01, 15.89], [60, 31.56, 25.06]] }, // [추가 채굴 +%, 추가 제련 %]
   };
-  root.HUB = { TRADE, TODO, GACHA, ANVIL, BENCH, INGOT, RESET, CHANGES, GATHER, WORK };
+  root.HUB = { TRADE, TODO, GACHA, ANVIL, BENCH, INGOT, RESET, RESET2, CHANGES, GATHER, WORK };
 })(typeof window === 'undefined' ? globalThis : window);
 </script>
 <script>
@@ -2009,61 +2052,61 @@ window.ICONS = {
 })(typeof window === 'undefined' ? globalThis : window);
 </script>
 <script>
-/* 커스텀 인챈트 자료와 비용 계산. 수치: giraffemc.com/wiki/enchant (2027.01.01). 화면과 떨어져 있어 node로 시험한다 */
+/* 커스텀 인챈트 자료와 비용 계산. 수치: giraffemc.com/wiki/enchant (2027.01.02 R 1.1.1). 화면과 떨어져 있어 node로 시험한다 */
 (function (root) {
   // 책 → [효과, 하는 일, I~V 수치, 감정에서 나올 확률 %, 특수 칸 전용]
   const EFFECTS = {
     농부: [
       ['대지의 부름', '가이아의 축복 확률', ['0.85%p', '2.4%p', '4.7%p', '10%p', '22%p'], 14],
-      ['황금 이삭', '희귀 작물 확률', ['0.95%p', '2.6%p', '5.3%p', '9.8%p', '20.2%p'], 14],
-      ['넉넉한 바구니', '네잎클로버 획득 확률', ['0.07%', '0.21%', '0.53%', '1.2%', '2.6%'], 14],
+      ['황금 이삭', '희귀 작물 확률', ['0.95%p', '2.6%p', '5.3%p', '9.8%p', '17%p'], 14],
+      ['넉넉한 바구니', '네잎클로버 획득 확률', ['0.07%', '0.21%', '0.53%', '1.2%', '2%'], 14],
       ['기름진 땅', '비료 효과 증가', ['3.1%', '9%', '17%', '36%', '80%'], 14],
       ['지치지 않는 손', '수확의 손길 · 되뿌리기 지속 시간', ['0.8초', '2.3초', '4.5초', '8.5초', '14.5초'], 18],
       ['대지의 선물', '가이아의 축복 1개 더', ['5%', '14%', '28%', '46%', '100%'], 16],
       ['밭지기', '다 심으면 작물이 한 단계 자람 (게이지에 필요한 수확)', ['1390%', '640%', '415%', '185%', '74%'], 10, true],
     ],
     어부: [
-      ['바다의 선물', '무지개 진주 획득 확률', ['0.13%', '0.4%', '1.35%', '3.2%', '7.5%'], 14],
+      ['바다의 선물', '무지개 진주 획득 확률', ['0.13%', '0.4%', '1.35%', '3.2%', '6%'], 14],
       ['만선의 꿈', '떼 낚시 지속 시간', ['7초', '19.5초', '38초', '76초', '165초'], 15],
       ['바다의 부름', '트리톤의 축복 확률', ['1.3%p', '3.7%p', '7%p', '14.5%p', '30%p'], 16],
       ['성급한 입질', '입질 시간 감소', ['0.35%p', '0.98%p', '1.9%p', '3.9%p', '8%p'], 16],
-      ['달콤한 유혹', '희귀 물고기 확률', ['1.25%p', '3.3%p', '5.9%p', '10.8%p', '22%p'], 14],
+      ['달콤한 유혹', '희귀 물고기 확률', ['1.25%p', '3.3%p', '5.9%p', '10.8%p', '17.5%p'], 14],
       ['쌍둥이 바늘', '더블 캐치 확률', ['1.3%p', '3.6%p', '7%p', '13.5%p', '29%p'], 15],
       ['바다의 곳간', '통발에 희귀 물고기가 쌓임 (1시간)', ['3마리', '10마리', '30마리', '70마리', '150마리'], 10, true],
     ],
     목수: [
       ['숲의 부름', '고다마의 축복 확률', ['2.6%p', '6.1%p', '12.1%p', '20.9%p', '33.3%p'], 16],
       ['나무의 심장', '심재 확률', ['0.64%p', '1.9%p', '2.9%p', '4.9%p', '8%p'], 16],
-      ['무르익은 나뭇결', '심재 등급 상승 확률', ['2.1%', '6.2%', '9.4%', '15.4%', '25.7%'], 14],
-      ['천년목', '희귀 심재 확률', ['0.8%p', '2.4%p', '3.9%p', '6.1%p', '10%p'], 14],
-      ['숲의 선물', '고다마의 축복 1개 더', ['3.4%', '10%', '16%', '26%', '43%'], 16],
+      ['무르익은 나뭇결', '심재 등급 상승 확률', ['2.1%', '6.2%', '9.4%', '22%', '41%'], 14],
+      ['천년목', '희귀 심재 확률', ['0.8%p', '2.4%p', '3.9%p', '9.5%p', '18%p'], 14],
+      ['숲의 선물', '고다마의 축복 1개 더', ['3.4%', '10%', '16%', '46%', '86%'], 16],
       ['거인의 숨결', '폴버니언 · 되심기 지속 시간', ['0.3초', '0.9초', '1.45초', '2.35초', '3.8초'], 14],
       ['고목의 부름', '원목 400개마다 나오는 고목의 옹이 (1개 20쿠키)', ['1~2개', '1~3개', '4~8개', '10~20개', '20~50개'], 10, true],
     ],
     광부: [
-      ['광부의 직감', '추가 채굴 확률', ['1.2%p', '3%p', '5.4%p', '10%p', '19%p'], 16],
+      ['광부의 직감', '추가 채굴 확률', ['1.2%p', '3%p', '5.4%p', '12.5%p', '24%p'], 16],
       ['불꽃의 선물', '볼칸의 축복 확률', ['1.4%p', '3.6%p', '8%p', '14%p', '27%p'], 16],
-      ['메아리 곡괭이', '연쇄 채광 지속 시간', ['6.5초', '18.5초', '37초', '64초', '100초'], 18],
+      ['메아리 곡괭이', '연쇄 채광 지속 시간', ['6.5초', '18.5초', '37초', '80초', '145초'], 18],
       ['두툼한 광맥', '광석 1개 더', ['4.4%', '12.5%', '24%', '44%', '92%'], 15],
       ['산산조각', '주변 블록 한 번에 채굴 (확률, 칸)', ['1.5%, 9칸', '4.1%, 9칸', '8%, 18칸', '14.5%, 18칸', '26%, 27칸'], 8],
       ['그치지 않는 폭풍', '폭풍 채굴 지속 시간', ['6.5초', '19초', '37초', '70초', '120초'], 17],
       ['광맥의 속삭임', '주변 광석이 벽 너머로 빛남 (시간, 범위)', ['10초, 4칸', '15초, 4칸', '20초, 5칸', '30초, 7칸', '60초, 12칸'], 10, true],
     ],
     요리사: [
-      ['풍요의 부름', '데메테르의 축복 확률', ['0.45%p', '1.3%p', '2.7%p', '5.5%p', '9.5%p'], 10],
-      ['풍요의 선물', '연회 준비 중 함께 완성 확률', ['1.5%p', '4.1%p', '9%p', '19%p', '32%p'], 13],
-      ['물오른 손길', '콤보 1당 시간 감소, 피버 때 1개 더', ['0.05%, 2%', '0.13%, 7%', '0.27%, 12%', '0.48%, 25%', '0.9%, 48%'], 17],
+      ['풍요의 부름', '데메테르의 축복 확률', ['0.45%p', '1.3%p', '2.7%p', '5.5%p', '8%p'], 10],
+      ['풍요의 선물', '연회 준비 중 함께 완성 확률', ['1.5%p', '4.1%p', '9%p', '13.5%p', '23%p'], 13],
+      ['물오른 손길', '콤보 1당 시간 감소, 피버 때 1개 더', ['0.05%, 2%', '0.13%, 7%', '0.27%, 12%', '0.8%, 13%', '1.55%, 14%'], 17],
       ['장인의 손맛', '희귀 요리 완성 확률', ['4.6%', '13%', '20.5%', '40%', '89%'], 17],
-      ['번개 조리', '즉시 완성 확률', ['2.6%p', '7%p', '11.5%p', '18%p', '28.5%p'], 13],
-      ['춤추는 칼날', '손질 시간 감소', ['2%p', '4%p', '7%p', '10%p', '14%p'], 20],
+      ['번개 조리', '즉시 완성 확률', ['2.6%p', '7%p', '11.5%p', '15%p', '22%p'], 13],
+      ['춤추는 칼날', '손질 시간 감소, 요리 시간 감소', ['2%p, 0.3%', '4%p, 0.8%', '7%p, 1.5%', '10%p, 2.6%', '14%p, 4.7%'], 20],
       ['두 개의 냄비', '대기열의 같은 요리 1개 함께 완성', ['0.4%', '1.1%', '3%', '6.5%', '14%'], 10, true],
     ],
     연금술사: [
       ['지혜의 부름', '토트의 축복 확률', ['0.6%p', '1.6%p', '3.1%p', '5.9%p', '11%p'], 13],
       ['지혜의 선물', '비약 제조 시간 감소', ['0.6%', '1.7%', '3.4%', '6.3%', '11.2%'], 17],
       ['멈추지 않는 증류', '콤보 1당 제조 시간 감소', ['0.07%', '0.19%', '0.38%', '0.69%', '1.25%'], 16],
-      ['고운 가루', '비약 즉시 완성 확률', ['0.6%', '1.7%', '3.4%', '6.3%', '11.2%'], 17],
-      ['영롱한 빛깔', '희귀 비약 1개 더', ['1%', '2.7%', '5.2%', '8.8%', '12%'], 13],
+      ['고운 가루', '비약 즉시 완성 확률', ['0.6%', '1.7%', '3.4%', '7.5%', '14.5%'], 17],
+      ['영롱한 빛깔', '희귀 비약 1개 더', ['1%', '2.7%', '5.2%', '10.5%', '18%'], 13],
       ['현자의 깨달음', '현자의 돌 적용 중 제조 시간 감소', ['3%', '8.5%', '16%', '30%', '45%'], 14],
       ['쌍둥이 플라스크', '대기열의 같은 비약 1병 함께 완성', ['0.4%', '1.1%', '3%', '6.5%', '14%'], 10, true],
     ],
@@ -2088,7 +2131,7 @@ window.ICONS = {
       ['고양이 착지', '낙하 피해 감소', ['10%', '20%', '40%', '70%', '100%'], 22.22],
       ['바람의 낫', '직접 켜는 바닐라 작물 3×3 수확', ['10초', '20초', '40초', '70초', '120초'], 22.22],
       ['대장장이의 불씨', '광물이 구워져 나올 확률', ['10%', '20%', '40%', '70%', '100%'], 22.22],
-      ['돌아오는 봄', '직접 켜는 바닐라 작물 자동 심기', ['5초', '8초', '15초', '30초', '90초'], 8.33],
+      ['돌아오는 봄', '직접 켜는 바닐라 작물 자동 심기 (시간, 재사용)', ['30초, 600초', '60초, 600초', '120초, 600초', '200초, 380초', '300초, 360초'], 8.33],
     ],
     부츠: [
       ['토끼 뜀박질', '공중에서 점프하면 돌진 (거리, 재사용)', ['3블록, 20초', '4블록, 15초', '5블록, 10초', '6.5블록, 5초', '8블록, 없음'], 10],
@@ -2111,7 +2154,7 @@ window.ICONS = {
     armor: { book: '방어구용 인챈트 북 I', join: ARMOR_JOIN, put: HALF },
     dear: { book: '방어구용 인챈트 북 I', join: [...TOOL_JOIN.slice(0, 4), [300, 90000, 200]], put: FULL },
   };
-  const INK = ['옅은', '옅은', '선명한', '짙은', '빛나는'], ROMAN = ['I', 'II', 'III', 'IV', 'V'], PULL = [5000, 30000, 200000, 600000, 2000000], BREAK = [4, 8, 16, 70, 350];
+  const INK = ['옅은', '옅은', '선명한', '짙은', '빛나는'], ROMAN = ['I', 'II', 'III', 'IV', 'V'], PULL = [5000, 30000, 100000, 200000, 2000000], BREAK = [4, 8, 16, 70, 350];
 
   // 가공대 재료 1개 값. 희귀 작물 · 물고기 · 심재는 거래소에서 가장 싼 종류로, 시세가 없으면 어림값으로 친다
   function matPrice(mk, ready) {
@@ -2159,6 +2202,54 @@ window.ICONS = {
     return { any, pick: p && s && p[0] && p[1] ? any + p[0].v + p[1].v * 10 : null };
   }
   root.ENCH = { EFFECTS, TOOL, PICK, DEAR, ROMAN, matPrice, buyPrice, tries, costs, appraise };
+})(typeof window === 'undefined' ? globalThis : window);
+</script>
+<script>
+/* 내 돈: 마인크래프트 채팅 기록(logs 폴더)에서 번 돈 · 쓴 돈을 센다. 화면과 떨어져 있어 node로 시험한다 */
+(function (root) {
+  // 기록 줄 → 번 돈 · 쓴 돈. 앞뒤 잔액이 안 맞으면 그 차이도 넣어서 잔액과 늘 맞춘다
+  const LINE = /^\[(\d\d:\d\d:\d\d)\] \[[^\]]*\]: \[System\] \[CHAT\] (?:\[\d\d:\d\d\] )?(.*)$/, N = '([\\d,]+(?:\\.\\d+)?)';
+  const MOVE = new RegExp(`^(?:\\[상점\\] (.+?)\\(을\\)를 ([\\d,]+)개 (?:판매|구매)하여 )?${N} 쿠키 ?\\(이\\)가 (입금|출금)되었습니다\\. 잔액 ${N}`);
+  const BUY = /^\[플리마켓\] (.+?) ([\d,]+)개를 구매했습니다/, SUM = new RegExp(`^\\s*· 개당 .+ 쿠키 · 합계 ${N} 쿠키`), REST = new RegExp(`^\\s*· 남은 잔액 ${N} 쿠키`);
+  const val = s => +s.replace(/,/g, ''), clean = s => s.replace(/[^\p{L}\p{N} ·()+.\-]|[\u{10000}-\u{10ffff}]/gu, '').trim();
+  class Book {
+    constructor(left = null) { Object.assign(this, { left, got: 0, paid: 0, rows: [], buy: null, cost: null }); }
+    add(t, what, v) { if (Math.abs(v) < .5) return; if (v > 0) this.got += v; else this.paid -= v; this.rows.push([t, what, v]); }
+    point(t, what, v, left) { if (this.left != null) this.add(t, '그 밖 (거래, 송금 등)', left - v - this.left); this.add(t, what, v); this.left = left; }
+    feed(line) {
+      const m = LINE.exec(line.replace(/\r$/, '')); if (!m) return; const [, t, s] = m; let k;
+      if ((k = MOVE.exec(s))) this.point(t, k[1] ? `${clean(k[1])} ${k[2]}개` : k[4], val(k[3]) * (k[4] === '입금' ? 1 : -1), val(k[5]));
+      else if ((k = BUY.exec(s))) { this.buy = `${clean(k[1])} ${k[2]}개`; this.cost = null; }
+      else if ((k = SUM.exec(s))) this.cost = val(k[1]);
+      else if ((k = REST.exec(s))) { this.point(t, this.buy || '플리마켓 구매', -(this.cost || 0), val(k[1])); this.buy = this.cost = null; }
+    }
+  }
+  const dayOf = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  // 폴더의 기록 전부를 날짜별로 센다. tick()은 새로 늘어난 부분만 읽는다
+  class Diary {
+    constructor(dir) { this.dir = dir; }
+    async start(f) {
+      this.day = dayOf(Date.now()); this.pos = 0; this.rest = new Uint8Array(); this.days = new Map(); const files = []; let left = null;
+      for await (const [name, h] of this.dir.entries()) { const m = /^(\d{4}-\d\d-\d\d)-(\d+)\.log\.gz$/.exec(name); if (m && m[1] <= this.day) files.push([m[1], +m[2], h]); }
+      files.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1]);
+      const read = async h => { try { return (await new Response((await h.getFile()).stream().pipeThrough(new DecompressionStream('gzip'))).text()).split('\n'); } catch { return []; } };
+      const on = d => { if (!this.days.has(d)) this.days.set(d, new Book(left)); return this.days.get(d); };
+      for (const [d, , h] of files) { const b = on(d); (await read(h)).forEach(l => b.feed(l)); left = b.left; }
+      const last = dayOf(f.lastModified); if (last < this.day) { const b = on(last); await this.more(f, b); left = b.left; } // 오늘은 아직 게임을 안 켬
+      this.book = on(this.day); this.head = await f.slice(0, 64).text();
+    }
+    async more(f, book) {
+      const b = new Uint8Array(await f.slice(this.pos).arrayBuffer()), all = new Uint8Array(this.rest.length + b.length); all.set(this.rest); all.set(b, this.rest.length);
+      this.pos += b.length; const end = all.lastIndexOf(10) + 1; this.rest = all.slice(end);
+      new TextDecoder().decode(all.subarray(0, end)).split('\n').forEach(l => book.feed(l));
+    }
+    async tick() {
+      const f = await (await this.dir.getFileHandle('latest.log')).getFile();
+      if (!this.book || dayOf(Date.now()) !== this.day || f.size < this.pos || !(await f.slice(0, 64).text()).startsWith(this.head)) await this.start(f); // 처음, 자정, 게임을 다시 켬
+      if (f.size > this.pos) await this.more(f, this.book);
+    }
+  }
+  root.Money = { Book, Diary, dayOf };
 })(typeof window === 'undefined' ? globalThis : window);
 </script>
 <script>
@@ -2847,7 +2938,7 @@ window.NEWS = {
     const on = C.enchant(s.ench, +s.plus, job.enchant), rest = n => Object.fromEntries(Object.entries(on).filter(x => x[0] !== n)), at = e => job.calc.profit(p, opts({ enchOn: e })).hour;
     const rows = Object.entries(job.enchant).map(([n, e]) => {
       const base = at(rest(n)), off = e.skill && (!s[e.skill] || +s.plus < 5);
-      return `<tr><td>${n}${e.special ? ' (특수)' : ''}<div class="muted">${e.text}</div></td>` + (e.hand ? '<td colspan="5" class="muted">손질하는 시간만 줄어듦</td>' : off ? `<td colspan="5" class="muted">${+s.plus < 5 ? `${job.tool} +5부터` : '자세한 설정에서 기술을 켜면 나옴'}</td>` : base == null ? '<td colspan="5" class="muted">-</td>'
+      return `<tr><td>${n}${e.special ? ' (특수)' : ''}<div class="muted">${e.text}</div></td>` + (off ? `<td colspan="5" class="muted">${+s.plus < 5 ? `${job.tool} +5부터` : '자세한 설정에서 기술을 켜면 나옴'}</td>` : base == null ? '<td colspan="5" class="muted">-</td>'
         : ROMAN.map((_, k) => { const d = Math.round(at(Object.assign(rest(n), { [n]: k + 1 })) - base); return `<td class="n ${d ? cls(d) : ''}${on[n] === k + 1 ? ' now' : ''}">${d > 0 ? '+' : ''}${num(d)}</td>`; }).join('')) + '</tr>';
     }).join('');
     return `<h2>인챈트별 1시간에 더 버는 쿠키</h2><div class="scrollin"><table class="grid ench"><thead><tr><th></th>${ROMAN.map(r => `<th class="n">${r}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div><p class="muted">지금 설정에 그 인챈트 하나를 붙였을 때의 차이. 칸이 열려 있다고 치고 비교하며, 책과 합성 비용은 안 뺌.</p>`;
@@ -3027,7 +3118,7 @@ window.NEWS = {
     $('quest').innerHTML = `<h2>직업 퀘스트 1개 보상</h2><div class="scrollin"><table><thead><tr><th>기간</th><th class="n">쿠키</th>${[1, 2, 3, 4].map(i => `<th class="n">${i}차 경험치</th>`).join('')}</tr></thead><tbody>${job.quest.map(([n, c, e]) => `<tr><td>${n}</td><td class="n">${num(c)}</td>${e.map(x => `<td class="n">${num(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
       <h2 class="gap">공개되지 않은 값</h2><ul class="rules">${job.unknown.map(x => `<li>${x}</li>`).join('')}</ul>`;
     $('rules').innerHTML = `<h2>계산 기준</h2><ul class="rules">${[...job.rules, '많이 팔아서 상점가 내려가는 건 계산에 없음.', '플리마켓 값은 거래소 3일 평균에서 수수료 뺀 값. 만든 게 다 팔렸을 때 기준.', '비싼 쪽: 별마다 더 비싼 곳에 팖. 플리마켓에는 1시간에 만든 것 중 그 별의 서버 하루 거래량만큼만(며칠씩 만드는 숙련도 화면은 24로 나눠서) 팔리고 나머지는 상점에 판다고 봄. 이미 그날 판 것이 있으면 실제로는 더 적게 벎.'].map(x => `<li>${x}</li>`).join('')}</ul>
-      <p class="muted">출처: <a href="${job.wiki}" target="_blank" rel="noopener">기린월드 위키</a> · 패치노트 R 1.1.0 (2027-01-01), <a href="https://giraffemc.com/prices" target="_blank" rel="noopener">변동 시세</a>. 비공식 도구</p>`;
+      <p class="muted">출처: <a href="${job.wiki}" target="_blank" rel="noopener">기린월드 위키</a> · 패치노트 R 1.1.1 (2027-01-02), <a href="https://giraffemc.com/prices" target="_blank" rel="noopener">변동 시세</a>. 비공식 도구</p>`;
   }
 
   const views = { profit: profitView, enhance: enhanceView, level: levelView, price: priceView, data: dataView, gather: () => Gather.draw(job, market), work: () => Gather.work(job, market), trend: () => Trend.draw(job, market) };
@@ -3170,9 +3261,10 @@ window.NEWS = {
   // 품목마다 [{d, v}]와 거래량. 상점은 그날 받은 값들의 평균을 하루 값으로 친다
   // 2027-01-01에 시세가 초기화된 품목은 그 전날까지의 기록을 쓰지 않는다
   const reset = k => /\((희귀|고급)\)$|^(최상급|신선한|순수한|연금된|강화된) /.test(k);
+  const again = k => /( 심재|의 비약) \(|^(순수한|연금된|강화된) /.test(k) && !k.startsWith('활력'); // 2027-01-02에 한 번 더 초기화된 품목
   function series() {
     const out = {};
-    if (src === 'market') for (const s of log) for (const k in s.v) if (s.d >= HUB.RESET.slice(0, 10) || !reset(k)) { const x = out[k] = out[k] || { pts: [], vol: 0 }; x.pts.push({ d: s.d, v: s.v[k][0] }); x.vol = s.v[k][1]; }
+    if (src === 'market') for (const s of log) for (const k in s.v) if (s.d >= (again(k) ? HUB.RESET2 : HUB.RESET.slice(0, 10)) || !reset(k)) { const x = out[k] = out[k] || { pts: [], vol: 0 }; x.pts.push({ d: s.d, v: s.v[k][0] }); x.vol = s.v[k][1]; }
     else { const day = {}; for (const s of window.Trend ? Trend.log() : []) for (const k in s.v) { const [shop, name, g] = k.split('|'), n = `${name} (${['일반', '고급', '희귀'][g]})`, d = s.at.slice(0, 10), x = (day[n] = day[n] || {})[d] = (day[n][d] || [0, 0]); x[0] += s.v[k]; x[1]++; }
       for (const n in day) out[n] = { pts: Object.keys(day[n]).sort().map(d => ({ d, v: day[n][d][0] / day[n][d][1] })), vol: 0 }; }
     return out;
@@ -3242,7 +3334,7 @@ window.NEWS = {
   const $ = id => document.getElementById(id), E = ENCH, num = v => Math.round(v).toLocaleString('ko-KR'), won = (v, est) => v == null ? '<span class="muted">시세 없음</span>' : (est ? '약 ' : '') + num(v);
   const PART = ['투구', '흉갑', '레깅스', '부츠'], TABS = [...Object.keys(E.TOOL), '방어구'];
   const TIP = {
-    목수: '3개를 붙인다면 나무의 심장 + 숲의 부름 + 천년목이 심재 수입이 가장 큼. 폴버니언을 주로 쓰면 숲의 부름 대신 무르익은 나뭇결.',
+    목수: '3개를 붙인다면 나무의 심장 + 숲의 부름 + 천년목이 심재 수입이 가장 큼. 폴버니언을 주로 쓰면 숲의 부름 대신 무르익은 나뭇결. 직접 베면서 IV부터 붙인다면 나무의 심장 대신 숲의 선물.',
     요리사: '왼쪽에서 요리사를 고르고 커스텀 인챈트를 넣으면 내 상태에서 얼마나 더 버는지 바로 나옴.',
     연금술사: '왼쪽에서 연금술사를 고르고 커스텀 인챈트를 넣으면 내 상태에서 얼마나 더 버는지 바로 나옴.',
     방어구: '투구와 흉갑, 레깅스와 부츠는 책을 서로 나눠 쓸 수 있음. 두 부위에 같은 효과를 붙이면 높은 단계 하나만 적용됨.',
@@ -3269,6 +3361,76 @@ window.NEWS = {
   $('enPick').innerHTML = TABS.map(t => `<button data-en="${t}">${t}</button>`).join('');
   document.querySelectorAll('[data-en]').forEach(b => { b.onclick = () => { pick = b.dataset.en; draw(); }; });
   window.Enchant = { take(m) { mk = m.prices; when = m.when; ready = true; }, draw };
+})();
+</script>
+<script>
+/* 내 돈 화면: 고른 logs 폴더를 2초마다 읽는다. 탭이 뒤에 있어도 세고, 폴더는 이 브라우저에만 기억한다 */
+(() => {
+  const $ = id => document.getElementById(id), el = Object.fromEntries(['Drop', 'State', 'Intro', 'Pick', 'Again', 'Pip', 'Msg', 'Home', 'Box', 'Name', 'Mode', 'Got', 'Paid', 'Net', 'Left', 'Rows', 'Past', 'Days'].map(k => [k, $('mn' + k)])); // 작은 창으로 옮겨도 쓰게 미리 잡아 둔다
+  const won = v => Math.round(v).toLocaleString('ko-KR'), sign = v => (v > 0 ? '+' : '') + won(v), say = t => { el.Msg.textContent = t; };
+  const NONE = '이 폴더에 latest.log가 없습니다. 마인크래프트의 logs 폴더를 골라 주세요.';
+  let data = null, base = null, busy = false, timer = null;
+  const row = (cells, tone) => { const tr = document.createElement('tr'); cells.forEach((v, i) => { const td = document.createElement('td'); td.textContent = v; if (i && i >= cells.length - (cells.length > 3 ? 3 : 1)) td.className = 'n' + (i === cells.length - 1 && tone ? ' ' + tone : ''); tr.append(td); }); return tr; };
+  function draw() {
+    if (!data || !data.book) return;
+    const b = data.book; if (base && base.day !== data.day) base = { day: data.day, got: 0, paid: 0, n: 0 }; // 자정이 지나면 그날 처음부터
+    const o = base || { got: 0, paid: 0, n: 0 }, got = b.got - o.got, paid = b.paid - o.paid, rows = b.rows.slice(o.n).slice(-8).reverse();
+    el.Name.textContent = base ? '지금부터' : '오늘'; el.Mode.textContent = base ? '오늘 전체 보기' : '지금부터 세기';
+    el.Got.textContent = won(got); el.Paid.textContent = won(paid); el.Net.textContent = sign(got - paid); el.Net.classList.toggle('down', got < paid); el.Left.textContent = b.left == null ? '-' : won(b.left);
+    el.Rows.replaceChildren(...(rows.length ? rows.map(r => row([r[0].slice(0, 5), r[1], sign(r[2])], r[2] < 0 ? 'down' : 'up')) : [row(['아직 기록 없음'])]));
+    const all = [...data.days].filter(([, x]) => x.rows.length).reverse(), t = all.reduce((a, [, x]) => [a[0] + x.got, a[1] + x.paid], [0, 0]);
+    el.Past.hidden = !all.length; el.Days.replaceChildren(...[['합계', ...t], ...all.map(([d, x]) => [`${+d.slice(5, 7)}월 ${+d.slice(8)}일`, x.got, x.paid])].map(x => row([x[0], won(x[1]), won(x[2]), sign(x[1] - x[2])], x[1] < x[2] ? 'down' : 'up')));
+  }
+  async function loop() {
+    if (!data || busy) return; busy = true;
+    try { await data.tick(); draw(); el.State.textContent = '연동됨, 2초마다 확인'; say(''); }
+    catch (e) { el.State.textContent = '읽지 못함'; say(e.name === 'NotAllowedError' ? '폴더를 읽을 권한이 풀렸습니다. 다시 연동해 주세요.' : '기록을 잠깐 읽지 못했습니다. 곧 다시 읽습니다.'); }
+    busy = false;
+  }
+  // 프로필 폴더를 골랐으면 그 안의 logs를 쓴다
+  async function open(dir) {
+    try { await dir.getFileHandle('latest.log'); } catch (e) { if (e.name !== 'NotFoundError') throw e; try { dir = await dir.getDirectoryHandle('logs'); await dir.getFileHandle('latest.log'); } catch { say(NONE); return null; } }
+    const d = new Money.Diary(dir); await d.tick(); data = d; base = null;
+    el.Intro.hidden = el.Again.hidden = true; el.Box.hidden = false; el.Pick.textContent = '다른 폴더'; el.Pip.hidden = !window.documentPictureInPicture; el.State.textContent = '연동됨, 2초마다 확인'; say(''); draw();
+    if (!timer) { timer = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),2000)']))); timer.onmessage = loop; } // 일반 타이머는 탭이 뒤에 있으면 1분에 한 번으로 느려진다
+    return dir;
+  }
+  const store = (mode, f) => new Promise((ok, no) => { const r = indexedDB.open('girin-money', 1); r.onupgradeneeded = () => r.result.createObjectStore('dir'); r.onerror = () => no(r.error); r.onsuccess = () => { const q = f(r.result.transaction('dir', mode).objectStore('dir')); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }; });
+  const keep = d => d && store('readwrite', s => s.put(d, 'dir')).catch(() => {});
+  el.Pick.onclick = async () => {
+    if (!window.showDirectoryPicker) return say('컴퓨터의 크롬이나 엣지에서 열어 주세요. 이 브라우저에서는 안 됩니다.');
+    try { keep(await open(await showDirectoryPicker({ id: 'girin-money' }))); }
+    catch (e) { say(e.name === 'AbortError' ? '폴더를 고르지 않았습니다. 막혔다면 logs 폴더를 이 화면으로 끌어다 놓으세요.' : '폴더를 열지 못했습니다. logs 폴더를 이 화면으로 끌어다 놓아 보세요.'); }
+  };
+  // 끌어다 놓은 폴더. 고르기가 막히는 AppData 안의 폴더도 읽을 수 있는 방식이지만 다음에 열 때는 기억하지 못한다
+  const miss = () => Object.assign(new Error('없음'), { name: 'NotFoundError' }), ask = f => new Promise((ok, no) => f(ok, no));
+  const dropped = e => ({
+    async *entries() { const r = e.createReader(); for (;;) { const a = await ask((ok, no) => r.readEntries(ok, no)); if (!a.length) return; for (const x of a) yield [x.name, { getFile: () => ask((ok, no) => x.file(ok, no)) }]; } },
+    async getFileHandle(n) { const x = await ask((ok, no) => e.getFile(n, {}, ok, no)).catch(() => { throw miss(); }); return { getFile: () => ask((ok, no) => x.file(ok, no)) }; },
+    async getDirectoryHandle(n) { return dropped(await ask((ok, no) => e.getDirectory(n, {}, ok, no)).catch(() => { throw miss(); })); },
+  });
+  const over = on => e => { e.preventDefault(); el.Drop.classList.toggle('over', on); };
+  el.Drop.ondragover = over(true); el.Drop.ondragleave = over(false);
+  el.Drop.ondrop = async e => {
+    over(false)(e); const it = e.dataTransfer.items[0], entry = it && it.webkitGetAsEntry && it.webkitGetAsEntry(), ask2 = it && it.getAsFileSystemHandle ? it.getAsFileSystemHandle().catch(() => null) : null;
+    if (!entry || !entry.isDirectory) return say('파일이 아니라 logs 폴더를 끌어다 놓아 주세요.');
+    try { const h = await ask2; if (h && h.kind === 'directory') { const d = await open(h); if (d) keep(d); return; } } catch { /* 막힌 폴더면 아래 방식으로 */ }
+    try { await open(dropped(entry)); } catch { say('폴더를 읽지 못했습니다.'); }
+  };
+  el.Mode.onclick = () => { base = base ? null : { day: data.day, got: data.book.got, paid: data.book.paid, n: data.book.rows.length }; draw(); };
+  el.Pip.onclick = async () => {
+    try {
+      const w = await documentPictureInPicture.requestWindow({ width: 300, height: 360 }); document.querySelectorAll('style, link[rel=stylesheet]').forEach(s => w.document.head.append(s.cloneNode(true)));
+      w.document.documentElement.dataset.theme = document.documentElement.dataset.theme || ''; w.document.title = '내 돈'; w.document.body.className = 'mnPop'; w.document.body.append(el.Box); el.Pip.hidden = true;
+      w.addEventListener('pagehide', () => { el.Home.append(el.Box); el.Pip.hidden = false; });
+    } catch { say('작은 창을 띄우지 못했습니다.'); }
+  };
+  // 지난번 폴더: 허락이 남아 있으면 바로 이어서 센다
+  store('readonly', s => s.get('dir')).then(async d => {
+    if (!d) return; if (await d.queryPermission({ mode: 'read' }) === 'granted') return open(d);
+    el.Again.hidden = false; el.Again.onclick = async () => { try { if (await d.requestPermission({ mode: 'read' }) === 'granted') await open(d); } catch { say('지난번 폴더를 열지 못했습니다. 다시 연동해 주세요.'); } };
+  }).catch(() => {});
+  window.MoneyView = { draw };
 })();
 </script>
 <script>
@@ -3362,7 +3524,7 @@ window.NEWS = {
     $('newsAt').textContent = N.at ? `목록은 ${N.at}에 받아 둔 것` : '';
   }
 
-  const views = { todo: todoView, news: newsView, week: () => Week.draw(), sell: () => Sell.draw(), enchant: () => Enchant.draw() };
+  const views = { todo: todoView, news: newsView, week: () => Week.draw(), sell: () => Sell.draw(), enchant: () => Enchant.draw(), money: () => MoneyView.draw() };
   function show() {
     const on = document.body.dataset.hub || '';
     document.querySelectorAll('button[data-hub]').forEach(b => b.setAttribute('aria-selected', b.dataset.hub === on));

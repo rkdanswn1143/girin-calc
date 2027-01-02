@@ -62,7 +62,7 @@
     const on = C.enchant(s.ench, +s.plus, job.enchant), rest = n => Object.fromEntries(Object.entries(on).filter(x => x[0] !== n)), at = e => job.calc.profit(p, opts({ enchOn: e })).hour;
     const rows = Object.entries(job.enchant).map(([n, e]) => {
       const base = at(rest(n)), off = e.skill && (!s[e.skill] || +s.plus < 5);
-      return `<tr><td>${n}${e.special ? ' (특수)' : ''}<div class="muted">${e.text}</div></td>` + (e.hand ? '<td colspan="5" class="muted">손질하는 시간만 줄어듦</td>' : off ? `<td colspan="5" class="muted">${+s.plus < 5 ? `${job.tool} +5부터` : '자세한 설정에서 기술을 켜면 나옴'}</td>` : base == null ? '<td colspan="5" class="muted">-</td>'
+      return `<tr><td>${n}${e.special ? ' (특수)' : ''}<div class="muted">${e.text}</div></td>` + (off ? `<td colspan="5" class="muted">${+s.plus < 5 ? `${job.tool} +5부터` : '자세한 설정에서 기술을 켜면 나옴'}</td>` : base == null ? '<td colspan="5" class="muted">-</td>'
         : ROMAN.map((_, k) => { const d = Math.round(at(Object.assign(rest(n), { [n]: k + 1 })) - base); return `<td class="n ${d ? cls(d) : ''}${on[n] === k + 1 ? ' now' : ''}">${d > 0 ? '+' : ''}${num(d)}</td>`; }).join('')) + '</tr>';
     }).join('');
     return `<h2>인챈트별 1시간에 더 버는 쿠키</h2><div class="scrollin"><table class="grid ench"><thead><tr><th></th>${ROMAN.map(r => `<th class="n">${r}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div><p class="muted">지금 설정에 그 인챈트 하나를 붙였을 때의 차이. 칸이 열려 있다고 치고 비교하며, 책과 합성 비용은 안 뺌.</p>`;
@@ -242,7 +242,7 @@
     $('quest').innerHTML = `<h2>직업 퀘스트 1개 보상</h2><div class="scrollin"><table><thead><tr><th>기간</th><th class="n">쿠키</th>${[1, 2, 3, 4].map(i => `<th class="n">${i}차 경험치</th>`).join('')}</tr></thead><tbody>${job.quest.map(([n, c, e]) => `<tr><td>${n}</td><td class="n">${num(c)}</td>${e.map(x => `<td class="n">${num(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
       <h2 class="gap">공개되지 않은 값</h2><ul class="rules">${job.unknown.map(x => `<li>${x}</li>`).join('')}</ul>`;
     $('rules').innerHTML = `<h2>계산 기준</h2><ul class="rules">${[...job.rules, '많이 팔아서 상점가 내려가는 건 계산에 없음.', '플리마켓 값은 거래소 3일 평균에서 수수료 뺀 값. 만든 게 다 팔렸을 때 기준.', '비싼 쪽: 별마다 더 비싼 곳에 팖. 플리마켓에는 1시간에 만든 것 중 그 별의 서버 하루 거래량만큼만(며칠씩 만드는 숙련도 화면은 24로 나눠서) 팔리고 나머지는 상점에 판다고 봄. 이미 그날 판 것이 있으면 실제로는 더 적게 벎.'].map(x => `<li>${x}</li>`).join('')}</ul>
-      <p class="muted">출처: <a href="${job.wiki}" target="_blank" rel="noopener">기린월드 위키</a> · 패치노트 R 1.1.0 (2027-01-01), <a href="https://giraffemc.com/prices" target="_blank" rel="noopener">변동 시세</a>. 비공식 도구</p>`;
+      <p class="muted">출처: <a href="${job.wiki}" target="_blank" rel="noopener">기린월드 위키</a> · 패치노트 R 1.1.1 (2027-01-02), <a href="https://giraffemc.com/prices" target="_blank" rel="noopener">변동 시세</a>. 비공식 도구</p>`;
   }
 
   const views = { profit: profitView, enhance: enhanceView, level: levelView, price: priceView, data: dataView, gather: () => Gather.draw(job, market), work: () => Gather.work(job, market), trend: () => Trend.draw(job, market) };

@@ -73,15 +73,16 @@ test('커스텀 인챈트: 칸은 식칼 +5 · +10 · +15 · +18에서 열리고
 });
 test('커스텀 인챈트: 손계산과 같음', () => {
   const o = { lv: 30, plus: 15, twin: true }, p = get('옥수수전'), at = (enchOn, x) => K.profit(p, { ...o, enchOn, ...x }), b = at({});
-  near(at({ '풍요의 부름': 5 }).out, b.out + .095, 1e-9); near(at({ '풍요의 부름': 5 }, { fever: true }).out, 1 + .141 * .9 + (.15 + .095) * 1.2, 1e-9);
+  near(at({ '풍요의 부름': 5 }).out, b.out + .08, 1e-9); near(at({ '풍요의 부름': 5 }, { fever: true }).out, 1 + .141 * .9 + (.15 + .08) * 1.2, 1e-9);
   const f = at({ '장인의 손맛': 5 }); near(f.dist[2], b.dist[2] + (b.dist[0] + b.dist[1]) * .89, 1e-9); near(f.dist[3], .1, 1e-9);
-  const w = at({ '물오른 손길': 5 }); near(w.sec, 51 * .91, 1e-9); near(w.out, b.out + .48 * .9, 1e-9); near(w.spend, b.spend + b.cost.value * .48 * .9, 1e-6); near(w.exp, b.exp, 1e-9);
+  const w = at({ '물오른 손길': 5 }); near(w.sec, 51 * .845, 1e-9); near(w.out, b.out + .14 * .9, 1e-9); near(w.spend, b.spend + b.cost.value * .14 * .9, 1e-6); near(w.exp, b.exp, 1e-9);
   near(at({ '두 개의 냄비': 5 }).made, b.made * 1.14, 1e-6); near(at({ '두 개의 냄비': 5 }).spend, b.spend, 1e-9);
   assert.equal(at({ '번개 조리': 5, '풍요의 선물': 5 }).made, b.made); // 기술을 안 쓰면 효과가 없다
   const k = D.knife[15], up = k[3] / Math.max(k[4], 2 * k[7] / 3 * 60), s = at({ '번개 조리': 5 }, { skills: true });
-  near(s.made, b.made * (1 - up) + b.made * up * (1 + k[5] / 100 * (k[6] - 1)) / (1 - k[1] / 100 - .285), 1e-6);
+  near(s.made, b.made * (1 - up) + b.made * up * (1 + k[5] / 100 * (k[6] - 1)) / (1 - k[1] / 100 - .22), 1e-6);
   const one = K.profit(get('무조림'), { ...o, fish1: '고급', enchOn: { '장인의 손맛': 5 } }); near(one.dist[1], .9 * .89, 1e-9); assert.equal(one.dist[2], 0);
   const t = C.timing(at({ '춤추는 칼날': 5 }, { prep: true }), 30, 7, 100), t0 = C.timing(at({}, { prep: true }), 30, 7, 100); near(t.prepMax, t0.prepMax * .86, 1e-9);
+  near(at({ '춤추는 칼날': 5 }).sec, 51 * .953, 1e-9); // R 1.1.1: 요리 시간도 줄어든다
 });
 test('1개 원가: 판매금에서 원가를 빼면 순이익', () => {
   const o = { lv: 30, plus: 15, twin: true, skills: true, hearth: true, hearthCost: 113, gourmetCost: 0, enchOn: { '물오른 손길': 3 } };

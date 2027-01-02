@@ -1,16 +1,23 @@
 /* 거래소 시세 JSON → 재료값. 안내: giraffemc.com/market-prices (CORS 허용, 1분에 60번까지) */
 (function (root) {
   // 거래가 부족한 품목은 값이 0으로 오므로 뺀다
+  // 거래가 모자라면 심재 · 광물 · 비약은 상점가가 시세로 온다. 실제로 거래된 값이 아니므로 시세가 없는 것으로 본다
+  function filler(i) {
+    if (!(i.avgPrice > 0) || i.minPrice !== i.avgPrice || i.maxPrice !== i.avgPrice) return false;
+    const id = i.namespace, g = /_gold(en)?_star$/.test(id) ? 2 : /_silver_star$/.test(id) ? 1 : 0, G = root.HUB && root.HUB.GATHER, ore = /^nx:gf_mineral_(hardened|alchemized|pure)_/.exec(id);
+    const shop = /^nx:gf_elixir_/.test(id) ? root.ALCH && (root.ALCH.potions.find(p => i.name === p.name + '의 비약') || {}).price : G && (ore ? G.miner.shop[i.name.replace(/^\S+ /, '')] : /_heartwood(_|$)/.test(id) ? G.carpenter.shop[i.name] : null);
+    return !!shop && shop[ore ? { hardened: 0, alchemized: 1, pure: 2 }[ore[1]] : g] === i.avgPrice;
+  }
   function parse(j) {
     const prices = {}, low = {}, high = {}, sales = {}; // sales: 완성품 이름 → {p: [일반, 고급, 희귀] 시세, day: 서버 하루 거래량}
     for (const i of j.items) {
       if (/^nx:gf_(elixir|dish)_/.test(i.namespace) && i.currencyId === 'cookie') {
         const n = i.name.replace('의 비약', ''), x = sales[n] = sales[n] || { p: [null, null, null], d: [0, 0, 0], day: 0 };
         const g = /_gold(en)?_star$/.test(i.namespace) ? 2 : /_silver_star$/.test(i.namespace) ? 1 : 0;
-        x.p[g] = i.avgPrice > 0 ? i.avgPrice : null; x.d[g] += (i.volume || 0) / 3;
+        x.p[g] = i.avgPrice > 0 && !filler(i) ? i.avgPrice : null; x.d[g] += (i.volume || 0) / 3;
         x.day += (i.volume || 0) / 3; // 시세는 최근 3일 거래로 계산된다
       }
-      if (!(i.avgPrice > 0) || i.currencyId !== 'cookie') continue;
+      if (!(i.avgPrice > 0) || i.currencyId !== 'cookie' || filler(i)) continue;
       const id = i.namespace, gold = /_gold(en)?_star$/.test(id), silver = /_silver_star$/.test(id), fish = i.name.replace(/^(최상급|신선한) /, '');
       let key = null;
       if (/^nx:crop_/.test(id)) key = gold ? '희귀 ' + i.name : null;

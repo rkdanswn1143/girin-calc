@@ -52,3 +52,10 @@ test('재료값은 시세 · 최저가 · 최고가를 따로 담고, 없는 값
   const m = Market.parse({ updatedAt: '2027-01-01T10:30:00.000Z', items: [{ namespace: 'nx:gf_mineral_pure_diamond', name: '순수한 다이아몬드', avgPrice: 165, minPrice: 120, maxPrice: 170, currencyId: 'cookie' }, { namespace: 'nx:gf_mineral_pure_coal', name: '순수한 석탄', avgPrice: 65, currencyId: 'cookie' }, { namespace: 'SUGAR', name: '설탕', avgPrice: 0, minPrice: 0, maxPrice: 0, currencyId: 'cookie' }] });
   assert.deepEqual([m.prices, m.low, m.high], [{ '순수한 다이아몬드': 165, '순수한 석탄': 65 }, { '순수한 다이아몬드': 120, '순수한 석탄': 65 }, { '순수한 다이아몬드': 170, '순수한 석탄': 65 }]);
 });
+test('거래가 모자라 상점가로 온 심재 · 광물 · 비약은 시세가 없는 것으로 본다', async () => {
+  await import('../js/data.js'); await import('../js/hub-data.js');
+  const i = (namespace, name, a, b = a, c = a) => ({ namespace, name, avgPrice: a, minPrice: b, maxPrice: c, volume: 30, currencyId: 'cookie' });
+  const m = Market.parse({ updatedAt: '2027-01-02T03:30:00.000Z', items: [i('nx:oak_heartwood_gold_star', '참나무 심재', 12), i('nx:birch_heartwood_gold_star', '자작나무 심재', 17, 12, 18), i('nx:gf_mineral_pure_iron', '순수한 철', 24), i('nx:gf_mineral_pure_coal', '순수한 석탄', 48), i('nx:gf_elixir_wave_golden_star', '파도의 비약', 203), i('nx:gf_elixir_ripple_golden_star', '물결의 비약', 230, 200, 250)] });
+  assert.deepEqual(m.prices, { '자작나무 심재': 17, '순수한 석탄': 48 });
+  assert.equal(m.sales.파도.p[2], null); assert.equal(m.sales.파도.day, 10); assert.equal(m.sales.물결.p[2], 230);
+});

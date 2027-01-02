@@ -88,7 +88,7 @@
     $('newsAt').textContent = N.at ? `목록은 ${N.at}에 받아 둔 것` : '';
   }
 
-  const views = { todo: todoView, news: newsView, week: () => Week.draw(), sell: () => Sell.draw(), enchant: () => Enchant.draw() };
+  const views = { todo: todoView, news: newsView, week: () => Week.draw(), sell: () => Sell.draw(), enchant: () => Enchant.draw(), money: () => MoneyView.draw() };
   function show() {
     const on = document.body.dataset.hub || '';
     document.querySelectorAll('button[data-hub]').forEach(b => b.setAttribute('aria-selected', b.dataset.hub === on));
